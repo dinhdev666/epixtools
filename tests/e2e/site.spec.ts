@@ -41,7 +41,7 @@ function decodeEntities(value: string): string {
 }
 
 test.describe('Static delivery', () => {
-  test('all 80 localized pages return correct language, direction, metadata and alternates', async ({
+  test('all 120 localized pages return correct language, direction, metadata and alternates', async ({
     request,
   }) => {
     test.setTimeout(120_000);
@@ -85,7 +85,8 @@ test.describe('Static delivery', () => {
         checked += 1;
       }
     }
-    expect(checked).toBe(80);
+    expect(LOCALE_CODES).toHaveLength(30);
+    expect(checked).toBe(120);
   });
 
   test('sitemap lists every canonical URL and robots points at it', async ({ request }) => {
@@ -97,8 +98,8 @@ test.describe('Static delivery', () => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(sitemap.status()).toBe(200);
     const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toHaveLength(80);
-    expect(new Set(urls).size).toBe(80);
+    expect(urls).toHaveLength(120);
+    expect(new Set(urls).size).toBe(120);
     for (const locale of LOCALE_CODES) {
       for (const route of ROUTES) {
         expect(urls).toContain(`https://epixtools.com${pathFor(locale, route.suffix)}`);

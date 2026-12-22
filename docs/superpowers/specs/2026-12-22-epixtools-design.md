@@ -13,7 +13,7 @@ EpixTools is a free, multilingual utility site at `epixtools.com`, hosted as sta
 - Static, zero-server-cost architecture deployable with GitHub Pages and a custom domain.
 - Premium glassmorphism interface using blur, translucent layered surfaces, Inter, and Lucide icons.
 - Light, dark, and system appearance with no flash of the wrong theme.
-- Twenty UI languages, including right-to-left Arabic and Urdu.
+- Thirty UI languages, including right-to-left Arabic, Urdu, Western Punjabi, and Persian.
 - TypeScript throughout, pnpm only, Tailwind CSS for styling.
 - Complete tool flows that run in the browser and produce real downloadable files.
 - MIT license, contributor guide with Conventional Commits, project agent guide, CI commit validation, and Pages deployment workflow.
@@ -63,7 +63,7 @@ Typography is self-hosted Inter Variable for Latin text, with carefully chosen s
 3. **Privacy:** plain explanation of where files go, including the YouTube exception; a visual "Your file → Your browser → Your download" flow and "0 bytes uploaded to EpixTools servers".
 4. **Why free:** static hosting and local processing mean no compute bill to pass on; open source under MIT.
 5. **How it works:** pick a tool, work in the browser, save the result.
-6. **Languages:** the 20 native language names as working links.
+6. **Languages:** the 30 native language names as working links.
 7. **FAQ:** factual answers about cost, accounts, uploads, devices, and thumbnail rights.
 8. **Closing action:** start with QR code or browse the tools.
 
@@ -108,7 +108,7 @@ src/
     astro/        static page sections, header/footer wrappers
     react/        ThemeControls, LanguageMenu, MobileMenu, tool workspaces
     tools/        shared tool info sections
-  i18n/           config, en source catalog, 19 locale catalogs, translator
+  i18n/           config, en source catalog, 29 locale catalogs, translator
   layouts/        BaseLayout.astro (metadata, theme boot, ambient ground)
   lib/
     qr/           payload builders, matrix-to-SVG renderer, contrast, PNG export

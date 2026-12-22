@@ -2,13 +2,15 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { LOCALE_CODES } from '../../src/i18n/config';
 import ar from '../../src/i18n/locales/ar';
+import fa from '../../src/i18n/locales/fa';
 import vi from '../../src/i18n/locales/vi';
+import yue from '../../src/i18n/locales/yue';
 import { expectNoHorizontalOverflow } from './support';
 
 const html = (page: Page) => page.locator('html');
 
 test.describe('Home, localization and appearance', () => {
-  test('English home renders complete metadata, three tools, twenty languages and real hero art', async ({
+  test('English home renders complete metadata, three tools, thirty languages and real hero art', async ({
     page,
   }) => {
     await page.goto('/');
@@ -46,6 +48,8 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('.deck-card.qr-card .qr-surface svg')).toBeVisible();
     await expect(page.locator('.deck-card.qr-card')).toContainText('Live QR preview');
     await expect(page.locator('.deck-note')).toContainText('QR is live. Other previews are illustrative.');
+    await expect(page.locator('.hero-proof')).toContainText('30 languages');
+    await expect(page.locator('#languages-title')).toHaveText('Thirty languages. Same simple tools.');
 
     const cards = page.locator('.tools-grid .tool-card');
     await expect(cards).toHaveCount(3);
@@ -128,6 +132,48 @@ test.describe('Home, localization and appearance', () => {
     await page.locator('.lang-button').click();
     await page.locator('h1').click();
     await expect(page.locator('.lang-panel')).toHaveCount(0);
+  });
+
+  test('language menu finds and opens the new Persian RTL and Cantonese locales', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const trigger = page.locator('.lang-button');
+    await trigger.click();
+    const search = page.locator('.lang-search');
+    await expect(search).toBeFocused();
+
+    await search.fill('persian');
+    await expect(page.locator('.lang-option')).toHaveCount(1);
+    await Promise.all([
+      page.waitForURL('**/fa/'),
+      page.locator('.lang-option[href="/fa/"]').click(),
+    ]);
+    await expect(html(page)).toHaveAttribute('lang', 'fa');
+    await expect(html(page)).toHaveAttribute('dir', 'rtl');
+    await expect(page).toHaveTitle(fa['home.metaTitle']);
+    await expect(page.locator('h1')).toContainText(fa['home.heroTitleLine1']);
+    await expect(page.locator('h1')).toContainText(fa['home.heroTitleLine2']);
+    await expect(trigger).toContainText('فارسی');
+    await expect(page.locator('.hero-proof')).toContainText('30');
+    await expectNoHorizontalOverflow(page);
+
+    await trigger.click();
+    await expect(search).toBeFocused();
+    await search.fill('cantonese');
+    await expect(page.locator('.lang-option')).toHaveCount(1);
+    await Promise.all([
+      page.waitForURL('**/yue/'),
+      page.locator('.lang-option[href="/yue/"]').click(),
+    ]);
+    await expect(html(page)).toHaveAttribute('lang', 'yue');
+    await expect(html(page)).toHaveAttribute('dir', 'ltr');
+    await expect(page).toHaveTitle(yue['home.metaTitle']);
+    await expect(page.locator('h1')).toContainText(yue['home.heroTitleLine1']);
+    await expect(page.locator('h1')).toContainText(yue['home.heroTitleLine2']);
+    await expect(trigger).toContainText('粵語');
+    await expect(page.locator('.hero-proof')).toContainText('30');
+    await expectNoHorizontalOverflow(page);
   });
 
   test('system theme follows the OS live while explicit choices persist across reloads', async ({

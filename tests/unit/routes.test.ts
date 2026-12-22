@@ -23,6 +23,10 @@ describe('localized routes', () => {
     expect(localizePath('ar', 'qr')).toBe('/ar/tools/qr-code/');
     expect(localizePath('zh-CN', 'compress')).toBe('/zh-CN/tools/compress-image/');
     expect(localizePath('pcm', 'youtube')).toBe('/pcm/tools/youtube-thumbnail/');
+    expect(localizePath('ko', 'home')).toBe('/ko/');
+    expect(localizePath('fa', 'qr')).toBe('/fa/tools/qr-code/');
+    expect(localizePath('yue', 'compress')).toBe('/yue/tools/compress-image/');
+    expect(localizePath('pnb', 'youtube')).toBe('/pnb/tools/youtube-thumbnail/');
   });
 
   it('handles dynamic tool slugs safely', () => {
@@ -47,12 +51,15 @@ describe('localized routes', () => {
 });
 
 describe('alternate links', () => {
-  it('lists all 20 locales and an x-default pointing to English', () => {
+  it('lists all 30 locales and an x-default pointing to English', () => {
     const alternates = getAlternates('qr');
-    expect(alternates).toHaveLength(20);
+    expect(alternates).toHaveLength(30);
     expect(alternates.find((item) => item.locale === 'ar')?.href).toBe('/ar/tools/qr-code/');
     expect(alternates.find((item) => item.locale === 'vi')?.href).toBe('/vi/tools/qr-code/');
     expect(alternates.find((item) => item.locale === 'en')?.href).toBe('/tools/qr-code/');
+    expect(alternates.find((item) => item.locale === 'fa')?.href).toBe('/fa/tools/qr-code/');
+    expect(alternates.find((item) => item.locale === 'pnb')?.href).toBe('/pnb/tools/qr-code/');
+    expect(alternates.find((item) => item.locale === 'jv')?.href).toBe('/jv/tools/qr-code/');
   });
 
   it('has a concise, localizable meta description for every tool', () => {

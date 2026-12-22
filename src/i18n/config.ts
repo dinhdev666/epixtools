@@ -16,9 +16,19 @@ export const LOCALE_CODES = [
   'ar-EG',
   'mr',
   'te',
+  'sw',
   'tr',
+  'ha',
+  'pnb',
+  'tl',
   'ta',
   'vi',
+  'yue',
+  'wuu',
+  'ko',
+  'fa',
+  'it',
+  'jv',
 ] as const;
 
 export type LocaleCode = (typeof LOCALE_CODES)[number];
@@ -50,9 +60,19 @@ export const LOCALES: readonly LocaleDefinition[] = [
   { code: 'ar-EG', nativeName: 'العربية المصرية', englishName: 'Arabic (Egyptian)', dir: 'rtl', ogLocale: 'ar_EG' },
   { code: 'mr', nativeName: 'मराठी', englishName: 'Marathi', dir: 'ltr', ogLocale: 'mr_IN' },
   { code: 'te', nativeName: 'తెలుగు', englishName: 'Telugu', dir: 'ltr', ogLocale: 'te_IN' },
+  { code: 'sw', nativeName: 'Kiswahili', englishName: 'Swahili', dir: 'ltr', ogLocale: 'sw_KE' },
   { code: 'tr', nativeName: 'Türkçe', englishName: 'Turkish', dir: 'ltr', ogLocale: 'tr_TR' },
+  { code: 'ha', nativeName: 'Hausa', englishName: 'Hausa', dir: 'ltr', ogLocale: 'ha_NG' },
+  { code: 'pnb', nativeName: 'پنجابی', englishName: 'Western Punjabi', dir: 'rtl', ogLocale: 'pa_PK' },
+  { code: 'tl', nativeName: 'Tagalog', englishName: 'Tagalog', dir: 'ltr', ogLocale: 'tl_PH' },
   { code: 'ta', nativeName: 'தமிழ்', englishName: 'Tamil', dir: 'ltr', ogLocale: 'ta_IN' },
   { code: 'vi', nativeName: 'Tiếng Việt', englishName: 'Vietnamese', dir: 'ltr', ogLocale: 'vi_VN' },
+  { code: 'yue', nativeName: '粵語', englishName: 'Cantonese (Yue Chinese)', dir: 'ltr', ogLocale: 'zh_HK' },
+  { code: 'wuu', nativeName: '吴语', englishName: 'Wu Chinese', dir: 'ltr', ogLocale: 'zh_CN' },
+  { code: 'ko', nativeName: '한국어', englishName: 'Korean', dir: 'ltr', ogLocale: 'ko_KR' },
+  { code: 'fa', nativeName: 'فارسی', englishName: 'Persian (Iran)', dir: 'rtl', ogLocale: 'fa_IR' },
+  { code: 'it', nativeName: 'Italiano', englishName: 'Italian', dir: 'ltr', ogLocale: 'it_IT' },
+  { code: 'jv', nativeName: 'Basa Jawa', englishName: 'Javanese', dir: 'ltr', ogLocale: 'jv_ID' },
 ];
 
 export const DEFAULT_LOCALE: LocaleCode = 'en';

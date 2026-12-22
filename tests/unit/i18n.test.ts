@@ -5,6 +5,7 @@ import {
   DEFAULT_LOCALE,
   LOCALE_CODES,
   LOCALES,
+  getLocale,
   isLocale,
   isRtlLocale,
 } from '@/i18n/config';
@@ -28,18 +29,29 @@ const EXPECTED_LOCALES = [
   'ar-EG',
   'mr',
   'te',
+  'sw',
   'tr',
+  'ha',
+  'pnb',
+  'tl',
   'ta',
   'vi',
+  'yue',
+  'wuu',
+  'ko',
+  'fa',
+  'it',
+  'jv',
 ] as const;
 
 const placeholders = (value: string) =>
   [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
 describe('locale configuration', () => {
-  it('ships exactly the twenty requested languages', () => {
+  it('ships exactly the thirty requested languages', () => {
     expect([...LOCALE_CODES].sort()).toEqual([...EXPECTED_LOCALES].sort());
-    expect(LOCALE_CODES).toHaveLength(20);
+    expect(LOCALE_CODES).toEqual([...EXPECTED_LOCALES]);
+    expect(LOCALE_CODES).toHaveLength(30);
     expect(DEFAULT_LOCALE).toBe('en');
   });
 
@@ -52,19 +64,48 @@ describe('locale configuration', () => {
     }
   });
 
-  it('marks Arabic variants and Urdu as right-to-left', () => {
+  it('declares native names, direction, and Open Graph locales for the added languages', () => {
+    const added = [
+      ['sw', 'Kiswahili', 'Swahili', 'ltr', 'sw_KE'],
+      ['ha', 'Hausa', 'Hausa', 'ltr', 'ha_NG'],
+      ['pnb', 'پنجابی', 'Western Punjabi', 'rtl', 'pa_PK'],
+      ['tl', 'Tagalog', 'Tagalog', 'ltr', 'tl_PH'],
+      ['yue', '粵語', 'Cantonese (Yue Chinese)', 'ltr', 'zh_HK'],
+      ['wuu', '吴语', 'Wu Chinese', 'ltr', 'zh_CN'],
+      ['ko', '한국어', 'Korean', 'ltr', 'ko_KR'],
+      ['fa', 'فارسی', 'Persian (Iran)', 'rtl', 'fa_IR'],
+      ['it', 'Italiano', 'Italian', 'ltr', 'it_IT'],
+      ['jv', 'Basa Jawa', 'Javanese', 'ltr', 'jv_ID'],
+    ] as const;
+    for (const [code, nativeName, englishName, dir, ogLocale] of added) {
+      expect(getLocale(code)).toMatchObject({ code, nativeName, englishName, dir, ogLocale });
+    }
+  });
+
+  it('marks Arabic variants, Urdu, Persian, and Western Punjabi as right-to-left', () => {
     expect(isRtlLocale('ar')).toBe(true);
     expect(isRtlLocale('ar-EG')).toBe(true);
     expect(isRtlLocale('ur')).toBe(true);
+    expect(isRtlLocale('fa')).toBe(true);
+    expect(isRtlLocale('pnb')).toBe(true);
     expect(isRtlLocale('en')).toBe(false);
     expect(isRtlLocale('hi')).toBe(false);
+    expect(isRtlLocale('ko')).toBe(false);
+    expect(isRtlLocale('yue')).toBe(false);
   });
 
   it('validates locale codes without accepting close imitations', () => {
     expect(isLocale('vi')).toBe(true);
     expect(isLocale('zh-CN')).toBe(true);
     expect(isLocale('ar-EG')).toBe(true);
+    expect(isLocale('yue')).toBe(true);
+    expect(isLocale('wuu')).toBe(true);
+    expect(isLocale('pnb')).toBe(true);
+    expect(isLocale('fa')).toBe(true);
     expect(isLocale('zh-cn')).toBe(false);
+    expect(isLocale('zh-HK')).toBe(false);
+    expect(isLocale('fa-IR')).toBe(false);
+    expect(isLocale('pa-PK')).toBe(false);
     expect(isLocale('xx')).toBe(false);
     expect(isLocale('')).toBe(false);
   });
@@ -125,6 +166,19 @@ describe('locale catalogs', () => {
       expect(catalog['qr.downloadSvg']).toMatch(/SVG/);
       expect(catalog['compress.formatWebp']).toMatch(/WebP/i);
       expect(catalog['compress.statusWorking']).toBeTruthy();
+    }
+  });
+
+  it('announces thirty languages in every catalog', () => {
+    for (const code of LOCALE_CODES) {
+      const catalog = catalogs[code] as Record<string, string>;
+      expect(catalog['home.heroProofLanguages'], `${code} proof`).toContain('30');
+      expect(catalog['home.heroProofLanguages'], `${code} proof`).not.toContain('20');
+      if (code === 'en') {
+        expect(catalog['home.languagesTitle']).toBe('Thirty languages. Same simple tools.');
+      } else {
+        expect(catalog['home.languagesTitle'], `${code} title`).toContain('30');
+      }
     }
   });
 });

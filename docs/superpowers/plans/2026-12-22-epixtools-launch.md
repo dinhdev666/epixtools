@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use test-driven-development for logic and browser behaviour. Steps use checkbox syntax.
 
-**Goal:** Ship a polished, static, 20-language EpixTools site with working QR, image compression, and YouTube thumbnail tools, documentation, CI, and a local GitHub remote.
+**Goal:** Ship a polished, static, 30-language EpixTools site with working QR, image compression, and YouTube thumbnail tools, documentation, CI, and a local GitHub remote.
 
 **Architecture:** Astro 7 pre-renders localized routes; React 19 islands implement only interactive controls and tools; Tailwind 4 supplies tokens and utilities. All processing libraries run client-side.
 
@@ -14,7 +14,7 @@
 
 - No push. Remote is `git@github.com:dinhdev666/epixtools.git`.
 - No backend, API routes, analytics, ads, or user accounts.
-- All 20 locales must contain every key, with placeholders preserved.
+- All 30 locales must contain every key, with placeholders preserved.
 - Glassmorphism, blur, Inter, Lucide, light/dark/system, RTL.
 - Every download produces a real file from local computation or a direct public-CDN fetch.
 

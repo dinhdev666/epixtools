@@ -15,7 +15,7 @@ Live site: [epixtools.com](https://epixtools.com)
 ## Highlights
 
 - **Private by design.** Files and text never leave the device. No backend, API routes, accounts, analytics, or ads.
-- **Twenty languages.** English, 简体中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Bahasa Indonesia, اردو, Русский, Deutsch, 日本語, Naijá, العربية المصرية, मराठी, తెలుగు, Türkçe, தமிழ், Tiếng Việt. Arabic and Urdu render right-to-left.
+- **Thirty languages.** English, 简体中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Bahasa Indonesia, اردو, Русский, Deutsch, 日本語, Naijá, العربية المصرية, मराठी, తెలుగు, Kiswahili, Türkçe, Hausa, پنجابی, Tagalog, தமிழ், Tiếng Việt, 粵語, 吴语, 한국어, فارسی, Italiano, Basa Jawa. Arabic, Urdu, Western Punjabi, and Persian render right-to-left.
 - **Appearance.** Light, dark, and system modes with a pre-paint theme bootstrap, persisted locally.
 - **Static and fast.** Astro pre-renders every locale and route. React hydrates only the header and active tool.
 
@@ -64,7 +64,7 @@ src/
     react/      hydrated islands (header, language menu, theme controls, studios)
     tools/      shared how-to, tips, FAQ, privacy, related-tools sections
     ui/         brand mark and decorative art
-  i18n/         locale config, English source catalog, 19 translated catalogs
+  i18n/         locale config, English source catalog, 29 translated catalogs
   layouts/      BaseLayout: metadata, canonical, hreflang, theme boot, fonts
   lib/          pure engines: qr/, compress/, youtube/, routes, theme, download
   pages/        English root routes and [locale] routes

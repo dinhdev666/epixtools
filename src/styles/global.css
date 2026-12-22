@@ -197,10 +197,12 @@
 
 /* Script-aware font stacks: Inter leads, then the best local face for each script. */
 :lang(ar),
-:lang(ar-EG) {
+:lang(ar-EG),
+:lang(fa) {
   --font-stack: 'Inter Variable', 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', 'Tahoma', sans-serif;
 }
-:lang(ur) {
+:lang(ur),
+:lang(pnb) {
   --font-stack: 'Inter Variable', 'Noto Nastaliq Urdu', 'Urdu Typesetting', 'Geeza Pro', 'Tahoma', sans-serif;
 }
 :lang(hi),
@@ -216,11 +218,18 @@
 :lang(ta) {
   --font-stack: 'Inter Variable', 'Kohinoor Tamil', 'Noto Sans Tamil', 'Latha', 'Nirmala UI', sans-serif;
 }
-:lang(zh-CN) {
+:lang(zh-CN),
+:lang(wuu) {
   --font-stack: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
 }
 :lang(ja) {
   --font-stack: 'Inter Variable', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif;
+}
+:lang(yue) {
+  --font-stack: 'Inter Variable', 'PingFang HK', 'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans HK', sans-serif;
+}
+:lang(ko) {
+  --font-stack: 'Inter Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
 }
 
 /* --------------------------------------------------------------------------
@@ -366,19 +375,19 @@ a {
 }
 
 /* Non-Latin scripts need room for marks and no negative tracking. */
-:is(:lang(ar), :lang(ar-EG), :lang(ur), :lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(zh-CN), :lang(ja)) :is(h1, h2, h3, h4, p, a, button, span, label, legend, summary, li, div) {
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb), :lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(zh-CN), :lang(wuu), :lang(yue), :lang(ja), :lang(ko)) :is(h1, h2, h3, h4, p, a, button, span, label, legend, summary, li, div) {
   letter-spacing: 0;
 }
-:is(:lang(ar), :lang(ar-EG), :lang(ur)) :is(h1, h2, h3, .section-title, .hero-title, .tool-title, .close-title) {
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) :is(h1, h2, h3, .section-title, .hero-title, .tool-title, .close-title) {
   line-height: 1.24;
 }
 :is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta)) :is(h1, h2, h3, .section-title, .hero-title, .tool-title, .close-title) {
   line-height: 1.28;
 }
-:is(:lang(zh-CN), :lang(ja)) :is(h1, h2, h3, .section-title, .hero-title, .tool-title, .close-title) {
+:is(:lang(zh-CN), :lang(wuu), :lang(yue), :lang(ja), :lang(ko)) :is(h1, h2, h3, .section-title, .hero-title, .tool-title, .close-title) {
   line-height: 1.2;
 }
-:is(:lang(ar), :lang(ar-EG), :lang(ur), :lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta)) body {
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb), :lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta)) body {
   line-height: 1.75;
 }
 
@@ -1043,6 +1052,7 @@ a {
 }
 
 .header-actions {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -1092,7 +1102,6 @@ a {
 }
 
 .lang-root {
-  position: relative;
   flex: none;
 }
 
@@ -1356,6 +1365,11 @@ a {
 
 .hero-title-accent {
   color: var(--accent-display);
+}
+
+/* Nastaliq swashes overhang on the right; reserve room inside the accent's inline box. */
+:is(:lang(ur), :lang(pnb)) .hero-title-accent {
+  padding-inline-start: 0.38em;
 }
 
 .hero-description {

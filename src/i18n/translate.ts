@@ -6,7 +6,7 @@ export type Translator = (key: TranslationKey, vars?: TranslationVars) => string
 
 /**
  * Build a tiny translator around an already-loaded message catalog.
- * Client islands receive one catalog as a prop, so they never bundle all 20 locales.
+ * Client islands receive one catalog as a prop, so they never bundle all 30 locales.
  */
 export function createTranslator(messages: Messages): Translator {
   return (key, vars) => {

@@ -26,7 +26,7 @@ src/
     react/     hydrated islands: SiteHeader, LanguageMenu, ThemeControls, QrStudio, ImageCompressor, ThumbnailStudio
     tools/     ToolInfo shared sections
     ui/        Brand mark, ThumbnailArt
-  i18n/        config, en source catalog, 19 locale catalogs, translator
+  i18n/        config, en source catalog, 29 locale catalogs, translator
   layouts/     BaseLayout (metadata, theme boot, ambient ground, fonts)
   lib/         pure logic
     qr/        payload, colors/contrast, SVG renderer, canvas PNG export
@@ -42,9 +42,9 @@ src/
 - **TypeScript strict.** No `any`. Prefer `satisfies` for literal catalogs.
 - **Pure logic first.** Engines live in `src/lib/<tool>/` and are covered by Vitest. Test changes there before touching UI.
 - **Islands only where needed.** Header, language menu, theme controls, and the active studio are React islands; the rest is static Astro.
-- **Twenty locales stay in sync.** Every file in `src/i18n/locales/*.ts` mirrors the key order and placeholders of `src/i18n/en.ts`. Protected tokens such as brand names must stay unchanged. Run the locale validator before committing.
+- **Thirty locales stay in sync.** Every file in `src/i18n/locales/*.ts` mirrors the key order and placeholders of `src/i18n/en.ts`. Protected tokens such as brand names must stay unchanged. Run the locale validator before committing.
 - **Theme.** `data-theme="light|dark|system"` on `<html>`. An inline head script applies the stored value before paint. Storage key: `epixtools-theme`; only `light`, `dark`, or `system` are accepted, anything else falls back to system. Private-mode storage failures must not break toggling.
-- **RTL.** `dir` flips for `ar`, `ar-EG`, and `ur`. Use logical properties (`margin-inline`, `inset-inline`, `text-align: start`). Keep script-aware font stacks.
+- **RTL.** `dir` flips for `ar`, `ar-EG`, `ur`, `pnb`, and `fa`. Use logical properties (`margin-inline`, `inset-inline`, `text-align: start`). Keep script-aware font stacks.
 - **No backend.** No API routes, server islands, uploads, analytics, ads, or accounts. Never add a dependency that ships user data to a server for processing.
 - **YouTube scope.** Only public thumbnail images from `i.ytimg.com`. Never add video or audio extraction. Rights notice stays visible near results and in the footer.
 - **Downloads must be real.** QR PNG/SVG and compressed images come from local computation; thumbnail downloads fetch the public CDN image as a blob.
@@ -65,7 +65,7 @@ pnpm check:commits
 
 1. Add pure logic under `src/lib/<tool>/` with Vitest tests in `tests/unit/<tool>.test.ts`.
 2. Add the React island under `src/components/react/<Tool>Studio.tsx`, with labels, live status regions, and localized strings.
-3. Add route metadata and copy keys to `src/i18n/en.ts`, then mirror every key and placeholder in all 19 locale files.
+3. Add route metadata and copy keys to `src/i18n/en.ts`, then mirror every key and placeholder in all 29 locale files.
 4. Add the route slug to `src/lib/routes.ts` and `src/lib/toolContent.ts`, the page wrapper under `src/components/pages/`, and static paths under `src/pages/` and `src/pages/[locale]/`.
 5. Add how-to, tips, FAQ, privacy, and related-tool copy if the shared sections need tool-specific entries.
 6. Add Playwright coverage under `tests/e2e/` and run the full quality gate.

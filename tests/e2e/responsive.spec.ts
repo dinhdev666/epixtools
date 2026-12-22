@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { expectLayoutFits } from './support';
+import { PNG } from 'pngjs';
+import { expectLayoutFits, expectNoHorizontalOverflow } from './support';
 
 const MATRIX: Array<{ width: number; path: string }> = [];
 const PAGES = [
@@ -16,6 +17,20 @@ const PAGES = [
   '/hi/tools/qr-code/',
   '/de/',
   '/vi/tools/compress-image/',
+  '/sw/',
+  '/ha/',
+  '/pnb/',
+  '/tl/',
+  '/yue/',
+  '/wuu/',
+  '/ko/',
+  '/fa/',
+  '/it/',
+  '/jv/',
+  '/fa/tools/qr-code/',
+  '/pnb/tools/compress-image/',
+  '/ko/tools/youtube-thumbnail/',
+  '/yue/tools/compress-image/',
 ];
 for (const width of [1440, 1024, 768, 390]) {
   for (const path of PAGES) MATRIX.push({ width, path });
@@ -85,7 +100,28 @@ test.describe('Responsive layout', () => {
     test.setTimeout(120_000);
     for (const width of [360, 320]) {
       await page.setViewportSize({ width, height: 820 });
-      for (const path of ['/', '/es/', '/ru/', '/ar/', '/ur/', '/hi/', '/vi/', '/de/', '/tools/qr-code/', '/ar/tools/compress-image/']) {
+      for (const path of [
+        '/',
+        '/es/',
+        '/ru/',
+        '/ar/',
+        '/ur/',
+        '/hi/',
+        '/vi/',
+        '/de/',
+        '/tools/qr-code/',
+        '/ar/tools/compress-image/',
+        '/sw/',
+        '/ha/',
+        '/pnb/',
+        '/tl/',
+        '/yue/',
+        '/wuu/',
+        '/ko/',
+        '/fa/',
+        '/it/',
+        '/jv/',
+      ]) {
         await page.goto(path, { waitUntil: 'load' });
         await page.waitForTimeout(180);
         await expectLayoutFits(page);
@@ -115,5 +151,70 @@ test.describe('Responsive layout', () => {
     expect(motion.heroTransition).toBeLessThan(0.001);
     expect(motion.buttonTransition).toBeLessThan(0.001);
     expect(motion.scrollBehavior).toBe('auto');
+  });
+
+  test('language menu stays inside the viewport in left-to-right and right-to-left headers', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of ['/', '/ar/', '/fa/', '/pnb/']) {
+        await page.goto(path, { waitUntil: 'load' });
+        await page.locator('.lang-button').click();
+        const panel = page.locator('.lang-panel');
+        await expect(panel).toBeVisible();
+        const bounds = await panel.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        });
+        expect(bounds.left, `menu left edge for ${path} at ${width}px`).toBeGreaterThanOrEqual(8);
+        expect(bounds.right, `menu right edge for ${path} at ${width}px`).toBeLessThanOrEqual(
+          width - 8,
+        );
+        expect(bounds.top).toBeGreaterThanOrEqual(0);
+        expect(bounds.bottom).toBeLessThanOrEqual(844);
+      }
+    }
+  });
+
+  test('Nastaliq accent lines keep their calligraphic overhang inside the viewport', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    for (const width of [320, 390, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ['/ur/', '/pnb/']) {
+        await page.goto(path, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        await expectNoHorizontalOverflow(page);
+        const title = await page.locator('.hero-title').boundingBox();
+        if (!title) throw new Error(`Hero title missing at ${path}`);
+        const png = PNG.sync.read(await page.screenshot());
+        const yStart = Math.max(0, Math.floor(title.y) - 20);
+        const yEnd = Math.min(png.height - 1, Math.ceil(title.y + title.height) + 20);
+        let accentPixels = 0;
+        let minX = png.width;
+        let maxX = -1;
+        for (let y = yStart; y <= yEnd; y += 1) {
+          for (let x = 0; x < png.width; x += 1) {
+            const offset = (y * png.width + x) * 4;
+            const red = png.data[offset]!;
+            const green = png.data[offset + 1]!;
+            const blue = png.data[offset + 2]!;
+            if (red > 130 && red - green > 55 && red - blue > 75 && green < 140) {
+              accentPixels += 1;
+              minX = Math.min(minX, x);
+              maxX = Math.max(maxX, x);
+            }
+          }
+        }
+        expect(accentPixels, `accent ink for ${path} at ${width}px`).toBeGreaterThan(200);
+        expect(minX, `left accent ink for ${path} at ${width}px`).toBeGreaterThanOrEqual(4);
+        expect(maxX, `right accent ink for ${path} at ${width}px`).toBeLessThanOrEqual(width - 8);
+      }
+    }
   });
 });

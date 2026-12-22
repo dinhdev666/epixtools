@@ -125,7 +125,7 @@ h1 .accent{color:#c3491f;padding-bottom:.07em;margin-bottom:-.07em}
     <div class="kicker"><span class="dot"></span>Free forever · Zero uploads</div>
     <h1><span>Small tools.</span><span class="accent">Zero uploads.</span></h1>
     <p class="sub"><strong>QR codes, image compression and YouTube thumbnails.</strong> Free, private, right in your browser.</p>
-    <div class="foot"><span class="domain"><i></i>epixtools.com</span><span class="sep"></span><span>20 languages</span><span class="sep"></span><span>Runs on your device</span></div>
+    <div class="foot"><span class="domain"><i></i>epixtools.com</span><span class="sep"></span><span>30 languages</span><span class="sep"></span><span>Runs on your device</span></div>
   </div>
   <div class="tray" aria-hidden="true">
     <div class="thumb-card glass">

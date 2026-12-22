@@ -10,6 +10,16 @@ const PAGES = [
   { name: 'Arabic home RTL', path: '/ar/', theme: 'light' },
   { name: 'Arabic home RTL dark', path: '/ar/', theme: 'dark' },
   { name: 'Vietnamese image compressor', path: '/vi/tools/compress-image/', theme: 'light' },
+  { name: 'Swahili home', path: '/sw/', theme: 'light' },
+  { name: 'Hausa home', path: '/ha/', theme: 'light' },
+  { name: 'Western Punjabi home RTL', path: '/pnb/', theme: 'light' },
+  { name: 'Tagalog home', path: '/tl/', theme: 'light' },
+  { name: 'Cantonese home', path: '/yue/', theme: 'light' },
+  { name: 'Wu Chinese home', path: '/wuu/', theme: 'light' },
+  { name: 'Korean home', path: '/ko/', theme: 'light' },
+  { name: 'Persian home RTL', path: '/fa/', theme: 'light' },
+  { name: 'Italian home', path: '/it/', theme: 'light' },
+  { name: 'Javanese home', path: '/jv/', theme: 'light' },
 ] as const;
 
 test.describe('Accessibility (axe-core WCAG 2 A/AA)', () => {

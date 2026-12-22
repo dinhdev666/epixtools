@@ -7,7 +7,7 @@ Thanks for helping make small, private tools better. This project is MIT-license
 1. **Keep processing client-side.** No servers, API routes, analytics, ads, accounts, or third-party scripts that receive user content.
 2. **Keep it free and honest.** Do not add fake progress, hidden uploads, or download buttons that can claim success without producing a file.
 3. **YouTube is thumbnails only.** Never add video or audio extraction or bypass restrictions. Use only public `i.ytimg.com` thumbnail endpoints and keep the rights notice visible.
-4. **Respect every locale.** If you add or change an English key, update all 20 catalogs in the same change. Do not leave untranslated fallback text in shipped UI.
+4. **Respect every locale.** If you add or change an English key, update all 30 catalogs in the same change. Do not leave untranslated fallback text in shipped UI.
 5. **Keep the design coherent.** Warm optical glass, accessible focus states, reduced-motion support, and logical properties for RTL.
 
 ## Development setup
