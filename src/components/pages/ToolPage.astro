@@ -1,0 +1,121 @@
+---
+import {
+  ChevronRight,
+  Clapperboard,
+  House,
+  ImageDown,
+  QrCode,
+  ShieldCheck,
+} from 'lucide-react';
+import SiteFooter from '@/components/astro/SiteFooter.astro';
+import ImageCompressor from '@/components/react/ImageCompressor';
+import QrStudio from '@/components/react/QrStudio';
+import ThumbnailStudio from '@/components/react/ThumbnailStudio';
+import SiteHeader from '@/components/react/SiteHeader';
+import ToolInfo from '@/components/tools/ToolInfo.astro';
+import { getMessages, t } from '@/i18n';
+import type { LocaleCode } from '@/i18n/config';
+import { absoluteUrl, localizePath } from '@/lib/routes';
+import type { ToolRouteKey, ToolSlug } from '@/lib/routes';
+import { getToolRoute } from '@/lib/routes';
+import { TOOL_FAQ_COUNTS, featureKey, toolKey } from '@/lib/toolContent';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  locale: LocaleCode;
+  slug: ToolSlug;
+}
+
+const { locale, slug } = Astro.props;
+const route = getToolRoute(slug);
+const messages = getMessages(locale);
+const site = Astro.site ?? new URL('https://epixtools.com');
+const title = t(locale, featureKey(route, 'metaTitle'));
+const description = t(locale, featureKey(route, 'metaDescription'));
+const name = t(locale, toolKey(route, 'name'));
+const intro = t(locale, featureKey(route, 'intro'));
+const HomeIcon = route === 'qr' ? QrCode : route === 'compress' ? ImageDown : Clapperboard;
+const faqCount = TOOL_FAQ_COUNTS[route];
+const faqLd = Array.from({ length: faqCount }, (_, index) => ({
+  '@type': 'Question',
+  name: t(locale, featureKey(route, `faq${index + 1}Q`)),
+  acceptedAnswer: {
+    '@type': 'Answer',
+    text: t(locale, featureKey(route, `faq${index + 1}A`)),
+  },
+}));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    description,
+    url: absoluteUrl(site, localizePath(locale, route)),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript and a modern web browser',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: locale,
+    publisher: { '@type': 'Organization', name: 'EpixTools', url: site.href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqLd,
+  },
+];
+---
+
+<BaseLayout title={title} description={description} locale={locale} route={route} jsonLd={jsonLd}>
+  <SiteHeader client:load locale={locale} messages={messages} route={route} />
+  <main id="main-content" tabindex="-1">
+    <section class="tool-hero">
+      <div class="wrap">
+        <div class="breadcrumbs">
+          <a href={localizePath(locale, 'home')}>
+            <House size={13} strokeWidth={1.9} aria-hidden="true" />
+            {t(locale, 'nav.home')}
+          </a>
+          <ChevronRight className="crumb-sep" size={13} strokeWidth={1.9} aria-hidden="true" />
+          <span class="crumb-current" aria-current="page">{name}</span>
+        </div>
+        <div class="tool-head">
+          <div class="tool-head-copy">
+            <span class="kicker">
+              <HomeIcon size={15} strokeWidth={1.9} aria-hidden="true" />
+              {t(locale, 'tool.badge')}
+            </span>
+            <h1 class="tool-page-title">{name}</h1>
+            <p class="tool-page-intro">{intro}</p>
+          </div>
+          <div class="tool-head-aside">
+            <span class="kicker">
+              <ShieldCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+              {t(locale, 'home.heroProofPrivate')}
+            </span>
+            <span class="kicker">
+              <span class="kicker-dot" aria-hidden="true"></span>
+              {t(locale, 'home.heroProofFree')}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-section">
+      <div class="wrap">
+        {route === 'qr' && <QrStudio client:load locale={locale} messages={messages} />}
+        {route === 'compress' && (
+          <ImageCompressor client:load locale={locale} messages={messages} />
+        )}
+        {route === 'youtube' && (
+          <ThumbnailStudio client:load locale={locale} messages={messages} />
+        )}
+      </div>
+    </div>
+
+    <ToolInfo locale={locale} route={route as ToolRouteKey} />
+  </main>
+  <SiteFooter locale={locale} />
+</BaseLayout>

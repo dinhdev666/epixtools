@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import en from '@/i18n/en';
+import { catalogs } from '@/i18n/index';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_CODES,
+  LOCALES,
+  isLocale,
+  isRtlLocale,
+} from '@/i18n/config';
+import { createTranslator } from '@/i18n/translate';
+
+const EXPECTED_LOCALES = [
+  'en',
+  'zh-CN',
+  'hi',
+  'es',
+  'ar',
+  'fr',
+  'bn',
+  'pt',
+  'id',
+  'ur',
+  'ru',
+  'de',
+  'ja',
+  'pcm',
+  'ar-EG',
+  'mr',
+  'te',
+  'tr',
+  'ta',
+  'vi',
+] as const;
+
+const placeholders = (value: string) =>
+  [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+
+describe('locale configuration', () => {
+  it('ships exactly the twenty requested languages', () => {
+    expect([...LOCALE_CODES].sort()).toEqual([...EXPECTED_LOCALES].sort());
+    expect(LOCALE_CODES).toHaveLength(20);
+    expect(DEFAULT_LOCALE).toBe('en');
+  });
+
+  it('has unique native names and script metadata', () => {
+    const names = LOCALES.map((locale) => locale.nativeName);
+    expect(new Set(names).size).toBe(names.length);
+    for (const locale of LOCALES) {
+      expect(locale.englishName.length).toBeGreaterThan(2);
+      expect(['ltr', 'rtl']).toContain(locale.dir);
+    }
+  });
+
+  it('marks Arabic variants and Urdu as right-to-left', () => {
+    expect(isRtlLocale('ar')).toBe(true);
+    expect(isRtlLocale('ar-EG')).toBe(true);
+    expect(isRtlLocale('ur')).toBe(true);
+    expect(isRtlLocale('en')).toBe(false);
+    expect(isRtlLocale('hi')).toBe(false);
+  });
+
+  it('validates locale codes without accepting close imitations', () => {
+    expect(isLocale('vi')).toBe(true);
+    expect(isLocale('zh-CN')).toBe(true);
+    expect(isLocale('ar-EG')).toBe(true);
+    expect(isLocale('zh-cn')).toBe(false);
+    expect(isLocale('xx')).toBe(false);
+    expect(isLocale('')).toBe(false);
+  });
+});
+
+describe('translator', () => {
+  it('returns source copy for the active locale', () => {
+    const t = createTranslator(en);
+    expect(t('home.heroTitleLine1')).toBe('Small tools.');
+    expect(t('home.heroTitleLine2')).toBe('Zero uploads.');
+  });
+
+  it('interpolates every placeholder occurrence', () => {
+    const t = createTranslator(en);
+    expect(t('footer.rights', { year: 2030 })).toContain('2030');
+    expect(t('footer.rights', { year: 2030 })).toContain('Phạm Văn Định');
+    expect(t('youtube.downloadButton', { quality: 'HD' })).toBe('Download HD');
+  });
+
+  it('does not interpret replacement text as a template', () => {
+    const t = createTranslator(en);
+    expect(t('youtube.downloadButton', { quality: '$& {year}' })).toBe(
+      'Download $& {year}',
+    );
+  });
+});
+
+describe('locale catalogs', () => {
+  const sourceKeys = Object.keys(en).sort();
+
+  it('provides a catalog for every locale', () => {
+    expect(Object.keys(catalogs).sort()).toEqual([...LOCALE_CODES].sort());
+  });
+
+  for (const code of EXPECTED_LOCALES) {
+    it(`${code} has every key, a non-empty value, and matching placeholders`, () => {
+      const catalog = catalogs[code] as Record<string, string> | undefined;
+      expect(catalog, `missing catalog ${code}`).toBeDefined();
+      if (!catalog) return;
+
+      expect(Object.keys(catalog).sort()).toEqual(sourceKeys);
+      for (const key of sourceKeys) {
+        const value = catalog[key];
+        expect(typeof value, `${code}:${key}`).toBe('string');
+        expect(value?.trim().length, `${code}:${key}`).toBeGreaterThan(0);
+        expect(placeholders(value ?? ''), `${code}:${key} placeholders`).toEqual(
+          placeholders(en[key as keyof typeof en]),
+        );
+      }
+    });
+  }
+
+  it('keeps brand and protected technical names intact', () => {
+    for (const code of LOCALE_CODES) {
+      const catalog = catalogs[code] as Record<string, string>;
+      expect(catalog['home.privacyZeroValue']).toBeTruthy();
+      expect(catalog['qr.downloadPng']).toMatch(/PNG/);
+      expect(catalog['qr.downloadSvg']).toMatch(/SVG/);
+      expect(catalog['compress.formatWebp']).toMatch(/WebP/i);
+      expect(catalog['compress.statusWorking']).toBeTruthy();
+    }
+  });
+});

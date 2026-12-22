@@ -1,0 +1,20 @@
+---
+import ToolPage from '@/components/pages/ToolPage.astro';
+import { TOOL_SLUGS } from '@/lib/routes';
+import type { ToolSlug } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return TOOL_SLUGS.map((slug) => ({
+    params: { slug },
+    props: { slug },
+  }));
+}
+
+interface Props {
+  slug: ToolSlug;
+}
+
+const { slug } = Astro.props;
+---
+
+<ToolPage locale="en" slug={slug} />

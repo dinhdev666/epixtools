@@ -1,0 +1,165 @@
+---
+import {
+  Archive,
+  ArrowUpRight,
+  CircleCheck,
+  CircleHelp,
+  Clapperboard,
+  Download,
+  Eye,
+  ImageDown,
+  ImagePlus,
+  Lightbulb,
+  Link2,
+  Palette,
+  Plus,
+  QrCode,
+  ShieldCheck,
+  SlidersHorizontal,
+  Type,
+} from 'lucide-react';
+import type { LocaleCode } from '@/i18n/config';
+import { t } from '@/i18n';
+import {
+  TOOL_FAQ_COUNTS,
+  TOOL_TIP_COUNTS,
+  featureKey,
+  toolKey,
+} from '@/lib/toolContent';
+import {
+  TOOL_SLUGS,
+  getToolRoute,
+  localizePath,
+} from '@/lib/routes';
+import type { ToolRouteKey } from '@/lib/routes';
+
+interface Props {
+  locale: LocaleCode;
+  route: ToolRouteKey;
+}
+
+const { locale, route } = Astro.props;
+
+const STEP_ICONS = {
+  qr: [Type, Palette, Download],
+  compress: [ImagePlus, SlidersHorizontal, Archive],
+  youtube: [Link2, Eye, Download],
+} as const;
+
+const TOOL_ICONS = {
+  qr: QrCode,
+  compress: ImageDown,
+  youtube: Clapperboard,
+} as const;
+
+const faqCount = TOOL_FAQ_COUNTS[route];
+const steps = [0, 1, 2].map((index) => ({
+  icon: STEP_ICONS[route][index]!,
+  title: t(locale, featureKey(route, `step${index + 1}Title`)),
+  body: t(locale, featureKey(route, `step${index + 1}Body`)),
+}));
+const tips = Array.from({ length: TOOL_TIP_COUNTS[route] }, (_, index) =>
+  t(locale, featureKey(route, `tip${index + 1}`)),
+);
+const faqs = Array.from({ length: faqCount }, (_, index) => ({
+  question: t(locale, featureKey(route, `faq${index + 1}Q`)),
+  answer: t(locale, featureKey(route, `faq${index + 1}A`)),
+}));
+const otherRoutes = TOOL_SLUGS.map((slug) => getToolRoute(slug)).filter(
+  (other) => other !== route,
+);
+---
+
+<section class="tool-info wrap" aria-labelledby="tool-how-title">
+  <div>
+    <h2 id="tool-how-title" class="info-title">{t(locale, featureKey(route, 'howTitle'))}</h2>
+    <div class="how-grid">
+      {steps.map((step, index) => {
+        const Icon = step.icon;
+        return (
+          <article class="how-card glass">
+            <div class="how-top">
+              <span class="how-icon" aria-hidden="true">
+                <Icon size={21} strokeWidth={1.8} />
+              </span>
+              <span class="how-number" aria-hidden="true">{index + 1}</span>
+            </div>
+            <h3 class="how-title">{step.title}</h3>
+            <p class="how-body">{step.body}</p>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="info-two-col">
+    <div class="tips-card glass">
+      <h2 class="info-subtitle">
+        <Lightbulb size={18} strokeWidth={1.9} aria-hidden="true" />
+        {t(locale, featureKey(route, 'tipsTitle'))}
+      </h2>
+      <ul class="tips-list">
+        {tips.map((tip) => (
+          <li>
+            <CircleCheck size={15} strokeWidth={2.1} aria-hidden="true" />
+            <span>{tip}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="tool-faq">
+      <h2 class="info-subtitle">
+        <CircleHelp size={18} strokeWidth={1.9} aria-hidden="true" />
+        {t(locale, 'tool.faqTitle')}
+      </h2>
+      <div class="faq-list glass">
+        {faqs.map((faq, index) => (
+          <details class="faq-item" open={index === 0}>
+            <summary>
+              <span>{faq.question}</span>
+              <span class="faq-icon" aria-hidden="true">
+                <Plus size={15} strokeWidth={2} />
+              </span>
+            </summary>
+            <p class="faq-answer">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="privacy-strip glass">
+    <span class="privacy-strip-icon" aria-hidden="true">
+      <ShieldCheck size={20} strokeWidth={1.9} />
+    </span>
+    <div>
+      <h2 class="privacy-strip-title">{t(locale, 'tool.privacyTitle')}</h2>
+      <p class="privacy-strip-body">{t(locale, featureKey(route, 'privacyNote'))}</p>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="info-title">{t(locale, 'tool.moreTitle')}</h2>
+    <div class="related-grid">
+      {otherRoutes.map((other) => {
+        const Icon = TOOL_ICONS[other];
+        return (
+          <a class="related-card glass" href={localizePath(locale, other)}>
+            <span class="tool-icon" aria-hidden="true">
+              <Icon size={21} strokeWidth={1.8} />
+            </span>
+            <div class="related-body">
+              <h3 class="related-title">{t(locale, toolKey(other, 'name'))}</h3>
+              <p class="related-desc">{t(locale, toolKey(other, 'cardDescription'))}</p>
+              <span class="related-cta">
+                {t(locale, toolKey(other, 'cta'))}
+                <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,84 @@
+---
+interface Props {
+  uid: string;
+}
+
+const { uid } = Astro.props;
+const id = (name: string) => `${uid}-${name}`;
+---
+
+<svg
+  viewBox="0 0 400 250"
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={id('sky')} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173f35" />
+      <stop offset="0.55" stop-color="#0f2a24" />
+      <stop offset="1" stop-color="#0a1b17" />
+    </linearGradient>
+    <radialGradient id={id('glow')} cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffb481" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#ffb481" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={id('sun')} cx="36%" cy="30%" r="72%">
+      <stop offset="0" stop-color="#fff0d8" />
+      <stop offset="0.5" stop-color="#ffb07a" />
+      <stop offset="1" stop-color="#e7683d" />
+    </radialGradient>
+    <linearGradient id={id('pane')} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.02" />
+    </linearGradient>
+    <linearGradient id={id('hill-back')} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#237f6e" />
+      <stop offset="1" stop-color="#0d3c33" />
+    </linearGradient>
+    <linearGradient id={id('hill-mid')} x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#196051" />
+      <stop offset="1" stop-color="#092c26" />
+    </linearGradient>
+    <linearGradient id={id('hill-front')} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f3f35" />
+      <stop offset="1" stop-color="#061814" />
+    </linearGradient>
+    <linearGradient id={id('reflection')} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd6b0" stop-opacity="0" />
+      <stop offset="0.5" stop-color="#ffd6b0" stop-opacity="0.65" />
+      <stop offset="1" stop-color="#ffd6b0" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id={id('frame')}>
+      <rect width="400" height="250" rx="0" />
+    </clipPath>
+  </defs>
+
+  <g clip-path={`url(#${id('frame')})`}>
+    <rect width="400" height="250" fill={`url(#${id('sky')})`} />
+    <circle cx="300" cy="80" r="112" fill={`url(#${id('glow')})`} />
+    <circle cx="300" cy="80" r="52" fill={`url(#${id('sun')})`} />
+    <circle cx="300" cy="80" r="66" fill="none" stroke="#ffd8b2" stroke-opacity="0.2" stroke-width="1" />
+    <circle cx="300" cy="80" r="82" fill="none" stroke="#ffd8b2" stroke-opacity="0.1" stroke-width="1" />
+
+    <path d="M70 18 L166 18 L112 204 L8 204 Z" fill={`url(#${id('pane')})`} opacity="0.55" />
+    <path d="M166 18 L204 18 L148 204 L112 204 Z" fill="#ffffff" opacity="0.06" />
+    <path d="M166 18 L112 204" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" />
+
+    <path
+      d="M0 160 C 68 124, 132 126, 196 154 C 254 178, 324 178, 400 128 L400 250 L0 250 Z"
+      fill={`url(#${id('hill-back')})`}
+    />
+    <path
+      d="M0 188 C 86 152, 168 174, 244 192 C 306 208, 354 190, 400 168 L400 250 L0 250 Z"
+      fill={`url(#${id('hill-mid')})`}
+    />
+    <path
+      d="M0 214 C 88 188, 172 204, 260 222 C 320 234, 368 218, 400 204 L400 250 L0 250 Z"
+      fill={`url(#${id('hill-front')})`}
+    />
+    <path d="M228 158 C 272 178, 332 176, 388 144" stroke={`url(#${id('reflection')})`} stroke-width="1.4" fill="none" />
+    <path d="M116 150 C 144 146, 168 148, 190 154" stroke="#a7ead8" stroke-opacity="0.28" stroke-width="1" fill="none" />
+  </g>
+</svg>

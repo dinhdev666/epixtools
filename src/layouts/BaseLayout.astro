@@ -1,0 +1,90 @@
+---
+import '@fontsource-variable/inter/wght.css';
+import '@/styles/global.css';
+import { getLocale } from '@/i18n/config';
+import type { LocaleCode } from '@/i18n/config';
+import { t } from '@/i18n';
+import { absoluteUrl, getAlternates, localizePath } from '@/lib/routes';
+import type { RouteKey } from '@/lib/routes';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: LocaleCode;
+  route: RouteKey;
+  noIndex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  locale,
+  route,
+  noIndex = false,
+  jsonLd,
+} = Astro.props;
+const site = Astro.site ?? new URL('https://epixtools.com');
+const canonical = absoluteUrl(site, localizePath(locale, route));
+const alternates = getAlternates(route).map((item) => ({
+  ...item,
+  absolute: absoluteUrl(site, item.href),
+}));
+const defaultHref = absoluteUrl(
+  site,
+  alternates.find((item) => item.locale === 'en')?.href ?? '/',
+);
+const ogImage = absoluteUrl(site, '/og-image.png');
+const localeDef = getLocale(locale);
+const themeBoot = `(function(){var d=document.documentElement;var t='system';try{t=localStorage.getItem('epixtools-theme')||'system'}catch(e){}if(t!=='light'&&t!=='dark'&&t!=='system'){t='system'}var r=t==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;d.dataset.theme=r;d.style.colorScheme=r})();`;
+const ld = jsonLd
+  ? JSON.stringify(jsonLd).replace(/</g, '\\u003c')
+  : null;
+---
+
+<!doctype html>
+<html lang={locale} dir={localeDef.dir} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Phạm Văn Định" />
+    <meta name="robots" content={noIndex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#edf1e9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#07110f" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((item) => (
+      <link rel="alternate" hreflang={item.locale} href={item.absolute} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={defaultHref} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EpixTools" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t(locale, 'home.metaTitle')} />
+    <meta property="og:locale" content={localeDef.ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline set:html={themeBoot} />
+    {ld && <script is:inline type="application/ld+json" set:html={ld} />}
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">{t(locale, 'common.skipToContent')}</a>
+    <slot />
+  </body>
+</html>

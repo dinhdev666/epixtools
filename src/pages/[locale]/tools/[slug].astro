@@ -1,0 +1,25 @@
+---
+import ToolPage from '@/components/pages/ToolPage.astro';
+import { getLocaleCodes } from '@/i18n/config';
+import type { LocaleCode } from '@/i18n/config';
+import { TOOL_SLUGS } from '@/lib/routes';
+import type { ToolSlug } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return getLocaleCodes(false).flatMap((locale) =>
+    TOOL_SLUGS.map((slug) => ({
+      params: { locale, slug },
+      props: { locale, slug },
+    })),
+  );
+}
+
+interface Props {
+  locale: LocaleCode;
+  slug: ToolSlug;
+}
+
+const { locale, slug } = Astro.props;
+---
+
+<ToolPage locale={locale} slug={slug} />

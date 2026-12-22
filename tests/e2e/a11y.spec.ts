@@ -1,0 +1,36 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const PAGES = [
+  { name: 'English home', path: '/', theme: 'light' },
+  { name: 'English home dark', path: '/', theme: 'dark' },
+  { name: 'QR generator', path: '/tools/qr-code/', theme: 'light' },
+  { name: 'Image compressor', path: '/tools/compress-image/', theme: 'light' },
+  { name: 'YouTube thumbnails', path: '/tools/youtube-thumbnail/', theme: 'light' },
+  { name: 'Arabic home RTL', path: '/ar/', theme: 'light' },
+  { name: 'Arabic home RTL dark', path: '/ar/', theme: 'dark' },
+  { name: 'Vietnamese image compressor', path: '/vi/tools/compress-image/', theme: 'light' },
+] as const;
+
+test.describe('Accessibility (axe-core WCAG 2 A/AA)', () => {
+  for (const target of PAGES) {
+    test(`${target.name} has no automated violations`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: target.theme === 'dark' ? 'dark' : 'light' });
+      await page.goto(target.path);
+      await expect(page.locator('main')).toBeVisible();
+      // Let entry animations finish before axe evaluates contrast against final opacity.
+      await page.waitForTimeout(450);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          nodes: violation.nodes.map((node) => ({ target: node.target, summary: node.failureSummary })),
+        })),
+      ).toEqual([]);
+    });
+  }
+});

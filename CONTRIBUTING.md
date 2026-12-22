@@ -1,0 +1,159 @@
+# Contributing to EpixTools
+
+Thanks for helping make small, private tools better. This project is MIT-licensed and runs as a static site, so every contribution should preserve the zero-backend model.
+
+## Ground rules
+
+1. **Keep processing client-side.** No servers, API routes, analytics, ads, accounts, or third-party scripts that receive user content.
+2. **Keep it free and honest.** Do not add fake progress, hidden uploads, or download buttons that can claim success without producing a file.
+3. **YouTube is thumbnails only.** Never add video or audio extraction or bypass restrictions. Use only public `i.ytimg.com` thumbnail endpoints and keep the rights notice visible.
+4. **Respect every locale.** If you add or change an English key, update all 20 catalogs in the same change. Do not leave untranslated fallback text in shipped UI.
+5. **Keep the design coherent.** Warm optical glass, accessible focus states, reduced-motion support, and logical properties for RTL.
+
+## Development setup
+
+Requirements:
+
+- Node `>=22.23.4`
+- pnpm `12.29.0` (Corepack can activate the pinned `packageManager`)
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Useful checks:
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:e2e
+node scripts/validate-locales.mjs
+```
+
+For browser tests, install Chromium once if you do not use local Chrome:
+
+```sh
+pnpm exec playwright install chromium
+```
+
+## Where things live
+
+- `src/lib/<tool>/` — pure engine code, tested by `tests/unit/<tool>.test.ts`.
+- `src/components/react/` — interactive islands. Keep state local; no global store.
+- `src/components/pages/` and `src/components/tools/` — static page composition and shared info sections.
+- `src/i18n/en.ts` — English source dictionary. `src/i18n/locales/` holds the translations.
+- `src/styles/global.css` — tokens, utilities, components, responsive and RTL rules.
+- `tests/e2e/` — Playwright tests against the production preview.
+
+## Changing translations
+
+Catalogs are ordered identically to `en.ts`, and placeholders such as `{name}` must survive translation. Protected tokens (brand names, format names, and similar literals) must stay as-is. Run:
+
+```sh
+node scripts/validate-locales.mjs
+pnpm test tests/unit/i18n.test.ts
+```
+
+Arabic (`ar`), Egyptian Arabic (`ar-EG`), and Urdu (`ur`) are RTL. Check that new UI wraps and mirrors correctly.
+
+## Detailed tool rules
+
+### QR
+
+- Four-module quiet zone always. Never let custom colors or logo overlays break the finder patterns.
+- Low contrast warns but still produces the chosen design.
+- A logo forces error correction H; validate PNG/JPEG/WebP data URLs under 2 MB.
+- PNG exports 512/1024/2048 px on an on-device canvas; SVG is standalone.
+
+### Image compressor
+
+- Up to 20 files, 25 MB each; JPEG, PNG, WebP only. Skip invalid files without blocking valid ones.
+- Quality 40–95, default 82. PNG ignores quality and the UI says so. JPEG fills transparency white; WebP keeps alpha.
+- Never upscale. Same-format, same-size output that is not smaller keeps the original bytes and says so.
+- Process one file at a time; revoke object URLs; surface per-file errors.
+
+### YouTube thumbnails
+
+- Accept documented watch/share/embed/live/shorts forms, mobile and music hosts, `youtube-nocookie.com`, and bare 11-character IDs.
+- Reject other hosts. Never fetch video pages, streams, or audio.
+- Probe public sizes with image loads; treat tiny placeholder images as unavailable; fall back to the best available size and explain missing HD.
+
+## Quality bar
+
+Before opening a pull request:
+
+- [ ] `pnpm lint` passes.
+- [ ] `pnpm typecheck` passes with no errors.
+- [ ] `pnpm test` passes.
+- [ ] `pnpm build` completes.
+- [ ] `pnpm test:e2e` passes for affected flows (full suite before release).
+- [ ] `node scripts/validate-locales.mjs` passes.
+- [ ] Anyone can complete the changed flow with a keyboard and a screen reader.
+- [ ] Checked at 1440, 1024, 768, and 390 px in light and dark modes, plus an RTL locale when relevant.
+
+## Commit messages
+
+Commits follow [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```text
+<type>[optional scope][!]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+### Allowed types
+
+`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+
+### Rules enforced by Commitlint
+
+| Rule | Setting |
+| --- | --- |
+| Header length | 100 characters max |
+| Subject length | 4 characters min |
+| Header format | `type(scope): subject`; scope optional |
+| Subject case | lower-case start (config-conventional default) |
+| Subject ending | no full stop |
+| Body/footer line length | 120 characters max (warning) |
+| Breaking change | `!` after type/scope or `BREAKING CHANGE:` footer |
+
+Examples:
+
+```text
+feat(qr): add rounded-dot module shape
+fix(compress): keep original bytes when output grows
+docs: add privacy note for thumbnails
+ci: cache pnpm store between jobs
+```
+
+Check a message without committing:
+
+```sh
+echo "fix(qr): handle empty contrast input" | pnpm exec commitlint
+```
+
+Check the last commit:
+
+```sh
+pnpm check:commits
+```
+
+## Pull requests
+
+- Keep each change focused; describe the user-visible effect and testing performed.
+- Include screenshots for visual changes, in light and dark mode where relevant.
+- Do not include secrets, analytics IDs, or large binaries.
+- CI must pass: commit validation, lint, typecheck, unit tests, build, and Playwright.
+
+## Privacy and security
+
+Never add telemetry. If you discover a security or privacy issue, follow [docs/SECURITY.md](docs/SECURITY.md) instead of opening a public issue with exploit details.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the MIT License in [LICENSE](LICENSE).

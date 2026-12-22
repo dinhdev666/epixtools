@@ -1,0 +1,70 @@
+---
+import Brand from '@/components/ui/Brand';
+import { getLocale } from '@/i18n/config';
+import type { LocaleCode } from '@/i18n/config';
+import { t } from '@/i18n';
+import { TOOL_SLUGS, getToolRoute, localizePath } from '@/lib/routes';
+
+interface Props {
+  locale: LocaleCode;
+}
+
+const { locale } = Astro.props;
+const year = new Date().getFullYear();
+const repo = 'https://github.com/dinhdev666/epixtools';
+const toolNameKey = {
+  qr: 'tool.qr.name',
+  compress: 'tool.compress.name',
+  youtube: 'tool.youtube.name',
+} as const;
+const dir = getLocale(locale).dir;
+---
+
+<footer class="site-footer" dir={dir}>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <Brand href={localizePath(locale, 'home')} ariaLabel={t(locale, 'nav.brandAria')} />
+        <p class="footer-tagline">{t(locale, 'footer.tagline')}</p>
+      </div>
+      <div>
+        <h2 class="footer-heading">{t(locale, 'footer.toolsTitle')}</h2>
+        <ul class="footer-links">
+          {TOOL_SLUGS.map((slug) => {
+            const route = getToolRoute(slug);
+            return (
+              <li>
+                <a class="footer-link" href={localizePath(locale, route)}>
+                  {t(locale, toolNameKey[route])}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">{t(locale, 'footer.projectTitle')}</h2>
+        <ul class="footer-links">
+          <li>
+            <a class="footer-link" href={repo}>{t(locale, 'footer.source')}</a>
+          </li>
+          <li>
+            <a class="footer-link" href={`${repo}/blob/main/CONTRIBUTING.md`}>
+              {t(locale, 'footer.contributing')}
+            </a>
+          </li>
+          <li>
+            <a class="footer-link" href={`${repo}/blob/main/LICENSE`}>
+              {t(locale, 'footer.license')}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>{t(locale, 'footer.rights', { year })}</span>
+      <span>{t(locale, 'footer.staticNote')}</span>
+    </div>
+    <p class="footer-disclaimer">{t(locale, 'footer.disclaimer')}</p>
+  </div>
+</footer>

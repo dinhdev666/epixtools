@@ -1,0 +1,53 @@
+{
+  "name": "EpixTools — Small tools. Zero uploads.",
+  "short_name": "EpixTools",
+  "description": "Free private-by-design tools that run in your browser: QR codes, image compression, and YouTube thumbnails.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#edf1e9",
+  "theme_color": "#edf1e9",
+  "categories": ["utilities", "productivity", "photo"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "QR Code Generator",
+      "short_name": "QR Code",
+      "url": "/tools/qr-code/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Image Compressor",
+      "short_name": "Compress Image",
+      "url": "/tools/compress-image/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "YouTube Thumbnail Downloader",
+      "short_name": "Thumbnails",
+      "url": "/tools/youtube-thumbnail/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
