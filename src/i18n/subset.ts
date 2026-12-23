@@ -51,6 +51,23 @@ export const SHELL_KEYS = [
 
 export type ShellMessages = Pick<Messages, (typeof SHELL_KEYS)[number]>;
 
+export const DIRECTORY_KEYS = [
+  'search.clear',
+  'tools.searchLabel',
+  'tools.searchPlaceholder',
+  'tools.categoryLabel',
+  'tools.tagsLabel',
+  'tools.allCategories',
+  'tools.clearFilters',
+  'tools.resultsCount',
+  'tools.emptyTitle',
+  'tools.emptyBody',
+  'tools.new',
+  'tool.open',
+] as const satisfies readonly TranslationKey[];
+
+export type DirectoryMessages = Pick<Messages, (typeof DIRECTORY_KEYS)[number]>;
+
 export function pickMessages<K extends TranslationKey>(
   messages: Messages,
   keys: readonly K[],
@@ -62,4 +79,8 @@ export function pickMessages<K extends TranslationKey>(
 
 export function getShellMessages(locale: LocaleCode): ShellMessages {
   return pickMessages(getMessages(locale), SHELL_KEYS);
+}
+
+export function getDirectoryMessages(locale: LocaleCode): DirectoryMessages {
+  return pickMessages(getMessages(locale), DIRECTORY_KEYS);
 }
