@@ -86,14 +86,7 @@ function fuzzyScore(queryChars: readonly string[], candidateChars: readonly stri
   const queryLength = queryChars.length;
   if (queryLength < 3 || candidateChars.length === 0) return 0;
   const maxDistance = queryLength >= 9 ? 2 : 1;
-  let distance = editDistance(queryChars, candidateChars);
-  if (candidateChars.length > queryLength) {
-    // A typo in the beginning of a longer word, e.g. "thumnail" vs "thumbnail".
-    distance = Math.min(
-      distance,
-      editDistance(queryChars, candidateChars.slice(0, queryLength)),
-    );
-  }
+  const distance = editDistance(queryChars, candidateChars);
   if (distance > maxDistance) return 0;
   const score = FUZZY_BASE * (1 - distance / Math.max(queryLength, candidateChars.length));
   return score >= MIN_FUZZY_SCORE ? score : 0;
@@ -176,7 +169,7 @@ function scorePrepared(prepared: PreparedEntry, queryText: string, queryTokens: 
   // Phrase boosts reward exact whole-field hits and push stronger matches upward.
   if (prepared.title.text === queryText) total += 12;
   else if (queryTokens.length > 1 && prepared.title.text.includes(queryText)) total += 2;
-  if (prepared.tags.some((tag) => tag.text === queryText)) total += 2.25;
+  if (prepared.tags.some((tag) => tag.text === queryText)) total += FIELD_WEIGHTS.tags;
   if (prepared.category.text === queryText) total += 1.5;
   return total;
 }

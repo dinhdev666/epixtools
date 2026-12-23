@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LOCALE_CODES } from '@/i18n/config';
 import { buildToolSearchIndex } from '@/lib/search/build';
 import { normalizeSearchText, tokenizeSearchText } from '@/lib/search/normalize';
 import { searchTools } from '@/lib/search/score';
@@ -174,6 +175,48 @@ describe('approximate tool search', () => {
 
   it('handles long repeated input without misranking unrelated tools', () => {
     expect(searchTools(SYNTHETIC, 'a'.repeat(120))).toEqual([]);
+  });
+});
+
+describe('localized relevance guards', () => {
+  it('ranks the owner of an exact localized tag first', () => {
+    const index = buildToolSearchIndex('vi');
+    expect(searchTools(index, 'Mã kiểm tra')[0]?.id).toBe('md5');
+  });
+
+  it('does not fuzzy-match a short query against the start of an unrelated word', () => {
+    expect(searchTools(buildToolSearchIndex('de'), 'dpi').map((item) => item.id)).toEqual(['dpi']);
+    expect(searchTools(buildToolSearchIndex('ko'), '해시').map((item) => item.id)).toEqual(['md5']);
+  });
+
+  it('ranks each tool first for its own exact localized title in every catalog', () => {
+    for (const locale of LOCALE_CODES) {
+      const index = buildToolSearchIndex(locale);
+      for (const tool of index) {
+        expect(searchTools(index, tool.title)[0]?.id, `${locale}:${tool.id}:${tool.title}`).toBe(
+          tool.id,
+        );
+      }
+    }
+  });
+
+  it('ranks the owning tool first for every tag label unique within its locale', () => {
+    for (const locale of LOCALE_CODES) {
+      const index = buildToolSearchIndex(locale);
+      const owners = new Map<string, Set<string>>();
+      for (const tool of index) {
+        for (const label of tool.tagLabels) {
+          const key = normalizeSearchText(label);
+          owners.set(key, (owners.get(key) ?? new Set()).add(tool.id));
+        }
+      }
+      for (const tool of index) {
+        for (const label of tool.tagLabels) {
+          if (owners.get(normalizeSearchText(label))?.size !== 1) continue;
+          expect(searchTools(index, label)[0]?.id, `${locale}:${tool.id}:${label}`).toBe(tool.id);
+        }
+      }
+    }
   });
 });
 
