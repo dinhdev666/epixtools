@@ -1,8 +1,13 @@
 import { ArrowRight, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { LocaleCode } from '@/i18n/config';
 import type { DirectoryMessages } from '@/i18n/subset';
 import { createTranslator } from '@/i18n/translate';
+import {
+  getConsentServerSnapshot,
+  getConsentSnapshot,
+  subscribeConsent,
+} from '@/lib/analytics/consentClient';
 import { searchTools } from '@/lib/search/score';
 import type { ToolSearchEntry } from '@/lib/search/types';
 import { TOOL_CATEGORIES } from '@/lib/tools/registry';
@@ -26,6 +31,11 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   const [selectedTags, setSelectedTags] = useState<ToolTagId[]>([]);
   const [ready, setReady] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const analyticsConsent = useSyncExternalStore(
+    subscribeConsent,
+    getConsentSnapshot,
+    getConsentServerSnapshot,
+  );
 
   const categoryLabels = useMemo(() => {
     const map = new Map<ToolCategoryId, string>();
@@ -76,13 +86,21 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
     if (!ready) return;
     const params = new URLSearchParams();
     const trimmed = query.trim();
-    if (trimmed) params.set('q', trimmed);
+    // Free-text searches stay in component memory while analytics is allowed,
+    // so page views and history changes can never carry the visitor's terms.
+    if (trimmed && getConsentSnapshot() !== 'granted') params.set('q', trimmed);
     if (category) params.set('category', category);
     if (selectedTags.length > 0) params.set('tags', selectedTags.join(','));
     const search = params.toString();
     const next = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`;
-    window.history.replaceState(window.history.state, '', next);
-  }, [ready, query, category, selectedTags]);
+    try {
+      window.history.replaceState(window.history.state, '', next);
+    } catch {
+      // Shareable URLs are best-effort; search and filters still work if the
+      // browser rate-limits history writes. Analytics independently refuses to
+      // inject GTM until it can scrub any q parameter itself.
+    }
+  }, [ready, query, category, selectedTags, analyticsConsent]);
 
   const results = useMemo(
     () => searchTools(initialIndex, query, { category, tags: selectedTags }),

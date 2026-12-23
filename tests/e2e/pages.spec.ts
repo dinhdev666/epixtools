@@ -83,17 +83,18 @@ test.describe('About, Privacy, Terms and Contact', () => {
     );
   });
 
-  test('Privacy Policy covers local processing, storage key, YouTube network requests, donations and contact', async ({
+  test('Privacy Policy covers local processing, storage keys, optional analytics, YouTube requests, donations and contact', async ({
     page,
   }) => {
     await page.goto('/privacy/');
     const document = page.locator('.info-legal');
     await expect(document.locator('.info-date')).toHaveText('Last updated: December 23, 2026');
-    await expect(document.locator('.info-section')).toHaveCount(8);
+    await expect(document.locator('.info-section')).toHaveCount(9);
     for (const heading of [
       'What stays on your device',
       'What is stored in your browser',
       'When the network is used',
+      'Optional analytics',
       'Donations and external links',
       'What we do not do',
       'Children’s privacy',
@@ -103,6 +104,15 @@ test.describe('About, Privacy, Terms and Contact', () => {
       await expect(document.locator('h2')).toContainText([heading]);
     }
     await expect(document).toContainText('epixtools-theme');
+    await expect(document).toContainText('epixtools-analytics-consent');
+    await expect(document).toContainText('Google Tag Manager');
+    await expect(document).toContainText('Google Analytics');
+    await expect(document).toContainText('Essential only');
+    await expect(document).toContainText('Privacy settings');
+    await expect(document).toContainText('_ga and _ga_*');
+    await expect(document).toContainText('granted or denied');
+    await expect(document).toContainText('outside Vietnam');
+    await expect(document).not.toContainText('no analytics or tracking scripts');
     await expect(document).toContainText('i.ytimg.com');
     await expect(document).toContainText('Buy Me a Coffee or Patreon');
     await expect(document).toContainText(CONTACT_EMAIL);
