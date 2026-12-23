@@ -14,9 +14,19 @@ test.describe('Quick search and tool discovery', () => {
   }) => {
     await page.goto('/');
     const trigger = page.locator('.header-search-button');
+    const dialog = page.locator('.search-dialog');
+
+    // Raw keyboard events do not auto-wait for React hydration. Opening via
+    // the idempotent trigger first proves the island is interactive before
+    // exercising the global shortcut.
+    await expect(async () => {
+      await trigger.click();
+      await expect(dialog).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
     await trigger.focus();
     await page.keyboard.press('Control+k');
-    const dialog = page.locator('.search-dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute('role', 'dialog');
     const input = page.locator('.search-dialog-input');
