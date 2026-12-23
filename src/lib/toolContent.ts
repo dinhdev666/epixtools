@@ -1,19 +1,28 @@
 import type { TranslationKey } from '@/i18n/en';
 import type { ToolRouteKey } from './routes';
+import type { ToolMetaSuffix } from './tools/catalog';
 
 export const TOOL_FAQ_COUNTS: Record<ToolRouteKey, number> = {
   qr: 3,
   compress: 3,
   youtube: 4,
+  md5: 3,
+  crop: 3,
+  resize: 3,
+  dpi: 3,
 };
 
 export const TOOL_TIP_COUNTS: Record<ToolRouteKey, number> = {
   qr: 4,
   compress: 4,
   youtube: 3,
+  md5: 3,
+  crop: 4,
+  resize: 4,
+  dpi: 4,
 };
 
-export function toolKey(route: ToolRouteKey, suffix: string): TranslationKey {
+export function toolKey(route: ToolRouteKey, suffix: ToolMetaSuffix): TranslationKey {
   return `tool.${route}.${suffix}` as TranslationKey;
 }
 
