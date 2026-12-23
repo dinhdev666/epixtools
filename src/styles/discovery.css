@@ -629,12 +629,16 @@
 }
 .directory {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
+  min-width: 0;
 }
 
 .directory-controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+  min-width: 0;
   padding: clamp(0.95rem, 2vw, 1.5rem);
   border-radius: clamp(1.4rem, 2.5vw, 2rem);
 }
@@ -642,6 +646,8 @@
 .directory-search-wrap {
   display: flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   min-height: 3.4rem;
   padding-inline: 0.95rem 0.55rem;
   border: 1px solid var(--field-border);
@@ -699,6 +705,7 @@
 
 .directory-filter-block {
   display: grid;
+  min-width: 0;
   gap: 0.5rem;
 }
 .directory-filter-label {
@@ -781,6 +788,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
   gap: 0.65rem;
   padding-block-start: 0.8rem;
   border-block-start: 1px solid var(--line-soft);

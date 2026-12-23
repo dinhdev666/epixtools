@@ -169,6 +169,41 @@ test.describe('Responsive layout', () => {
     }
   });
 
+  test('directory controls stay inside 320px when wider platform font metrics raise input intrinsic width', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 820 });
+    await page.goto('/tools/', { waitUntil: 'load' });
+    await expect(page.locator('.directory')).toHaveAttribute('data-ready', 'true');
+    // Linux CI fonts can make the search input's intrinsic min-content width
+    // larger than the available column. Grid tracks must constrain it instead
+    // of letting the single auto column expand past the viewport.
+    await page.addStyleTag({
+      content: '.directory-search-input { font-size: 21px !important; }',
+    });
+    await expectLayoutFits(page);
+    const geometry = await page.evaluate(() => {
+      const box = (selector: string) => {
+        const element = document.querySelector<HTMLElement>(selector)!;
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, width: rect.width, clientWidth: element.clientWidth };
+      };
+      return {
+        viewport: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        directory: box('.directory'),
+        controls: box('.directory-controls'),
+        search: box('.directory-search-wrap'),
+        input: box('.directory-search-input'),
+      };
+    });
+    expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewport + 1);
+    expect(geometry.controls.right).toBeLessThanOrEqual(geometry.viewport + 1);
+    expect(geometry.controls.width).toBeLessThanOrEqual(geometry.directory.width + 0.5);
+    expect(geometry.search.width).toBeLessThanOrEqual(geometry.controls.width + 0.5);
+    expect(geometry.input.width).toBeGreaterThan(80);
+  });
+
   test('reduced-motion preference removes entrance animations and smooth scrolling', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
