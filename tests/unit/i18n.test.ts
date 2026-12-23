@@ -181,4 +181,13 @@ describe('locale catalogs', () => {
       }
     }
   });
+
+  it('never mentions GitHub or GitHub Pages in any localized UI copy', () => {
+    for (const code of LOCALE_CODES) {
+      const catalog = catalogs[code] as Record<string, string>;
+      for (const [key, value] of Object.entries(catalog)) {
+        expect(value, `${code}:${key}`).not.toMatch(/github|GitHub Pages/i);
+      }
+    }
+  });
 });

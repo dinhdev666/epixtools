@@ -8,9 +8,15 @@ import yue from '../../src/i18n/locales/yue';
 import { expectNoHorizontalOverflow } from './support';
 
 const html = (page: Page) => page.locator('html');
+const DONATE_PLACEHOLDER = 'https://www.buymeacoffee.com/';
+
+async function openThemeMenu(page: Page) {
+  await page.locator('.theme-button').click();
+  await expect(page.locator('.theme-menu')).toBeVisible();
+}
 
 test.describe('Home, localization and appearance', () => {
-  test('English home renders complete metadata, three tools, thirty languages and real hero art', async ({
+  test('English home renders metadata, all seven tools, thirty languages, footer and hero art', async ({
     page,
   }) => {
     await page.goto('/');
@@ -20,7 +26,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(page).toHaveTitle('EpixTools — Free online tools that stay in your browser');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      /Create custom QR codes, compress images, and download YouTube thumbnails/,
+      /Create QR codes, edit and compress images, generate MD5 hashes, check screen DPI/,
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://epixtools.com/');
     await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(LOCALE_CODES.length + 1);
@@ -40,6 +46,7 @@ test.describe('Home, localization and appearance', () => {
         scripts.flatMap((script) => JSON.parse(script.textContent ?? '[]') as Array<{ '@type'?: string }>),
       );
     expect(structured.map((item) => item['@type'])).toEqual(['WebSite', 'Organization']);
+    expect(await page.content()).not.toMatch(/github\.com|GitHub Pages/i);
 
     const heading = page.locator('h1');
     await expect(heading).toContainText('Small tools.');
@@ -50,14 +57,30 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('.deck-note')).toContainText('QR is live. Other previews are illustrative.');
     await expect(page.locator('.hero-proof')).toContainText('30 languages');
     await expect(page.locator('#languages-title')).toHaveText('Thirty languages. Same simple tools.');
+    await expect(page.locator('#tools-title')).toHaveText('One tab. A toolbox for everyday jobs.');
 
-    const cards = page.locator('.tools-grid .tool-card');
-    await expect(cards).toHaveCount(3);
+    const cards = page.locator('.tools-grid .tool-card, .home-new-grid .new-tool-card');
+    await expect(cards).toHaveCount(7);
     expect(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('href')))).toEqual([
       '/tools/qr-code/',
       '/tools/compress-image/',
       '/tools/youtube-thumbnail/',
+      '/tools/md5-hash/',
+      '/tools/crop-image/',
+      '/tools/resize-image/',
+      '/tools/screen-dpi/',
     ]);
+    const newGrid = page.locator('.home-new-grid');
+    await expect(newGrid).toContainText('MD5 Hash Generator');
+    await expect(newGrid).toContainText('Image Cropper');
+    await expect(newGrid).toContainText('Image Resizer');
+    await expect(newGrid).toContainText('Screen DPI Checker');
+    await expect(newGrid.locator('.new-badge')).toHaveCount(4);
+    await expect(page.locator('.home-browse-all')).toHaveAttribute('href', '/tools/');
+    await expect(page.locator('.free-actions .text-link')).toHaveAttribute('href', '/about/');
+    await expect(page.locator('.close-actions .btn-primary')).toHaveAttribute('href', '/tools/');
+    await expect(page.locator('.close-actions .btn-secondary')).toHaveAttribute('href', '/tools/qr-code/');
+
     await expect(page.locator('.language-cloud .language-chip')).toHaveCount(LOCALE_CODES.length);
     const expectedHrefs = LOCALE_CODES.map((code) => (code === 'en' ? '/' : `/${code}/`));
     expect(
@@ -68,11 +91,26 @@ test.describe('Home, localization and appearance', () => {
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toContainText('© 2026 EpixTools. Built by Phạm Văn Định.');
     await expect(footer).toContainText('Not affiliated with YouTube.');
-    await expect(footer).toContainText('MIT License');
-    await expect(footer).toContainText('Source code');
+    await expect(footer).toContainText('Private by design. Tools run in your browser.');
+    await expect(footer).not.toContainText(/GitHub|Source code|Contributing/i);
+    await expect(footer.locator('a[href*="github"]')).toHaveCount(0);
+    for (const [name, href] of [
+      ['All tools', '/tools/'],
+      ['About', '/about/'],
+      ['Privacy Policy', '/privacy/'],
+      ['Terms of Use', '/terms/'],
+      ['Contact', '/contact/'],
+    ] as const) {
+      await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    }
+    const donate = footer.locator('.footer-donate-link');
+    await expect(donate).toHaveAttribute('href', DONATE_PLACEHOLDER);
+    await expect(donate).toHaveAttribute('target', '_blank');
+    await expect(donate).toHaveAttribute('rel', /noopener/);
+    await expect(donate).toHaveAttribute('rel', /noreferrer/);
   });
 
-  test('language menu focuses its search, filters live, and switches to Arabic RTL and Vietnamese', async ({
+  test('language menu is opaque, focuses search, filters live, and switches to Arabic RTL and Vietnamese', async ({
     page,
   }) => {
     await page.goto('/');
@@ -81,6 +119,12 @@ test.describe('Home, localization and appearance', () => {
     const panel = page.locator('.lang-panel');
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute('role', 'dialog');
+    const surface = await panel.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, backdrop: style.backdropFilter };
+    });
+    expect(surface.background).toMatch(/^rgb\(/);
+    expect(surface.backdrop).toBe('none');
     const search = panel.locator('.lang-search');
     await expect(search).toBeFocused();
     await expect(panel.locator('.lang-option')).toHaveCount(LOCALE_CODES.length);
@@ -88,7 +132,6 @@ test.describe('Home, localization and appearance', () => {
     await search.fill('arabic');
     await expect(panel.locator('.lang-option')).toHaveCount(2);
     await expect(panel.locator('.lang-option[href="/ar/"]')).toHaveAttribute('hreflang', 'ar');
-    // The current locale is marked, and a new query that matches nothing reports it politely.
     await search.fill('zzzz-no-such-language');
     await expect(panel.locator('.lang-empty')).toHaveAttribute('role', 'status');
     await expect(panel.locator('.lang-option')).toHaveCount(0);
@@ -121,9 +164,9 @@ test.describe('Home, localization and appearance', () => {
     await expect(page).toHaveTitle(vi['home.metaTitle']);
     await expect(page.locator('h1')).toContainText(vi['home.heroTitleLine1']);
     await expect(page.locator('.lang-button')).toContainText('Tiếng Việt');
+    await expect(page.locator('footer.site-footer')).not.toContainText(/GitHub|Pages/i);
     await expectNoHorizontalOverflow(page);
 
-    // Escape and outside-click both dismiss the menu and return focus to its trigger.
     await page.locator('.lang-button').click();
     await expect(page.locator('.lang-panel')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -134,9 +177,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('.lang-panel')).toHaveCount(0);
   });
 
-  test('language menu finds and opens the new Persian RTL and Cantonese locales', async ({
-    page,
-  }) => {
+  test('language menu finds and opens the Persian RTL and Cantonese locales', async ({ page }) => {
     await page.goto('/');
     const trigger = page.locator('.lang-button');
     await trigger.click();
@@ -176,47 +217,56 @@ test.describe('Home, localization and appearance', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('system theme follows the OS live while explicit choices persist across reloads', async ({
+  test('appearance is one compact trigger whose popover keeps light, system and dark working', async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    const light = page.getByRole('button', { name: 'Light', exact: true });
-    const system = page.getByRole('button', { name: 'System', exact: true });
-    const dark = page.getByRole('button', { name: 'Dark', exact: true });
-
+    const trigger = page.locator('.theme-button');
+    await expect(page.locator('.theme-switch')).toHaveCount(0);
+    await expect(page.locator('.theme-menu')).toHaveCount(0);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toHaveAccessibleName('Appearance: System');
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-    await expect(system).toHaveAttribute('aria-pressed', 'true');
-    await expect(dark).toHaveAttribute('aria-pressed', 'false');
     expect(await page.evaluate(() => localStorage.getItem('epixtools-theme'))).toBeNull();
+    const triggerWidth = await trigger.evaluate((element) => element.getBoundingClientRect().width);
+    expect(triggerWidth).toBeLessThanOrEqual(48);
+
+    await openThemeMenu(page);
+    const light = page.locator('.theme-menu').getByRole('button', { name: 'Light', exact: true });
+    const system = page.locator('.theme-menu').getByRole('button', { name: 'System', exact: true });
+    await expect(system).toHaveAttribute('aria-pressed', 'true');
+    await expect(system).toBeFocused();
+    const menuSurface = await page.locator('.theme-menu').evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(menuSurface).toMatch(/^rgb\(/);
 
     await light.click();
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    await expect(light).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.theme-menu')).toHaveCount(0);
+    await expect(trigger).toHaveAccessibleName('Appearance: Light');
     expect(await page.evaluate(() => localStorage.getItem('epixtools-theme'))).toBe('light');
 
     await page.reload();
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    await expect(page.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute(
+    await openThemeMenu(page);
+    await expect(page.locator('.theme-menu').getByRole('button', { name: 'Light', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-
-    await page.getByRole('button', { name: 'Dark', exact: true }).click();
+    await page.locator('.theme-menu').getByRole('button', { name: 'Dark', exact: true }).click();
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => localStorage.getItem('epixtools-theme'))).toBe('dark');
-    await expect(page.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(trigger).toHaveAccessibleName('Appearance: Dark');
 
-    await page.getByRole('button', { name: 'System', exact: true }).click();
+    await openThemeMenu(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.theme-menu')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    await openThemeMenu(page);
+    await page.locator('.theme-menu').getByRole('button', { name: 'System', exact: true }).click();
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => localStorage.getItem('epixtools-theme'))).toBe('system');
-    await expect(page.getByRole('button', { name: 'System', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -239,24 +289,18 @@ test.describe('Home, localization and appearance', () => {
     await page.goto('/');
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('button', { name: 'Dark', exact: true }).click();
+    await openThemeMenu(page);
+    await page.locator('.theme-menu').getByRole('button', { name: 'Dark', exact: true }).click();
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await page.getByRole('button', { name: 'Light', exact: true }).click();
+    await expect(page.locator('.theme-button')).toHaveAccessibleName('Appearance: Dark');
+    await openThemeMenu(page);
+    await page.locator('.theme-menu').getByRole('button', { name: 'Light', exact: true }).click();
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    await expect(page.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(page.locator('.theme-button')).toHaveAccessibleName('Appearance: Light');
     expect(errors).toEqual([]);
   });
 
-  test('keyboard skip link, desktop navigation, and visible focus reach the tools', async ({
-    page,
-  }) => {
+  test('keyboard skip link, desktop navigation, and visible focus reach the directory', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
     const skip = page.locator('.skip-link');
@@ -267,28 +311,28 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('#main-content')).toBeFocused();
 
     const desktopNav = page.locator('.desktop-nav');
+    await expect(desktopNav.locator('a')).toHaveCount(3);
     await expect(desktopNav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    for (const [name, href] of [
-      ['QR Code', '/tools/qr-code/'],
-      ['Compress Image', '/tools/compress-image/'],
-      ['YouTube Thumbnails', '/tools/youtube-thumbnail/'],
-    ] as const) {
-      await expect(desktopNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
-    }
-    await desktopNav.getByRole('link', { name: 'Compress Image', exact: true }).click();
-    await page.waitForURL('**/tools/compress-image/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Image Compressor' })).toBeVisible();
-    await expect(page.locator('.desktop-nav').getByRole('link', { name: 'Compress Image', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(desktopNav.getByRole('link', { name: 'Tools', exact: true })).toHaveAttribute('href', '/tools/');
+    await expect(desktopNav.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('href', '/about/');
+    await expect(page.locator('.header-donate')).toHaveAttribute('href', DONATE_PLACEHOLDER);
+    await expect(page.locator('.header-search-button')).toBeVisible();
+    await desktopNav.getByRole('link', { name: 'Tools', exact: true }).click();
+    await page.waitForURL('**/tools/');
+    await expect(page.locator('.directory-search-input')).toBeVisible();
+    await expect(
+      page.locator('.desktop-nav').getByRole('link', { name: 'Tools', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 });
 
 test.describe('Mobile navigation', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('frosted sheet holds all four links, closes with Escape, and returns focus', async ({
+  test('frosted sheet holds primary, legal and Donate links, closes with Escape, and returns focus', async ({
     page,
   }) => {
     await page.goto('/');
@@ -298,6 +342,9 @@ test.describe('Mobile navigation', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveAccessibleName('Open navigation menu');
     await expect(page.locator('.desktop-nav')).toBeHidden();
+    await expect(page.locator('.header-donate')).toBeHidden();
+    await expect(page.locator('.header-search-button')).toBeVisible();
+    await expect(page.locator('.theme-button')).toBeVisible();
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -305,12 +352,15 @@ test.describe('Mobile navigation', () => {
     const sheet = page.locator('#mobile-navigation');
     await expect(sheet).toBeVisible();
     const links = sheet.getByRole('link');
-    await expect(links).toHaveCount(4);
+    await expect(links).toHaveCount(7);
     expect(await links.evaluateAll((items) => items.map((item) => item.getAttribute('href')))).toEqual([
       '/',
-      '/tools/qr-code/',
-      '/tools/compress-image/',
-      '/tools/youtube-thumbnail/',
+      '/tools/',
+      '/about/',
+      '/contact/',
+      '/privacy/',
+      '/terms/',
+      DONATE_PLACEHOLDER,
     ]);
     await expect(sheet.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
 
@@ -325,10 +375,10 @@ test.describe('Mobile navigation', () => {
 
     await toggle.click();
     await Promise.all([
-      page.waitForURL('**/tools/qr-code/'),
-      sheet.getByRole('link', { name: 'QR Code', exact: true }).click(),
+      page.waitForURL('**/tools/'),
+      sheet.getByRole('link', { name: 'Tools', exact: true }).click(),
     ]);
-    await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible();
+    await expect(page.locator('.directory-search-input')).toBeVisible();
     await expect(page.locator('#mobile-navigation')).toHaveCount(0);
     await expect(page.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'false');
     await expectNoHorizontalOverflow(page);

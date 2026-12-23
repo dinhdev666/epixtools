@@ -7,15 +7,24 @@ const TOOLS = [
   { slug: 'qr-code', key: 'qr' },
   { slug: 'compress-image', key: 'compress' },
   { slug: 'youtube-thumbnail', key: 'youtube' },
+  { slug: 'md5-hash', key: 'md5' },
+  { slug: 'crop-image', key: 'crop' },
+  { slug: 'resize-image', key: 'resize' },
+  { slug: 'screen-dpi', key: 'dpi' },
 ] as const;
 
 const ROUTES = [
   { suffix: '', titleKey: 'home.metaTitle', descriptionKey: 'home.metaDescription' },
+  { suffix: 'tools/', titleKey: 'tools.metaTitle', descriptionKey: 'tools.metaDescription' },
   ...TOOLS.map((tool) => ({
     suffix: `tools/${tool.slug}/`,
     titleKey: `${tool.key}.metaTitle` as const,
     descriptionKey: `${tool.key}.metaDescription` as const,
   })),
+  { suffix: 'about/', titleKey: 'about.metaTitle', descriptionKey: 'about.metaDescription' },
+  { suffix: 'privacy/', titleKey: 'privacy.metaTitle', descriptionKey: 'privacy.metaDescription' },
+  { suffix: 'terms/', titleKey: 'terms.metaTitle', descriptionKey: 'terms.metaDescription' },
+  { suffix: 'contact/', titleKey: 'contact.metaTitle', descriptionKey: 'contact.metaDescription' },
 ] as const;
 
 function pathFor(locale: string, suffix: string): string {
@@ -41,10 +50,10 @@ function decodeEntities(value: string): string {
 }
 
 test.describe('Static delivery', () => {
-  test('all 120 localized pages return correct language, direction, metadata and alternates', async ({
+  test('all 390 localized pages return correct language, direction, metadata and alternates', async ({
     request,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(300_000);
     let checked = 0;
     for (const locale of LOCALE_CODES) {
       const messages = catalogs[locale];
@@ -86,7 +95,8 @@ test.describe('Static delivery', () => {
       }
     }
     expect(LOCALE_CODES).toHaveLength(30);
-    expect(checked).toBe(120);
+    expect(ROUTES).toHaveLength(13);
+    expect(checked).toBe(390);
   });
 
   test('sitemap lists every canonical URL and robots points at it', async ({ request }) => {
@@ -98,8 +108,9 @@ test.describe('Static delivery', () => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(sitemap.status()).toBe(200);
     const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toHaveLength(120);
-    expect(new Set(urls).size).toBe(120);
+    expect(urls).toHaveLength(390);
+    expect(new Set(urls).size).toBe(390);
+    expect(urls.some((url) => url?.includes('/tool-index/') ?? false)).toBe(false);
     for (const locale of LOCALE_CODES) {
       for (const route of ROUTES) {
         expect(urls).toContain(`https://epixtools.com${pathFor(locale, route.suffix)}`);
@@ -151,9 +162,14 @@ test.describe('Static delivery', () => {
       expect((await request.get(icon.src)).status(), icon.src).toBe(200);
     }
     expect(manifest.shortcuts.map((shortcut) => shortcut.url)).toEqual([
+      '/tools/',
       '/tools/qr-code/',
       '/tools/compress-image/',
       '/tools/youtube-thumbnail/',
+      '/tools/md5-hash/',
+      '/tools/crop-image/',
+      '/tools/resize-image/',
+      '/tools/screen-dpi/',
     ]);
     for (const shortcut of manifest.shortcuts) {
       expect((await request.get(shortcut.url)).status(), shortcut.url).toBe(200);

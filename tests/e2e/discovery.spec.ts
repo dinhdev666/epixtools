@@ -1,0 +1,239 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import vi from '../../src/i18n/locales/vi';
+import { expectNoHorizontalOverflow } from './support';
+
+async function gotoDirectory(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await expect(page.locator('.directory')).toHaveAttribute('data-ready', 'true');
+}
+
+test.describe('Quick search and tool discovery', () => {
+  test('header quick search opens from Ctrl+K, loads suggestions, ranks typos and navigates with Enter', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const trigger = page.locator('.header-search-button');
+    await trigger.focus();
+    await page.keyboard.press('Control+k');
+    const dialog = page.locator('.search-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('role', 'dialog');
+    const input = page.locator('.search-dialog-input');
+    await expect(input).toBeFocused();
+    await expect(page.locator('.search-result')).toHaveCount(6);
+    await expect(page.locator('.search-dialog-count')).toHaveText('Results: 7');
+    await expect(page.locator('.search-result').first()).toContainText('QR Code Generator');
+
+    // Arrow keys move the active descendant through the suggestion list.
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('.search-result').nth(1)).toHaveAttribute('data-active', 'true');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('.search-result').first()).toHaveAttribute('data-active', 'true');
+
+    await input.fill('compres');
+    await expect(page.locator('.search-result').first().locator('.search-result-title')).toHaveText(
+      'Image Compressor',
+    );
+    await input.fill('thumnail');
+    await expect(page.locator('.search-result').first().locator('.search-result-title')).toHaveText(
+      'YouTube Thumbnail Downloader',
+    );
+    await input.fill('zzzzqqq');
+    await expect(page.locator('.search-empty-title')).toContainText('No tools matched');
+    await expect(page.locator('.search-result')).toHaveCount(0);
+
+    await input.fill('compres');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/tools/compress-image/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Image Compressor' })).toBeVisible();
+  });
+
+  test('quick search closes with Escape, returns focus, and links to the full directory with the query', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const trigger = page.locator('.header-search-button');
+    await trigger.click();
+    const input = page.locator('.search-dialog-input');
+    await expect(input).toBeFocused();
+    await expect(page.locator('.search-result')).toHaveCount(6);
+
+    await input.fill('crop photo');
+    const seeAll = page.locator('.search-see-all');
+    await expect(seeAll).toHaveAttribute('href', '/tools/?q=crop%20photo');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.search-dialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.search-dialog-input')).toBeFocused();
+    await page.locator('.search-overlay').click({ position: { x: 4, y: 4 } });
+    await expect(page.locator('.search-dialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await input.fill('crop photo');
+    await Promise.all([page.waitForURL('**/tools/?q=crop%20photo'), page.locator('.search-see-all').click()]);
+    await expect(page.locator('.directory-search-input')).toHaveValue('crop photo');
+    await expect(page.locator('.directory-card').first()).toContainText('Image Cropper');
+  });
+
+  test('quick search shows a recoverable error when the static index cannot load', async ({ page }) => {
+    let fail = true;
+    await page.route('**/tool-index/en.json', async (route) => {
+      if (fail) {
+        await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.goto('/');
+    await page.locator('.header-search-button').click();
+    const dialog = page.locator('.search-dialog');
+    await expect(dialog.locator('.search-dialog-error')).toBeVisible();
+    await expect(dialog.locator('.search-dialog-error')).toContainText('Couldn’t load the tool list');
+    fail = false;
+    await dialog.getByRole('button', { name: 'Try again', exact: true }).click();
+    await expect(dialog.locator('.search-result')).toHaveCount(6);
+  });
+
+  test('tools directory lists all seven tools and searches titles, descriptions, categories, tags and typos', async ({
+    page,
+  }) => {
+    await gotoDirectory(page, '/tools/');
+    const input = page.locator('.directory-search-input');
+    await expect(page.locator('.directory-card')).toHaveCount(7);
+    await expect(page.locator('.directory-count')).toHaveText('Matching tools: 7');
+
+    await input.fill('compres');
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      'Image Compressor',
+    );
+    await input.fill('thumnail');
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      'YouTube Thumbnail Downloader',
+    );
+    await input.fill('checksum');
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      'MD5 Hash Generator',
+    );
+    await input.fill('display');
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      'Screen DPI Checker',
+    );
+    await input.fill('aspect ratio');
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      'Image Cropper',
+    );
+    await input.fill('zzzzqqq');
+    await expect(page.locator('.directory-card')).toHaveCount(0);
+    await expect(page.locator('.directory-empty')).toBeVisible();
+    await expect(page.locator('.directory-empty-title')).toHaveText('No tools match those filters yet.');
+    await expect(page.locator('.directory-count')).toHaveText('Matching tools: 0');
+    await page.locator('.directory-empty').getByRole('button', { name: 'Clear filters', exact: true }).click();
+    await expect(page.locator('.directory-card')).toHaveCount(7);
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+  });
+
+  test('category and tag filters combine, mirror to the URL, and clear together', async ({ page }) => {
+    await gotoDirectory(page, '/tools/');
+    await page.locator('.category-filter').filter({ hasText: /^Images$/ }).click();
+    await expect(page.locator('.directory-card')).toHaveCount(3);
+    expect(await page.locator('.directory-card .directory-title').allTextContents()).toEqual([
+      'Image Compressor',
+      'Image Cropper',
+      'Image Resizer',
+    ]);
+    await expect(page).toHaveURL(/\/tools\/\?category=images$/);
+
+    await page.locator('.tag-filter').filter({ hasText: /^Crop$/ }).click();
+    await expect(page.locator('.directory-card')).toHaveCount(1);
+    await expect(page.locator('.directory-card .directory-title')).toHaveText('Image Cropper');
+    await expect(page).toHaveURL(/\/tools\/\?category=images&tags=crop$/);
+    await expect(page.locator('.directory-count')).toHaveText('Matching tools: 1');
+
+    await gotoDirectory(page, '/tools/?category=images&tags=image%2Cresize');
+    await expect(page.locator('.directory-card')).toHaveCount(1);
+    await expect(page.locator('.directory-card .directory-title')).toHaveText('Image Resizer');
+    await expect(input(page)).toHaveValue('');
+
+    await page.locator('.directory-clear').click();
+    await expect(page.locator('.directory-card')).toHaveCount(7);
+    await expect(page).toHaveURL(/\/tools\/$/);
+    await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('All categories');
+  });
+
+  test('directory pre-fills from shareable query + category parameters and ignores unsafe values', async ({
+    page,
+  }) => {
+    await gotoDirectory(page, '/tools/?q=MD5&category=developer&tags=hash%2Cnot-a-tag');
+    const input = page.locator('.directory-search-input');
+    await expect(input).toHaveValue('MD5');
+    await expect(page.locator('.directory-card')).toHaveCount(1);
+    await expect(page.locator('.directory-card .directory-title')).toHaveText('MD5 Hash Generator');
+    await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('Developer');
+    await expect(page.locator('.tag-filter[aria-pressed="true"]')).toHaveText('Hash');
+
+    await gotoDirectory(page, '/tools/?category=not-a-category&q=%20%20');
+    await expect(page.locator('.directory-card')).toHaveCount(7);
+    await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('All categories');
+  });
+
+  test('Vietnamese directory searches localized titles, descriptions, categories and tags without accents', async ({
+    page,
+  }) => {
+    await gotoDirectory(page, '/vi/tools/');
+    const input = page.locator('.directory-search-input');
+    await expect(page.locator('.directory-card')).toHaveCount(7);
+    await input.fill('cat anh');
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      vi['tool.crop.name'],
+    );
+    await input.fill('cắt ảnh');
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      vi['tool.crop.name'],
+    );
+    await input.fill(vi['tag.crop']);
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      vi['tool.crop.name'],
+    );
+    await input.fill(vi['category.display']);
+    await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
+      vi['tool.dpi.name'],
+    );
+    await page.locator('.directory-clear').first().click();
+    await page.locator('.tag-filter').filter({ hasText: vi['tag.checksum'] }).click();
+    await expect(page.locator('.directory-card')).toHaveCount(1);
+    await expect(page.locator('.directory-card .directory-title')).toHaveText(vi['tool.md5.name']);
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test('localized static index is valid JSON with no repository or hosting references', async ({ request }) => {
+    const response = await request.get('/tool-index/en.json');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    const payload = (await response.json()) as Array<Record<string, unknown>>;
+    expect(payload).toHaveLength(7);
+    expect(payload.map((item) => item.id)).toEqual([
+      'qr',
+      'compress',
+      'youtube',
+      'md5',
+      'crop',
+      'resize',
+      'dpi',
+    ]);
+    expect(JSON.stringify(payload)).not.toMatch(/github|Pages/i);
+    const viIndex = await request.get('/tool-index/vi.json');
+    expect(viIndex.status()).toBe(200);
+    const viPayload = (await viIndex.json()) as Array<Record<string, unknown>>;
+    expect(viPayload.find((item) => item.id === 'crop')?.title).toBe(vi['tool.crop.name']);
+    expect((await request.get('/tool-index/xx.json')).status()).toBe(404);
+  });
+});
+
+function input(page: Page) {
+  return page.locator('.directory-search-input');
+}
