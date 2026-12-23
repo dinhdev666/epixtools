@@ -4,7 +4,7 @@ Thanks for helping make small, private tools better. This project is MIT-license
 
 ## Ground rules
 
-1. **Keep processing client-side.** No servers, API routes, analytics, ads, accounts, or third-party scripts that receive user content.
+1. **Keep processing client-side.** No servers, API routes, ads, accounts, or third-party scripts that receive user content. Optional Google Analytics via Google Tag Manager is consent-gated; follow the analytics rules in `AGENTS.md`.
 2. **Keep it free and honest.** Do not add fake progress, hidden uploads, or download buttons that can claim success without producing a file.
 3. **YouTube is thumbnails only.** Never add video or audio extraction or bypass restrictions. Use only public `i.ytimg.com` thumbnail endpoints and keep the rights notice visible.
 4. **Respect every locale.** If you add or change an English key, update all 30 catalogs in the same change. Do not leave untranslated fallback text in shipped UI.
@@ -42,7 +42,7 @@ pnpm exec playwright install chromium
 ## Where things live
 
 - `src/lib/<tool>/` — pure engine code, tested by `tests/unit/<tool>.test.ts`.
-- `src/components/react/` — interactive islands. Keep state local; no global store.
+- `src/components/react/` — interactive islands. Keep tool state local; only the small per-page analytics consent store is shared across islands.
 - `src/components/pages/` and `src/components/tools/` — static page composition and shared info sections.
 - `src/i18n/en.ts` — English source dictionary. `src/i18n/locales/` holds the translations.
 - `src/styles/global.css` — tokens, utilities, components, responsive and RTL rules.
@@ -147,12 +147,12 @@ pnpm check:commits
 
 - Keep each change focused; describe the user-visible effect and testing performed.
 - Include screenshots for visual changes, in light and dark mode where relevant.
-- Do not include secrets, analytics IDs, or large binaries.
+- Do not include secrets, GA4 measurement IDs, credentials, or large binaries. The public GTM container ID is build configuration.
 - CI must pass: commit validation, lint, typecheck, unit tests, build, and Playwright.
 
 ## Privacy and security
 
-Never add telemetry. If you discover a security or privacy issue, follow [docs/SECURITY.md](docs/SECURITY.md) instead of opening a public issue with exploit details.
+Never add telemetry beyond the documented, optional consent-gated analytics. Never send files, tool inputs, or directory search terms to analytics. If you discover a security or privacy issue, follow [docs/SECURITY.md](docs/SECURITY.md) instead of opening a public issue with exploit details.
 
 ## License
 
