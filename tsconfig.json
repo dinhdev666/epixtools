@@ -12,5 +12,13 @@
     "resolveJsonModule": true
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules", ".taste-skill"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    ".taste-skill",
+    ".superpowers",
+    ".translations",
+    "playwright-report",
+    "test-results"
+  ]
 }
