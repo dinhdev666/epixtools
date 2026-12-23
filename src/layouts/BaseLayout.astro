@@ -1,6 +1,10 @@
 ---
 import '@fontsource-variable/inter/wght.css';
 import '@/styles/global.css';
+import '@/styles/discovery.css';
+import '@/styles/analytics.css';
+import AnalyticsConsent from '@/components/react/AnalyticsConsent';
+import { ANALYTICS } from '@/config/analytics';
 import { getLocale } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
 import { t } from '@/i18n';
@@ -40,6 +44,21 @@ const themeBoot = `(function(){var d=document.documentElement;var t='system';try
 const ld = jsonLd
   ? JSON.stringify(jsonLd).replace(/</g, '\\u003c')
   : null;
+const analytics = ANALYTICS.enabled ? ANALYTICS : null;
+const consentCopy = analytics
+  ? {
+      title: t(locale, 'consent.title'),
+      body: t(locale, 'consent.body'),
+      statusOn: t(locale, 'consent.statusOn'),
+      statusOff: t(locale, 'consent.statusOff'),
+      statusError: t(locale, 'consent.statusError'),
+      accept: t(locale, 'consent.accept'),
+      decline: t(locale, 'consent.decline'),
+      revoke: t(locale, 'consent.revoke'),
+      retry: t(locale, 'consent.retry'),
+      close: t(locale, 'common.close'),
+    }
+  : null;
 ---
 
 <!doctype html>
@@ -47,6 +66,8 @@ const ld = jsonLd
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Never forward free-text directory URLs (or other paths) as Referer/document.referrer. -->
+    <meta name="referrer" content="no-referrer" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Phạm Văn Định" />
@@ -86,5 +107,8 @@ const ld = jsonLd
     <div class="ambient" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">{t(locale, 'common.skipToContent')}</a>
     <slot />
+    {analytics && consentCopy && (
+      <AnalyticsConsent client:load containerId={analytics.containerId} copy={consentCopy} />
+    )}
   </body>
 </html>

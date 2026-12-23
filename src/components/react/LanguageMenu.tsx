@@ -2,7 +2,7 @@ import { Check, ChevronDown, Globe2, Search } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { LOCALES, getLocale } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
-import type { Messages } from '@/i18n/en';
+import type { ShellMessages } from '@/i18n/subset';
 import { createTranslator } from '@/i18n/translate';
 import { localizePath } from '@/lib/routes';
 import type { RouteKey } from '@/lib/routes';
@@ -10,7 +10,7 @@ import type { RouteKey } from '@/lib/routes';
 interface LanguageMenuProps {
   locale: LocaleCode;
   route: RouteKey;
-  messages: Messages;
+  messages: ShellMessages;
 }
 
 export default function LanguageMenu({ locale, route, messages }: LanguageMenuProps) {
@@ -80,7 +80,7 @@ export default function LanguageMenu({ locale, route, messages }: LanguageMenuPr
       {open && (
         <div
           id={panelId}
-          className="lang-panel glass-strong"
+          className="lang-panel"
           role="dialog"
           aria-label={t('nav.chooseLanguage')}
         >

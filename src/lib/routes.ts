@@ -1,31 +1,38 @@
 import { DEFAULT_LOCALE, LOCALES } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
+import {
+  TOOL_IDS,
+  TOOL_SLUGS,
+  getToolById,
+  getToolRoute,
+  getToolSlug,
+  isToolId,
+  isToolSlug,
+} from '@/lib/tools/registry';
+import type { ToolRouteKey, ToolSlug } from '@/lib/tools/registry';
 
-export const ROUTE_KEYS = ['home', 'qr', 'compress', 'youtube'] as const;
+export { TOOL_IDS, TOOL_SLUGS, getToolRoute, getToolSlug, isToolId, isToolSlug };
+export type { ToolRouteKey, ToolSlug };
+
+export const PAGE_ROUTE_KEYS = ['home', 'tools', 'about', 'privacy', 'terms', 'contact'] as const;
+export type PageRouteKey = (typeof PAGE_ROUTE_KEYS)[number];
+
+export const ROUTE_KEYS = [...PAGE_ROUTE_KEYS, ...TOOL_IDS] as const;
 export type RouteKey = (typeof ROUTE_KEYS)[number];
 
-export const TOOL_SLUGS = ['qr-code', 'compress-image', 'youtube-thumbnail'] as const;
-export type ToolSlug = (typeof TOOL_SLUGS)[number];
-export type ToolRouteKey = Exclude<RouteKey, 'home'>;
-
-const ROUTE_PATHS: Record<RouteKey, string> = {
+const PAGE_PATHS: Record<PageRouteKey, string> = {
   home: '/',
-  qr: '/tools/qr-code/',
-  compress: '/tools/compress-image/',
-  youtube: '/tools/youtube-thumbnail/',
+  tools: '/tools/',
+  about: '/about/',
+  privacy: '/privacy/',
+  terms: '/terms/',
+  contact: '/contact/',
 };
 
-const TOOL_ROUTES: Record<ToolSlug, ToolRouteKey> = {
-  'qr-code': 'qr',
-  'compress-image': 'compress',
-  'youtube-thumbnail': 'youtube',
-};
-
-const TOOL_ROUTE_TO_SLUG: Record<ToolRouteKey, ToolSlug> = {
-  qr: 'qr-code',
-  compress: 'compress-image',
-  youtube: 'youtube-thumbnail',
-};
+const ROUTE_PATHS = {
+  ...PAGE_PATHS,
+  ...Object.fromEntries(TOOL_IDS.map((id) => [id, getToolById(id).path])),
+} as Record<RouteKey, string>;
 
 export function localizePath(locale: LocaleCode, route: RouteKey): string {
   const routePath = ROUTE_PATHS[route];
@@ -34,25 +41,12 @@ export function localizePath(locale: LocaleCode, route: RouteKey): string {
 }
 
 export function toolPath(slug: string): string | null {
-  if (!isToolSlug(slug)) return null;
-  return ROUTE_PATHS[TOOL_ROUTES[slug]];
+  return isToolSlug(slug) ? ROUTE_PATHS[getToolRoute(slug)] : null;
 }
 
 export function localizeToolPath(locale: LocaleCode, slug: string): string | null {
   if (!isToolSlug(slug)) return null;
-  return localizePath(locale, TOOL_ROUTES[slug]);
-}
-
-export function isToolSlug(value: string): value is ToolSlug {
-  return (TOOL_SLUGS as readonly string[]).includes(value);
-}
-
-export function getToolRoute(slug: ToolSlug): ToolRouteKey {
-  return TOOL_ROUTES[slug];
-}
-
-export function getToolSlug(route: ToolRouteKey): ToolSlug {
-  return TOOL_ROUTE_TO_SLUG[route];
+  return localizePath(locale, getToolRoute(slug));
 }
 
 export interface AlternateLink {

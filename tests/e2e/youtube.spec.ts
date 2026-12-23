@@ -17,7 +17,6 @@ interface CdnOptions {
 interface CdnRequest {
   url: string;
   resourceType: string;
-  isProbe: boolean;
 }
 
 async function mockCdn(page: Page, options: CdnOptions = {}): Promise<CdnRequest[]> {
@@ -27,11 +26,11 @@ async function mockCdn(page: Page, options: CdnOptions = {}): Promise<CdnRequest
     const request = route.request();
     const url = request.url();
     const resourceType = request.resourceType();
-    // Availability probes use referrerPolicy="no-referrer". The preview and
-    // picker images use the document referrer and may or may not hit the
-    // browser cache once results render, so keep them out of probe accounting.
-    const isProbe = resourceType === 'image' && !request.headers()['referer'];
-    requests.push({ url, resourceType, isProbe });
+    // Probes, preview and picker thumbnails all request this CDN. Every page
+    // suppresses referrers, so do not classify them by headers. The results UI
+    // renders only URLs that were probed successfully; callers can compare the
+    // unique image URL set without depending on browser-cache hits or timing.
+    requests.push({ url, resourceType });
     const file = new URL(url).pathname.split('/').pop() ?? '';
     if (options.failFetch && resourceType === 'fetch') {
       await route.fulfill({
@@ -117,7 +116,10 @@ test.describe('YouTube Thumbnail Downloader', () => {
     await studio.getByRole('button', { name: 'Get thumbnails', exact: true }).click();
     await expect(studio.locator('.youtube-ready')).toBeVisible({ timeout: 15_000 });
 
-    expect(requests.filter((item) => item.isProbe).map((item) => item.url).sort()).toEqual([
+    const requestedImages = new Set(
+      requests.filter((item) => item.resourceType === 'image').map((item) => item.url),
+    );
+    expect([...requestedImages].sort()).toEqual([
       `https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`,
       `https://i.ytimg.com/vi/${VIDEO_ID}/maxresdefault.jpg`,
       `https://i.ytimg.com/vi/${VIDEO_ID}/mqdefault.jpg`,

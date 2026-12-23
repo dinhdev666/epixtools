@@ -8,7 +8,7 @@ export default defineConfig({
   site: 'https://epixtools.com',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [react(), sitemap()],
+  integrations: [react(), sitemap({ filter: (page) => !page.includes('/tool-index/') })],
   vite: {
     plugins: [tailwindcss()],
     resolve: {

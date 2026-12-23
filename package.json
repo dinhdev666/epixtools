@@ -42,7 +42,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
-    "typecheck": "astro check",
+    "typecheck": "astro check && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

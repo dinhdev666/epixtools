@@ -4,22 +4,24 @@ import {
   ArrowUpRight,
   CircleCheck,
   CircleHelp,
-  Clapperboard,
+  Crop,
   Download,
   Eye,
-  ImageDown,
+  Hash,
   ImagePlus,
   Lightbulb,
   Link2,
+  Monitor,
   Palette,
   Plus,
-  QrCode,
+  Ruler,
   ShieldCheck,
   SlidersHorizontal,
   Type,
 } from 'lucide-react';
 import type { LocaleCode } from '@/i18n/config';
 import { t } from '@/i18n';
+import { TOOL_ICONS } from '@/components/tools/toolIcons';
 import {
   TOOL_FAQ_COUNTS,
   TOOL_TIP_COUNTS,
@@ -27,11 +29,10 @@ import {
   toolKey,
 } from '@/lib/toolContent';
 import {
-  TOOL_SLUGS,
-  getToolRoute,
   localizePath,
 } from '@/lib/routes';
 import type { ToolRouteKey } from '@/lib/routes';
+import { TOOLS, getToolById } from '@/lib/tools/registry';
 
 interface Props {
   locale: LocaleCode;
@@ -44,12 +45,10 @@ const STEP_ICONS = {
   qr: [Type, Palette, Download],
   compress: [ImagePlus, SlidersHorizontal, Archive],
   youtube: [Link2, Eye, Download],
-} as const;
-
-const TOOL_ICONS = {
-  qr: QrCode,
-  compress: ImageDown,
-  youtube: Clapperboard,
+  md5: [Type, Hash, Download],
+  crop: [ImagePlus, Crop, Download],
+  resize: [ImagePlus, SlidersHorizontal, Download],
+  dpi: [Monitor, Ruler, Download],
 } as const;
 
 const faqCount = TOOL_FAQ_COUNTS[route];
@@ -65,9 +64,12 @@ const faqs = Array.from({ length: faqCount }, (_, index) => ({
   question: t(locale, featureKey(route, `faq${index + 1}Q`)),
   answer: t(locale, featureKey(route, `faq${index + 1}A`)),
 }));
-const otherRoutes = TOOL_SLUGS.map((slug) => getToolRoute(slug)).filter(
-  (other) => other !== route,
-);
+const currentCategory = getToolById(route).category;
+const otherRoutes = TOOLS
+  .filter((tool) => tool.id !== route)
+  .sort((a, b) => Number(b.category === currentCategory) - Number(a.category === currentCategory))
+  .slice(0, 3)
+  .map((tool) => tool.id);
 ---
 
 <section class="tool-info wrap" aria-labelledby="tool-how-title">
@@ -143,7 +145,7 @@ const otherRoutes = TOOL_SLUGS.map((slug) => getToolRoute(slug)).filter(
     <h2 class="info-title">{t(locale, 'tool.moreTitle')}</h2>
     <div class="related-grid">
       {otherRoutes.map((other) => {
-        const Icon = TOOL_ICONS[other];
+        const Icon = TOOL_ICONS[getToolById(other).icon];
         return (
           <a class="related-card glass" href={localizePath(locale, other)}>
             <span class="tool-icon" aria-hidden="true">

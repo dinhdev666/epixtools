@@ -1,0 +1,178 @@
+/* --------------------------------------------------------------------------
+   Optional analytics consent
+   -------------------------------------------------------------------------- */
+
+.footer-analytics-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+html[data-analytics-banner='open'] body {
+  padding-block-end: calc(var(--analytics-banner-height, 0px) + 1.5rem);
+}
+
+.analytics-banner {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 95;
+  padding: 0 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.analytics-banner-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  width: min(100%, 75rem);
+  max-height: min(78dvh, 34rem);
+  margin-inline: auto;
+  padding: 1rem 1.1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 1.35rem;
+  background: var(--glass-strong-fallback);
+  color: var(--ink);
+  box-shadow: var(--glass-shadow);
+  pointer-events: auto;
+  animation: analytics-banner-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.analytics-banner-main {
+  min-width: 0;
+}
+
+.analytics-banner-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.analytics-banner-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0.28rem 0 0;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 640;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.analytics-banner-close {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-block-start: -0.15rem;
+  margin-inline-end: -0.15rem;
+}
+
+.analytics-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.3rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.analytics-status-dot {
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-block-start: 0.38rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.analytics-banner-inner[data-consent-state='granted'] .analytics-status-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-bg);
+}
+
+.analytics-banner-inner[data-consent-state='failed'] .analytics-status-dot {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
+
+.analytics-banner-body {
+  max-width: 76ch;
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.89rem;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+
+.analytics-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.analytics-banner-actions .btn {
+  min-height: 2.75rem;
+  padding: 0.62rem 1.05rem;
+  font-size: 0.87rem;
+  white-space: normal;
+}
+
+@keyframes analytics-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 959px) {
+  .analytics-banner-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  .analytics-banner-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .analytics-banner {
+    padding-inline: 0.75rem;
+  }
+
+  .analytics-banner-inner {
+    gap: 0.7rem;
+    padding: 0.9rem;
+    border-radius: 1.15rem;
+  }
+
+  .analytics-banner-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .analytics-banner-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analytics-banner-inner {
+    animation: none;
+  }
+}

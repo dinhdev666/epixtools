@@ -1,0 +1,83 @@
+---
+import { ChevronRight, House, LayoutGrid, Sparkles } from 'lucide-react';
+import SiteFooter from '@/components/astro/SiteFooter.astro';
+import SiteHeader from '@/components/react/SiteHeader';
+import ToolDirectory from '@/components/react/ToolDirectory';
+import { t } from '@/i18n';
+import type { LocaleCode } from '@/i18n/config';
+import { getDirectoryMessages, getShellMessages } from '@/i18n/subset';
+import { absoluteUrl, localizePath } from '@/lib/routes';
+import { buildToolSearchIndex } from '@/lib/search/build';
+import { SITE_URL } from '@/config/site';
+import { TOOLS } from '@/lib/tools/registry';
+import { toolMetaKey } from '@/lib/tools/catalog';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  locale: LocaleCode;
+}
+
+const { locale } = Astro.props;
+const index = buildToolSearchIndex(locale);
+const site = Astro.site ?? new URL(SITE_URL);
+const title = t(locale, 'tools.metaTitle');
+const description = t(locale, 'tools.metaDescription');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: absoluteUrl(site, localizePath(locale, 'tools')),
+    inLanguage: locale,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: TOOLS.map((tool, indexPosition) => ({
+        '@type': 'ListItem',
+        position: indexPosition + 1,
+        name: t(locale, toolMetaKey(tool.id, 'name')),
+        url: absoluteUrl(site, index.find((entry) => entry.id === tool.id)?.path ?? localizePath(locale, tool.id)),
+      })),
+    },
+  },
+];
+---
+
+<BaseLayout title={title} description={description} locale={locale} route="tools" jsonLd={jsonLd}>
+  <SiteHeader client:load locale={locale} messages={getShellMessages(locale)} route="tools" />
+  <main id="main-content" tabindex="-1">
+    <section class="info-hero directory-hero">
+      <div class="wrap">
+        <div class="breadcrumbs">
+          <a href={localizePath(locale, 'home')}>
+            <House size={13} strokeWidth={1.9} aria-hidden="true" />
+            {t(locale, 'nav.home')}
+          </a>
+          <ChevronRight className="crumb-sep" size={13} strokeWidth={1.9} aria-hidden="true" />
+          <span class="crumb-current" aria-current="page">{t(locale, 'nav.tools')}</span>
+        </div>
+        <span class="kicker">
+          <LayoutGrid size={15} strokeWidth={1.9} aria-hidden="true" />
+          {t(locale, 'tools.eyebrow')}
+        </span>
+        <h1 class="info-title">{t(locale, 'tools.title')}</h1>
+        <p class="info-lead">{t(locale, 'tools.intro')}</p>
+        <p class="directory-tip">
+          <Sparkles size={15} strokeWidth={1.9} aria-hidden="true" />
+          {t(locale, 'tools.tip')}
+        </p>
+      </div>
+    </section>
+    <section class="directory-section">
+      <div class="wrap">
+        <ToolDirectory
+          client:load
+          locale={locale}
+          messages={getDirectoryMessages(locale)}
+          initialIndex={index}
+        />
+      </div>
+    </section>
+  </main>
+  <SiteFooter locale={locale} />
+</BaseLayout>

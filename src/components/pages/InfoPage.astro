@@ -1,0 +1,256 @@
+---
+import {
+  ArrowRight,
+  ChevronRight,
+  Heart,
+  House,
+  Info,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import SiteFooter from '@/components/astro/SiteFooter.astro';
+import SiteHeader from '@/components/react/SiteHeader';
+import { CONTACT_EMAIL, DONATE_URL, SITE_URL } from '@/config/site';
+import { t } from '@/i18n';
+import type { TranslationKey } from '@/i18n/en';
+import { getShellMessages } from '@/i18n/subset';
+import type { LocaleCode } from '@/i18n/config';
+import { absoluteUrl, localizePath } from '@/lib/routes';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+type InfoRoute = 'about' | 'privacy' | 'terms' | 'contact';
+
+interface Props {
+  locale: LocaleCode;
+  route: InfoRoute;
+}
+
+const { locale, route } = Astro.props;
+const shellMessages = getShellMessages(locale);
+const site = Astro.site ?? new URL(SITE_URL);
+const pageKey = (suffix: string) => `${route}.${suffix}` as TranslationKey;
+const title = t(locale, pageKey('metaTitle'));
+const description = t(locale, pageKey('metaDescription'));
+const kicker = t(locale, pageKey('kicker'));
+const pageTitle = t(locale, pageKey('title'));
+const intro = t(locale, pageKey('intro'));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: absoluteUrl(site, localizePath(locale, route)),
+    inLanguage: locale,
+    isPartOf: { '@type': 'WebSite', name: 'EpixTools', url: site.href },
+  },
+];
+
+const privacySections = [
+  ['localTitle', 'localBody'],
+  ['storageTitle', 'storageBody'],
+  ['networkTitle', 'networkBody'],
+  ['analyticsTitle', 'analyticsBody'],
+  ['donationsTitle', 'donationsBody'],
+  ['noTitle', 'noBody'],
+  ['childrenTitle', 'childrenBody'],
+  ['changesTitle', 'changesBody'],
+].map(([titleSuffix, bodySuffix]) => ({
+  title: t(locale, `privacy.${titleSuffix}` as TranslationKey),
+  body: t(locale, `privacy.${bodySuffix}` as TranslationKey),
+}));
+
+const termsSections = [
+  ['serviceTitle', 'serviceBody'],
+  ['useTitle', 'useBody'],
+  ['ipTitle', 'ipBody'],
+  ['thirdPartyTitle', 'thirdPartyBody'],
+  ['disclaimerTitle', 'disclaimerBody'],
+  ['liabilityTitle', 'liabilityBody'],
+  ['donationsTitle', 'donationsBody'],
+  ['changesTitle', 'changesBody'],
+  ['lawTitle', 'lawBody'],
+].map(([titleSuffix, bodySuffix]) => ({
+  title: t(locale, `terms.${titleSuffix}` as TranslationKey),
+  body: t(locale, `terms.${bodySuffix}` as TranslationKey),
+}));
+---
+
+<BaseLayout title={title} description={description} locale={locale} route={route} jsonLd={jsonLd}>
+  <SiteHeader client:load locale={locale} messages={shellMessages} route={route} />
+  <main id="main-content" tabindex="-1">
+    <section class="info-hero">
+      <div class="wrap">
+        <div class="breadcrumbs">
+          <a href={localizePath(locale, 'home')}>
+            <House size={13} strokeWidth={1.9} aria-hidden="true" />
+            {t(locale, 'nav.home')}
+          </a>
+          <ChevronRight className="crumb-sep" size={13} strokeWidth={1.9} aria-hidden="true" />
+          <span class="crumb-current" aria-current="page">{pageTitle}</span>
+        </div>
+        <span class="kicker">
+          {route === 'about' && <Sparkles size={15} strokeWidth={1.9} aria-hidden="true" />}
+          {route === 'contact' && <Mail size={15} strokeWidth={1.9} aria-hidden="true" />}
+          {(route === 'privacy' || route === 'terms') && (
+            <ShieldCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+          )}
+          {kicker}
+        </span>
+        <h1 class="info-title">{pageTitle}</h1>
+        <p class="info-lead">{intro}</p>
+      </div>
+    </section>
+
+    {route === 'about' && (
+      <section class="info-body">
+        <div class="wrap info-about-grid">
+          <article class="info-document glass">
+            <h2 class="info-section-title">{t(locale, 'about.storyTitle')}</h2>
+            <p>{t(locale, 'about.storyBody1')}</p>
+            <p>{t(locale, 'about.storyBody2')}</p>
+
+            <h2 class="info-section-title info-section-spaced">{t(locale, 'about.principlesTitle')}</h2>
+            <ul class="about-principles">
+              <li class="about-principle glass-inset">
+                <span class="about-principle-icon" aria-hidden="true">
+                  <ShieldCheck size={19} strokeWidth={1.9} />
+                </span>
+                <div>
+                  <h3>{t(locale, 'about.principle1Title')}</h3>
+                  <p>{t(locale, 'about.principle1Body')}</p>
+                </div>
+              </li>
+              <li class="about-principle glass-inset">
+                <span class="about-principle-icon" aria-hidden="true">
+                  <Info size={19} strokeWidth={1.9} />
+                </span>
+                <div>
+                  <h3>{t(locale, 'about.principle2Title')}</h3>
+                  <p>{t(locale, 'about.principle2Body')}</p>
+                </div>
+              </li>
+              <li class="about-principle glass-inset">
+                <span class="about-principle-icon" aria-hidden="true">
+                  <Sparkles size={19} strokeWidth={1.9} />
+                </span>
+                <div>
+                  <h3>{t(locale, 'about.principle3Title')}</h3>
+                  <p>{t(locale, 'about.principle3Body')}</p>
+                </div>
+              </li>
+            </ul>
+          </article>
+
+          <div class="info-aside">
+            <div class="info-side-card glass">
+              <span class="info-side-icon info-side-icon-donate" aria-hidden="true">
+                <Heart size={21} strokeWidth={1.9} />
+              </span>
+              <h2>{t(locale, 'about.donateTitle')}</h2>
+              <p>{t(locale, 'about.donateBody')}</p>
+              <a
+                class="btn btn-primary btn-sm"
+                href={DONATE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Heart size={15} strokeWidth={2} aria-hidden="true" />
+                {t(locale, 'about.donateCta')}
+                <span class="sr-only"> ({t(locale, 'common.external')})</span>
+              </a>
+            </div>
+            <div class="info-side-card glass">
+              <span class="info-side-icon" aria-hidden="true">
+                <Mail size={21} strokeWidth={1.9} />
+              </span>
+              <h2>{t(locale, 'about.contactTitle')}</h2>
+              <p>{t(locale, 'about.contactBody')}</p>
+              <a class="btn btn-secondary btn-sm" href={localizePath(locale, 'contact')}>
+                {t(locale, 'about.contactCta')}
+                <ArrowRight className="flip-rtl" size={15} strokeWidth={1.9} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {(route === 'privacy' || route === 'terms') && (
+      <section class="info-body">
+        <div class="wrap">
+          <article class="info-document info-legal glass">
+            <p class="info-date">{t(locale, `${route}.effectiveDate` as TranslationKey)}</p>
+            {(route === 'privacy' ? privacySections : termsSections).map((section) => (
+              <section class="info-section">
+                <h2>{section.title}</h2>
+                <p>{section.body}</p>
+              </section>
+            ))}
+            <section class="info-section info-contact-block">
+              <h2>{t(locale, `${route}.contactTitle` as TranslationKey)}</h2>
+              <p>
+                {t(locale, `${route}.contactBody` as TranslationKey, {
+                  email: CONTACT_EMAIL,
+                })}
+              </p>
+              <div class="info-actions">
+                <a class="btn btn-secondary btn-sm" href={`mailto:${CONTACT_EMAIL}`}>
+                  <Mail size={15} strokeWidth={1.9} aria-hidden="true" />
+                  {CONTACT_EMAIL}
+                </a>
+                {route === 'privacy' && (
+                  <a class="text-link" href={localizePath(locale, 'contact')}>
+                    {t(locale, 'privacy.contactCta')}
+                    <ArrowRight className="flip-rtl" size={15} strokeWidth={1.9} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </section>
+          </article>
+        </div>
+      </section>
+    )}
+
+    {route === 'contact' && (
+      <section class="info-body">
+        <div class="wrap info-about-grid">
+          <article class="info-document glass">
+            <span class="info-side-icon" aria-hidden="true">
+              <Mail size={22} strokeWidth={1.9} />
+            </span>
+            <h2 class="info-section-title">{t(locale, 'contact.emailTitle')}</h2>
+            <p>{t(locale, 'contact.emailBody')}</p>
+            <a
+              class="contact-email-card glass-inset"
+              href={`mailto:${CONTACT_EMAIL}`}
+              aria-label={t(locale, 'contact.emailLabel', { email: CONTACT_EMAIL })}
+            >
+              <Mail size={20} strokeWidth={1.9} aria-hidden="true" />
+              <span>{CONTACT_EMAIL}</span>
+              <ArrowRight className="flip-rtl" size={17} strokeWidth={1.9} aria-hidden="true" />
+            </a>
+
+            <h2 class="info-section-title info-section-spaced">{t(locale, 'contact.responseTitle')}</h2>
+            <p>{t(locale, 'contact.responseBody')}</p>
+          </article>
+
+          <div class="info-aside">
+            <div class="info-side-card glass">
+              <span class="info-side-icon" aria-hidden="true">
+                <ShieldCheck size={21} strokeWidth={1.9} />
+              </span>
+              <p class="info-side-note">{t(locale, 'contact.privacyNote')}</p>
+              <a class="btn btn-secondary btn-sm" href={localizePath(locale, 'privacy')}>
+                {t(locale, 'nav.privacy')}
+                <ArrowRight className="flip-rtl" size={15} strokeWidth={1.9} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+  </main>
+  <SiteFooter locale={locale} />
+</BaseLayout>

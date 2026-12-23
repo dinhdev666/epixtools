@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/en';
 import {
+  PAGE_ROUTE_KEYS,
   ROUTE_KEYS,
   TOOL_SLUGS,
   getAlternates,
@@ -13,13 +14,27 @@ import {
 describe('localized routes', () => {
   it('keeps English at clean unprefixed paths with trailing slashes', () => {
     expect(localizePath('en', 'home')).toBe('/');
+    expect(localizePath('en', 'tools')).toBe('/tools/');
+    expect(localizePath('en', 'about')).toBe('/about/');
+    expect(localizePath('en', 'privacy')).toBe('/privacy/');
+    expect(localizePath('en', 'terms')).toBe('/terms/');
+    expect(localizePath('en', 'contact')).toBe('/contact/');
     expect(localizePath('en', 'qr')).toBe('/tools/qr-code/');
     expect(localizePath('en', 'compress')).toBe('/tools/compress-image/');
     expect(localizePath('en', 'youtube')).toBe('/tools/youtube-thumbnail/');
+    expect(localizePath('en', 'md5')).toBe('/tools/md5-hash/');
+    expect(localizePath('en', 'crop')).toBe('/tools/crop-image/');
+    expect(localizePath('en', 'resize')).toBe('/tools/resize-image/');
+    expect(localizePath('en', 'dpi')).toBe('/tools/screen-dpi/');
   });
 
   it('prefixes every other locale', () => {
     expect(localizePath('vi', 'home')).toBe('/vi/');
+    expect(localizePath('vi', 'tools')).toBe('/vi/tools/');
+    expect(localizePath('vi', 'about')).toBe('/vi/about/');
+    expect(localizePath('vi', 'privacy')).toBe('/vi/privacy/');
+    expect(localizePath('vi', 'terms')).toBe('/vi/terms/');
+    expect(localizePath('vi', 'contact')).toBe('/vi/contact/');
     expect(localizePath('ar', 'qr')).toBe('/ar/tools/qr-code/');
     expect(localizePath('zh-CN', 'compress')).toBe('/zh-CN/tools/compress-image/');
     expect(localizePath('pcm', 'youtube')).toBe('/pcm/tools/youtube-thumbnail/');
@@ -27,31 +42,60 @@ describe('localized routes', () => {
     expect(localizePath('fa', 'qr')).toBe('/fa/tools/qr-code/');
     expect(localizePath('yue', 'compress')).toBe('/yue/tools/compress-image/');
     expect(localizePath('pnb', 'youtube')).toBe('/pnb/tools/youtube-thumbnail/');
+    expect(localizePath('de', 'md5')).toBe('/de/tools/md5-hash/');
+    expect(localizePath('ja', 'crop')).toBe('/ja/tools/crop-image/');
+    expect(localizePath('ar-EG', 'resize')).toBe('/ar-EG/tools/resize-image/');
+    expect(localizePath('hi', 'dpi')).toBe('/hi/tools/screen-dpi/');
   });
 
   it('handles dynamic tool slugs safely', () => {
     expect(toolPath('image-compressor' as never)).toBeNull();
     expect(toolPath('qr-code')).toBe('/tools/qr-code/');
+    expect(toolPath('md5-hash')).toBe('/tools/md5-hash/');
     expect(localizeToolPath('de', 'qr-code')).toBe('/de/tools/qr-code/');
+    expect(localizeToolPath('vi', 'crop-image')).toBe('/vi/tools/crop-image/');
     expect(localizeToolPath('en', 'unknown' as never)).toBeNull();
     expect(localizeToolPath('de', 'unknown' as never)).toBeNull();
   });
 
-  it('exposes exactly the three launch tools and four routes', () => {
+  it('exposes exactly seven tools and thirteen routes', () => {
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
       'compress-image',
       'youtube-thumbnail',
+      'md5-hash',
+      'crop-image',
+      'resize-image',
+      'screen-dpi',
     ]);
-    expect(ROUTE_KEYS).toEqual(['home', 'qr', 'compress', 'youtube']);
+    expect(PAGE_ROUTE_KEYS).toEqual(['home', 'tools', 'about', 'privacy', 'terms', 'contact']);
+    expect(ROUTE_KEYS).toEqual([
+      'home',
+      'tools',
+      'about',
+      'privacy',
+      'terms',
+      'contact',
+      'qr',
+      'compress',
+      'youtube',
+      'md5',
+      'crop',
+      'resize',
+      'dpi',
+    ]);
     expect(getToolRoute('qr-code')).toBe('qr');
     expect(getToolRoute('compress-image')).toBe('compress');
     expect(getToolRoute('youtube-thumbnail')).toBe('youtube');
+    expect(getToolRoute('md5-hash')).toBe('md5');
+    expect(getToolRoute('crop-image')).toBe('crop');
+    expect(getToolRoute('resize-image')).toBe('resize');
+    expect(getToolRoute('screen-dpi')).toBe('dpi');
   });
 });
 
 describe('alternate links', () => {
-  it('lists all 30 locales and an x-default pointing to English', () => {
+  it('lists all 30 locales and an x-default pointing to English for tools and pages', () => {
     const alternates = getAlternates('qr');
     expect(alternates).toHaveLength(30);
     expect(alternates.find((item) => item.locale === 'ar')?.href).toBe('/ar/tools/qr-code/');
@@ -60,6 +104,12 @@ describe('alternate links', () => {
     expect(alternates.find((item) => item.locale === 'fa')?.href).toBe('/fa/tools/qr-code/');
     expect(alternates.find((item) => item.locale === 'pnb')?.href).toBe('/pnb/tools/qr-code/');
     expect(alternates.find((item) => item.locale === 'jv')?.href).toBe('/jv/tools/qr-code/');
+    for (const route of ROUTE_KEYS) {
+      const list = getAlternates(route);
+      expect(list).toHaveLength(30);
+      expect(list.find((item) => item.locale === 'en')?.href).toBe(localizePath('en', route));
+      expect(list.find((item) => item.locale === 'vi')?.href).toBe(localizePath('vi', route));
+    }
   });
 
   it('has a concise, localizable meta description for every tool', () => {
