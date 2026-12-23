@@ -159,17 +159,12 @@ test.describe('Screen DPI Checker', () => {
     );
     await expect(card).toHaveCSS('width', `${DEFAULT_CARD_PX}px`);
     await expect(studio.locator('.dpi-card-stage')).toContainText('Bank card · 85.60 × 53.98 mm');
-    await expect(calibration).toContainText('From card calibration');
+    await expect(calibration.locator('.dpi-result-kicker')).toHaveText('Calibrate with a bank card');
+    await expect(calibration.locator('.dpi-result-value')).toHaveText(['—', '—']);
     await expect(calibration).toContainText('Estimated PPI / DPI');
     await expect(calibration).toContainText('Dot pitch');
 
     const reported = await readReportedMetrics(page);
-    const expectedDefaultPpi = ((DEFAULT_CARD_PX * MM_PER_INCH) / CARD_WIDTH_MM) * reported.dpr;
-    const defaultShown = await resultValues(calibration);
-    expect(Math.abs(defaultShown.ppi - expectedDefaultPpi)).toBeLessThanOrEqual(PPI_TOLERANCE);
-    expect(Math.abs(defaultShown.pitch - MM_PER_INCH / expectedDefaultPpi)).toBeLessThanOrEqual(
-      PITCH_TOLERANCE,
-    );
 
     const defaultBox = await card.boundingBox();
     expect(defaultBox).not.toBeNull();
@@ -185,6 +180,7 @@ test.describe('Screen DPI Checker', () => {
     await expect(slider).toHaveValue('400');
     await expect(studio.locator('.dpi-slider-label')).toHaveText('On-screen card width: 400 px');
     await expect(card).toHaveCSS('width', '400px');
+    await expect(calibration.locator('.dpi-result-kicker')).toHaveText('From card calibration');
 
     const movedBox = await card.boundingBox();
     expect(movedBox).not.toBeNull();
@@ -206,8 +202,8 @@ test.describe('Screen DPI Checker', () => {
     await expect(studio.locator('.dpi-slider-label')).toHaveText(
       `On-screen card width: ${DEFAULT_CARD_PX} px`,
     );
-    const reset = await resultValues(calibration);
-    expect(Math.abs(reset.ppi - expectedDefaultPpi)).toBeLessThanOrEqual(PPI_TOLERANCE);
+    await expect(calibration.locator('.dpi-result-kicker')).toHaveText('Calibrate with a bank card');
+    await expect(calibration.locator('.dpi-result-value')).toHaveText(['—', '—']);
   });
 
   test('estimates density from the diagonal and validates the input', async ({ page }) => {
@@ -267,6 +263,30 @@ test.describe('Screen DPI Checker', () => {
     await input.fill('');
     await expect(result).toHaveCount(0);
     await expect(error).toHaveCount(0);
+  });
+
+  test('does not display or copy the default slider position as a calibrated estimate', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const studio = studioFor(page);
+    await expect(studio.locator('.dpi-detecting')).toHaveCount(0);
+
+    const calibration = studio.locator('.dpi-calibration-result');
+    await expect(calibration.locator('.dpi-result-kicker')).toHaveText('Calibrate with a bank card');
+    await expect(calibration.locator('.dpi-result-value')).toHaveText(['—', '—']);
+
+    await studio.locator('#dpi-diagonal').fill('27');
+    await expect(studio.locator('.dpi-diagonal-result')).toBeVisible();
+    await studio.locator('.dpi-copy').click();
+    await expect(studio.locator('.dpi-copy-status')).toHaveText('Results copied');
+
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain('Detected by your browser:');
+    expect(copied).toContain('From 27-inch diagonal:');
+    expect(copied).not.toContain('From card calibration');
+    expect(copied.match(/^Estimated PPI \/ DPI:/gm) ?? []).toHaveLength(1);
   });
 
   test('copies a localized plain-text summary that includes PPI and dot pitch', async ({

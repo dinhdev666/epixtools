@@ -121,6 +121,7 @@ export default function ScreenDpiStudio({ locale, messages }: ScreenDpiStudioPro
   const t = useMemo(() => createTranslator(messages), [messages]);
   const [metrics, setMetrics] = useState<DisplayMetrics | null>(null);
   const [cardWidth, setCardWidth] = useState<number>(CARD_WIDTH_DEFAULT_PX);
+  const [hasCalibrated, setHasCalibrated] = useState(false);
   const [diagonalInput, setDiagonalInput] = useState('');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
   const copyButtonRef = useRef<HTMLButtonElement>(null);
@@ -166,8 +167,8 @@ export default function ScreenDpiStudio({ locale, messages }: ScreenDpiStudioPro
   );
 
   const calibration = useMemo(
-    () => (metrics ? calibrationFromCardWidth(cardWidth, metrics.dpr) : null),
-    [cardWidth, metrics],
+    () => (metrics && hasCalibrated ? calibrationFromCardWidth(cardWidth, metrics.dpr) : null),
+    [cardWidth, hasCalibrated, metrics],
   );
 
   const trimmedDiagonal = diagonalInput.trim();
@@ -200,6 +201,7 @@ export default function ScreenDpiStudio({ locale, messages }: ScreenDpiStudioPro
 
   function resetCalibration() {
     setCardWidth(CARD_WIDTH_DEFAULT_PX);
+    setHasCalibrated(false);
   }
 
   function buildSummary(): string {
@@ -453,7 +455,10 @@ export default function ScreenDpiStudio({ locale, messages }: ScreenDpiStudioPro
                 step={1}
                 value={cardWidth}
                 style={{ '--range-progress': `${sliderProgress}%` } as CSSProperties}
-                onChange={(event) => setCardWidth(Number(event.target.value))}
+                onChange={(event) => {
+                  setCardWidth(Number(event.target.value));
+                  setHasCalibrated(true);
+                }}
               />
             </div>
 
@@ -462,7 +467,9 @@ export default function ScreenDpiStudio({ locale, messages }: ScreenDpiStudioPro
               aria-live="polite"
               aria-atomic="true"
             >
-              <p className="dpi-result-kicker">{t('dpi.calibratedResult')}</p>
+              <p className="dpi-result-kicker">
+                {calibration ? t('dpi.calibratedResult') : t('dpi.calibrateTitle')}
+              </p>
               <dl className="dpi-result-grid">
                 <div className="dpi-result-item">
                   <dt className="dpi-result-label">{t('dpi.densityLabel')}</dt>
