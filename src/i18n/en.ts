@@ -87,7 +87,7 @@ const en = {
   'home.toolYoutubeMeta2': 'Shorts & Live',
   'home.privacyKicker': 'Private by architecture',
   'home.privacyTitle': 'Your files never leave your browser.',
-  'home.privacyBody': 'The QR generator and image compressor run entirely on your device. Your text, photos, and settings are not sent to EpixTools or stored on a server.',
+  'home.privacyBody': 'QR codes, image tools, MD5 hashing, and screen measurements run entirely on your device. Your text, files, and settings are not sent to EpixTools or stored on a server.',
   'home.privacyYoutube': 'The thumbnail tool asks YouTube’s image servers for the public thumbnail you request. That request goes directly from your browser to YouTube; EpixTools never receives the file.',
   'home.privacyFlowFile': 'Your file',
   'home.privacyFlowBrowser': 'Your browser',

@@ -3,18 +3,17 @@ import {
   AppWindow,
   ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   Check,
   CircleHelp,
   Clapperboard,
   CloudOff,
-  CodeXml,
   Download,
   EyeOff,
   FileImage,
   ImageDown,
   Info,
   Languages,
+  LayoutGrid,
   MonitorPlay,
   MousePointerClick,
   Play,
@@ -29,12 +28,16 @@ import {
 } from 'lucide-react';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
 import SiteHeader from '@/components/react/SiteHeader';
+import { TOOL_ICONS } from '@/components/tools/toolIcons';
 import ThumbnailArt from '@/components/ui/ThumbnailArt.astro';
 import { LOCALES } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
-import { getMessages, t } from '@/i18n';
+import { t } from '@/i18n';
+import { getShellMessages } from '@/i18n/subset';
 import { renderQrSvg } from '@/lib/qr/render';
 import { localizePath } from '@/lib/routes';
+import { toolMetaKey } from '@/lib/tools/catalog';
+import { TOOLS } from '@/lib/tools/registry';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 interface Props {
@@ -42,9 +45,9 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const messages = getMessages(locale);
+const shellMessages = getShellMessages(locale);
 const site = Astro.site ?? new URL('https://epixtools.com');
-const repo = 'https://github.com/dinhdev666/epixtools';
+const newTools = TOOLS.filter((tool) => tool.isNew);
 
 const heroQr = renderQrSvg({
   content: 'https://epixtools.com',
@@ -87,7 +90,6 @@ const jsonLd = [
     name: 'EpixTools',
     url: site.href,
     founder: { '@type': 'Person', name: 'Phạm Văn Định' },
-    sameAs: [repo],
   },
 ];
 ---
@@ -99,7 +101,7 @@ const jsonLd = [
   route="home"
   jsonLd={jsonLd}
 >
-  <SiteHeader client:load locale={locale} messages={messages} route="home" />
+  <SiteHeader client:load locale={locale} messages={shellMessages} route="home" />
   <main id="main-content" tabindex="-1">
     <!-- Opening -->
     <section class="hero" aria-labelledby="hero-title">
@@ -309,6 +311,52 @@ const jsonLd = [
             </div>
           </a>
         </div>
+
+        {newTools.length > 0 && (
+          <div class="home-new-tools">
+            <header class="home-new-head">
+              <div>
+                <span class="kicker">
+                  <Sparkles size={15} strokeWidth={1.9} aria-hidden="true" />
+                  {t(locale, 'home.newToolsKicker')}
+                </span>
+                <h3 class="home-new-title">{t(locale, 'home.newToolsTitle')}</h3>
+                <p class="home-new-intro">{t(locale, 'home.newToolsIntro')}</p>
+              </div>
+              <a class="btn btn-secondary home-browse-all" href={localizePath(locale, 'tools')}>
+                <LayoutGrid size={17} strokeWidth={1.8} aria-hidden="true" />
+                {t(locale, 'home.browseAll')}
+              </a>
+            </header>
+            <div class="home-new-grid">
+              {newTools.map((tool) => {
+                const Icon = TOOL_ICONS[tool.icon];
+                return (
+                  <a
+                    class="tool-card new-tool-card glass"
+                    href={localizePath(locale, tool.id)}
+                    data-tool={tool.id}
+                  >
+                    <div class="new-tool-top">
+                      <span class="tool-icon" aria-hidden="true">
+                        <Icon size={22} strokeWidth={1.8} />
+                      </span>
+                      <span class="new-badge">{t(locale, 'tools.new')}</span>
+                    </div>
+                    <h4 class="tool-title">{t(locale, toolMetaKey(tool.id, 'name'))}</h4>
+                    <p class="tool-desc">{t(locale, toolMetaKey(tool.id, 'cardDescription'))}</p>
+                    <span class="tool-card-cta">
+                      {t(locale, toolMetaKey(tool.id, 'cta'))}
+                      <span class="cta-circle" aria-hidden="true">
+                        <ArrowRight className="flip-rtl" size={16} strokeWidth={1.9} />
+                      </span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </section>
 
@@ -414,10 +462,10 @@ const jsonLd = [
                 <ShieldCheck size={15} strokeWidth={1.9} aria-hidden="true" />
                 {t(locale, 'home.freeBadge')}
               </span>
-              <a class="text-link" href={repo}>
-                <CodeXml size={15} strokeWidth={1.9} aria-hidden="true" />
+              <a class="text-link" href={localizePath(locale, 'about')}>
+                <Info size={15} strokeWidth={1.9} aria-hidden="true" />
                 {t(locale, 'home.freeCta')}
-                <ArrowUpRight size={15} strokeWidth={1.9} aria-hidden="true" />
+                <ArrowRight className="flip-rtl" size={15} strokeWidth={1.9} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -537,13 +585,13 @@ const jsonLd = [
           <h2 id="close-title" class="close-title">{t(locale, 'home.closeTitle')}</h2>
           <p class="close-body">{t(locale, 'home.closeBody')}</p>
           <div class="close-actions">
-            <a class="btn btn-primary btn-lg" href={localizePath(locale, 'qr')}>
-              <QrCode size={18} strokeWidth={1.9} aria-hidden="true" />
+            <a class="btn btn-primary btn-lg" href={localizePath(locale, 'tools')}>
+              <LayoutGrid size={18} strokeWidth={1.9} aria-hidden="true" />
               {t(locale, 'home.closePrimary')}
             </a>
-            <a class="btn btn-secondary btn-lg" href="#tools">
+            <a class="btn btn-secondary btn-lg" href={localizePath(locale, 'qr')}>
+              <QrCode size={17} strokeWidth={1.9} aria-hidden="true" />
               {t(locale, 'home.closeSecondary')}
-              <ArrowDown size={17} strokeWidth={2} aria-hidden="true" />
             </a>
           </div>
         </div>

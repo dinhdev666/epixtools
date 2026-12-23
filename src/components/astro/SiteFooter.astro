@@ -1,9 +1,11 @@
 ---
+import { Heart } from 'lucide-react';
 import Brand from '@/components/ui/Brand';
+import { DONATE_URL } from '@/config/site';
 import { getLocale } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
 import { t } from '@/i18n';
-import { TOOL_SLUGS, getToolRoute, localizePath } from '@/lib/routes';
+import { localizePath } from '@/lib/routes';
 
 interface Props {
   locale: LocaleCode;
@@ -11,51 +13,59 @@ interface Props {
 
 const { locale } = Astro.props;
 const year = new Date().getFullYear();
-const repo = 'https://github.com/dinhdev666/epixtools';
-const toolNameKey = {
-  qr: 'tool.qr.name',
-  compress: 'tool.compress.name',
-  youtube: 'tool.youtube.name',
-} as const;
 const dir = getLocale(locale).dir;
 ---
 
 <footer class="site-footer" dir={dir}>
   <div class="wrap">
-    <div class="footer-grid">
-      <div>
+    <div class="footer-grid footer-grid-expanded">
+      <div class="footer-brand">
         <Brand href={localizePath(locale, 'home')} ariaLabel={t(locale, 'nav.brandAria')} />
         <p class="footer-tagline">{t(locale, 'footer.tagline')}</p>
       </div>
       <div>
-        <h2 class="footer-heading">{t(locale, 'footer.toolsTitle')}</h2>
-        <ul class="footer-links">
-          {TOOL_SLUGS.map((slug) => {
-            const route = getToolRoute(slug);
-            return (
-              <li>
-                <a class="footer-link" href={localizePath(locale, route)}>
-                  {t(locale, toolNameKey[route])}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <div>
-        <h2 class="footer-heading">{t(locale, 'footer.projectTitle')}</h2>
+        <h2 class="footer-heading">{t(locale, 'footer.exploreTitle')}</h2>
         <ul class="footer-links">
           <li>
-            <a class="footer-link" href={repo}>{t(locale, 'footer.source')}</a>
-          </li>
-          <li>
-            <a class="footer-link" href={`${repo}/blob/main/CONTRIBUTING.md`}>
-              {t(locale, 'footer.contributing')}
+            <a class="footer-link" href={localizePath(locale, 'tools')}>
+              {t(locale, 'nav.allTools')}
             </a>
           </li>
           <li>
-            <a class="footer-link" href={`${repo}/blob/main/LICENSE`}>
-              {t(locale, 'footer.license')}
+            <a class="footer-link" href={localizePath(locale, 'about')}>
+              {t(locale, 'nav.about')}
+            </a>
+          </li>
+          <li>
+            <a
+              class="footer-link footer-donate-link"
+              href={DONATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Heart size={14} strokeWidth={2} aria-hidden="true" />
+              {t(locale, 'nav.donate')}
+              <span class="sr-only"> ({t(locale, 'common.external')})</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">{t(locale, 'footer.legalTitle')}</h2>
+        <ul class="footer-links">
+          <li>
+            <a class="footer-link" href={localizePath(locale, 'privacy')}>
+              {t(locale, 'nav.privacy')}
+            </a>
+          </li>
+          <li>
+            <a class="footer-link" href={localizePath(locale, 'terms')}>
+              {t(locale, 'nav.terms')}
+            </a>
+          </li>
+          <li>
+            <a class="footer-link" href={localizePath(locale, 'contact')}>
+              {t(locale, 'nav.contact')}
             </a>
           </li>
         </ul>

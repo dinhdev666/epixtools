@@ -1,24 +1,28 @@
 ---
 import {
   ChevronRight,
-  Clapperboard,
   House,
-  ImageDown,
-  QrCode,
   ShieldCheck,
 } from 'lucide-react';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
+import CropStudio from '@/components/react/CropStudio';
 import ImageCompressor from '@/components/react/ImageCompressor';
+import Md5Studio from '@/components/react/Md5Studio';
 import QrStudio from '@/components/react/QrStudio';
+import ResizeStudio from '@/components/react/ResizeStudio';
+import ScreenDpiStudio from '@/components/react/ScreenDpiStudio';
 import ThumbnailStudio from '@/components/react/ThumbnailStudio';
 import SiteHeader from '@/components/react/SiteHeader';
+import { TOOL_ICONS } from '@/components/tools/toolIcons';
 import ToolInfo from '@/components/tools/ToolInfo.astro';
 import { getMessages, t } from '@/i18n';
 import type { LocaleCode } from '@/i18n/config';
+import { getShellMessages } from '@/i18n/subset';
 import { absoluteUrl, localizePath } from '@/lib/routes';
 import type { ToolRouteKey, ToolSlug } from '@/lib/routes';
 import { getToolRoute } from '@/lib/routes';
 import { TOOL_FAQ_COUNTS, featureKey, toolKey } from '@/lib/toolContent';
+import { getToolById } from '@/lib/tools/registry';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 interface Props {
@@ -34,7 +38,7 @@ const title = t(locale, featureKey(route, 'metaTitle'));
 const description = t(locale, featureKey(route, 'metaDescription'));
 const name = t(locale, toolKey(route, 'name'));
 const intro = t(locale, featureKey(route, 'intro'));
-const HomeIcon = route === 'qr' ? QrCode : route === 'compress' ? ImageDown : Clapperboard;
+const HomeIcon = TOOL_ICONS[getToolById(route).icon];
 const faqCount = TOOL_FAQ_COUNTS[route];
 const faqLd = Array.from({ length: faqCount }, (_, index) => ({
   '@type': 'Question',
@@ -68,7 +72,7 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={description} locale={locale} route={route} jsonLd={jsonLd}>
-  <SiteHeader client:load locale={locale} messages={messages} route={route} />
+  <SiteHeader client:load locale={locale} messages={getShellMessages(locale)} route={route} />
   <main id="main-content" tabindex="-1">
     <section class="tool-hero">
       <div class="wrap">
@@ -112,6 +116,10 @@ const jsonLd = [
         {route === 'youtube' && (
           <ThumbnailStudio client:load locale={locale} messages={messages} />
         )}
+        {route === 'md5' && <Md5Studio client:load locale={locale} messages={messages} />}
+        {route === 'crop' && <CropStudio client:load locale={locale} messages={messages} />}
+        {route === 'resize' && <ResizeStudio client:load locale={locale} messages={messages} />}
+        {route === 'dpi' && <ScreenDpiStudio client:load locale={locale} messages={messages} />}
       </div>
     </div>
 

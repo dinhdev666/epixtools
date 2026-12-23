@@ -1,0 +1,25 @@
+---
+import InfoPage from '@/components/pages/InfoPage.astro';
+import { getLocaleCodes } from '@/i18n/config';
+import type { LocaleCode } from '@/i18n/config';
+
+type InfoRoute = 'about' | 'privacy' | 'terms' | 'contact';
+
+export function getStaticPaths() {
+  return getLocaleCodes(false).flatMap((locale) =>
+    (['about', 'privacy', 'terms', 'contact'] as const).map((page) => ({
+      params: { locale, page },
+      props: { locale, page },
+    })),
+  );
+}
+
+interface Props {
+  locale: LocaleCode;
+  page: InfoRoute;
+}
+
+const { locale, page } = Astro.props;
+---
+
+<InfoPage locale={locale} route={page} />

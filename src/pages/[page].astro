@@ -1,0 +1,20 @@
+---
+import InfoPage from '@/components/pages/InfoPage.astro';
+
+type InfoRoute = 'about' | 'privacy' | 'terms' | 'contact';
+
+export function getStaticPaths() {
+  return (['about', 'privacy', 'terms', 'contact'] as const).map((page) => ({
+    params: { page },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: InfoRoute;
+}
+
+const { page } = Astro.props;
+---
+
+<InfoPage locale="en" route={page} />
