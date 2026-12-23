@@ -68,6 +68,11 @@ test.describe('Quick search and tool discovery', () => {
 
     await page.keyboard.press('Control+k');
     await expect(page.locator('.search-dialog-input')).toBeFocused();
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.search-dialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
     await page.locator('.search-overlay').click({ position: { x: 4, y: 4 } });
     await expect(page.locator('.search-dialog')).toHaveCount(0);
     await expect(trigger).toBeFocused();

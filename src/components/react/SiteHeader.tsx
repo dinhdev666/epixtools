@@ -64,13 +64,18 @@ export default function SiteHeader({ locale, messages, route }: SiteHeaderProps)
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setMobileOpen(false);
-        setSearchOpen((value) => !value);
+        if (searchOpen) {
+          setSearchOpen(false);
+          requestAnimationFrame(() => searchTriggerRef.current?.focus());
+        } else {
+          setMobileOpen(false);
+          setSearchOpen(true);
+        }
       }
     };
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
-  }, []);
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!mobileOpen) return;
