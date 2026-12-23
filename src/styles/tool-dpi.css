@@ -1,0 +1,808 @@
+/* --------------------------------------------------------------------------
+   Screen DPI Checker — scoped to .dpi-* selectors.
+   Colours come from the warm-glass tokens in global.css; the bank card keeps
+   its own dark, high-contrast face in both themes so it reads as a card.
+   -------------------------------------------------------------------------- */
+
+.dpi-studio {
+  --dpi-panel-radius: clamp(1.1rem, 2.3vw, 1.6rem);
+  --dpi-tile-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 2vw, 1.3rem);
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+.dpi-studio *,
+.dpi-studio *::before,
+.dpi-studio *::after {
+  box-sizing: border-box;
+}
+
+/* Section headers --------------------------------------------------------- */
+
+.dpi-section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.72rem;
+  min-inline-size: 0;
+}
+
+.dpi-section-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2.45rem;
+  block-size: 2.45rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--jade-soft);
+  color: var(--jade);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.dpi-section-icon.is-accent {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.dpi-section-copy {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.dpi-section-title {
+  margin: 0.05rem 0 0;
+  color: var(--ink);
+  font-size: clamp(1.02rem, 1.7vw, 1.25rem);
+  font-weight: 640;
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
+}
+
+.dpi-section-intro {
+  margin: 0.32rem 0 0;
+  max-inline-size: 68ch;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.68;
+  text-align: start;
+}
+
+.dpi-detecting {
+  margin: 0.24rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* Detected values --------------------------------------------------------- */
+
+.dpi-detected {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: clamp(0.95rem, 2.2vw, 1.4rem);
+  border-radius: var(--dpi-panel-radius);
+}
+
+.dpi-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+}
+
+.dpi-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  min-inline-size: 0;
+  padding: 0.72rem 0.75rem 0.76rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--dpi-tile-radius);
+  background-color: var(--field);
+  background-image: linear-gradient(150deg, var(--glass-sheen) 0%, transparent 58%);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.dpi-dpr {
+  border-color: var(--line);
+  background-image:
+    radial-gradient(130% 160% at 100% 0%, var(--accent-soft) 0%, transparent 62%),
+    linear-gradient(150deg, var(--glass-sheen) 0%, transparent 58%);
+}
+
+.dpi-dpr .dpi-metric-label svg {
+  color: var(--accent-strong);
+}
+
+.dpi-metric-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.38rem;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--muted);
+  font-size: 0.755rem;
+  font-weight: 570;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.dpi-metric-label svg {
+  flex: none;
+  margin-block-start: 0.13rem;
+  color: var(--jade);
+}
+
+.dpi-metric-label span {
+  min-inline-size: 0;
+}
+
+.dpi-metric-value {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(0.92rem, 1.25vw, 1.06rem);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.dpi-detected-note,
+.dpi-estimate-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.48rem;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.64;
+  text-align: start;
+}
+
+.dpi-detected-note svg,
+.dpi-estimate-note svg {
+  flex: none;
+  margin-block-start: 0.2rem;
+}
+
+.dpi-detected-note svg {
+  color: var(--jade);
+}
+
+.dpi-estimate-note svg {
+  color: var(--accent-strong);
+}
+
+.dpi-detected-note span,
+.dpi-estimate-note span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Estimate layout --------------------------------------------------------- */
+
+.dpi-estimate {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.85rem, 1.8vw, 1.1rem);
+  min-inline-size: 0;
+}
+
+.dpi-methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(0.75rem, 1.6vw, 1.05rem);
+  min-inline-size: 0;
+}
+
+.dpi-method {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: clamp(0.9rem, 2vw, 1.2rem);
+  border-radius: var(--dpi-panel-radius);
+}
+
+.dpi-method-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.dpi-method-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.82rem;
+  background: var(--jade-soft);
+  color: var(--jade);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.dpi-diagonal .dpi-method-icon {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.dpi-method-copy {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.dpi-method-title {
+  margin: 0.08rem 0 0;
+  color: var(--ink);
+  font-size: clamp(0.96rem, 1.3vw, 1.05rem);
+  font-weight: 640;
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+
+.dpi-method-body {
+  margin: 0.28rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.68;
+  text-align: start;
+}
+
+/* Bank-card calibration --------------------------------------------------- */
+
+.dpi-card-stage {
+  display: flex;
+  align-items: center;
+  inline-size: auto;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  padding: 0.95rem 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.05rem;
+  background-color: var(--field);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 1.6px),
+    linear-gradient(140deg, var(--glass-sheen) 0%, transparent 58%);
+  background-size: 14px 14px, 100% 100%;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dpi-card-stage:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dpi-card {
+  position: relative;
+  flex: 0 0 auto;
+  margin-inline: auto;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 85.6 / 53.98;
+  border: 1px solid rgba(255, 232, 195, 0.32);
+  border-radius: 0.95rem;
+  background-color: #142c2a;
+  background-image:
+    radial-gradient(115% 150% at 100% 0%, rgba(255, 148, 92, 0.52) 0%, transparent 56%),
+    radial-gradient(120% 140% at 0% 100%, rgba(45, 164, 141, 0.5) 0%, transparent 58%),
+    linear-gradient(135deg, #10271f 0%, #172a30 52%, #2a1b24 100%);
+  color: #fbf4e7;
+  box-shadow:
+    0 18px 32px -18px rgba(4, 19, 15, 0.66),
+    0 3px 8px -4px rgba(4, 19, 15, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  container-type: inline-size;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The face is a descendant of the query container, so its cqw values scale with the card. */
+.dpi-card-face {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  padding: clamp(0.58rem, 5cqw, 1.3rem);
+}
+
+.dpi-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -38%;
+  inset-inline-end: -18%;
+  z-index: 0;
+  inline-size: 66%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 233, 198, 0.24);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.4cqw rgba(255, 233, 198, 0.05),
+    0 0 0 2.8cqw rgba(255, 233, 198, 0.035);
+  pointer-events: none;
+}
+
+.dpi-card::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -32%;
+  inset-inline-start: -8%;
+  z-index: 0;
+  inline-size: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 164, 0.2) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.dpi-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dpi-card-chip {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: 2.4rem;
+  inline-size: clamp(1.9rem, 15cqw, 3.05rem);
+  aspect-ratio: 1.32;
+  overflow: hidden;
+  border-radius: 0.32rem;
+  border-radius: clamp(0.24rem, 2.2cqw, 0.46rem);
+  background: linear-gradient(135deg, #fbe9b8 0%, #d8aa5c 46%, #f4d58f 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(92, 61, 20, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 5px rgba(3, 14, 11, 0.34);
+}
+
+.dpi-card-chip::before {
+  content: '';
+  position: absolute;
+  inset-block: 16%;
+  inset-inline-start: 31%;
+  inline-size: 38%;
+  border-inline: 1px solid rgba(92, 61, 20, 0.42);
+  border-radius: 0.18rem;
+}
+
+.dpi-card-chip::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 1px;
+  background: rgba(92, 61, 20, 0.42);
+  box-shadow:
+    0 -0.2rem 0 rgba(92, 61, 20, 0.26),
+    0 0.2rem 0 rgba(92, 61, 20, 0.26);
+}
+
+.dpi-card-nfc {
+  flex: none;
+  inline-size: 1.5rem;
+  inline-size: clamp(1.15rem, 9.5cqw, 1.9rem);
+  block-size: auto;
+  color: rgba(255, 244, 224, 0.88);
+}
+
+.dpi-card-label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: #fff8ec;
+  font-size: 0.82rem;
+  font-size: clamp(0.58rem, 4.15cqw, 0.98rem);
+  font-weight: 580;
+  line-height: 1.38;
+  letter-spacing: 0.012em;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  text-shadow: 0 1px 2px rgba(3, 14, 11, 0.45);
+}
+
+.dpi-card-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.dpi-slider-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.7rem;
+  min-inline-size: 0;
+}
+
+.dpi-slider-label.field-label {
+  flex: 1 1 11rem;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 570;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.dpi-reset.btn {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 2.4rem;
+  padding-block: 0.42rem;
+  padding-inline: 0.8rem;
+  gap: 0.4rem;
+  font-size: 0.79rem;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dpi-reset svg {
+  flex: none;
+}
+
+.dpi-slider {
+  inline-size: 100%;
+  margin: 0;
+}
+
+/* Diagonal estimator ------------------------------------------------------ */
+
+.dpi-diagonal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-inline-size: 0;
+}
+
+.dpi-diagonal-label.field-label {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.dpi-diagonal-input.field-input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  font-size: 1.02rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.dpi-diagonal-input.is-invalid {
+  border-color: var(--danger);
+  background-color: var(--danger-bg);
+}
+
+.dpi-diagonal-input.is-invalid:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px var(--danger-bg);
+}
+
+.dpi-diagonal-error.field-error {
+  align-items: flex-start;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dpi-diagonal-error span {
+  min-inline-size: 0;
+}
+
+/* Result panels ----------------------------------------------------------- */
+
+.dpi-result {
+  min-inline-size: 0;
+  margin-block-start: auto;
+  padding: 0.85rem 0.95rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 1.05rem;
+  background-color: var(--secondary-bg);
+  background-image: linear-gradient(135deg, var(--accent-soft) 0%, transparent 62%);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.dpi-result-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  margin: 0 0 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.785rem;
+  font-weight: 620;
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.dpi-result-kicker::before {
+  content: '';
+  flex: none;
+  inline-size: 0.44rem;
+  block-size: 0.44rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.dpi-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.75rem), 1fr));
+  gap: 0.55rem 0.8rem;
+  margin: 0;
+}
+
+.dpi-result-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-inline-size: 0;
+}
+
+.dpi-result-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 560;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.dpi-result-value {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1rem, 1.5vw, 1.22rem);
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+/* Copy summary ------------------------------------------------------------ */
+
+.dpi-copy-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.85rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.95rem 1rem;
+  border-radius: var(--dpi-panel-radius);
+}
+
+.dpi-copy-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+
+.dpi-copy.btn {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.85rem;
+  padding-block: 0.68rem;
+  padding-inline: 1.05rem;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dpi-copy-status {
+  margin: 0;
+  min-block-size: 1.25rem;
+  color: var(--success);
+  font-size: 0.8rem;
+  font-weight: 580;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dpi-copy-error.notice {
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.85rem;
+  font-size: 0.77rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.dpi-copy-error svg {
+  margin-block-start: 0.13rem;
+}
+
+.dpi-copy-error span {
+  min-inline-size: 0;
+}
+
+/* DPI vs PPI explainer ---------------------------------------------------- */
+
+.dpi-why {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: clamp(0.95rem, 2.1vw, 1.3rem) clamp(1rem, 2.2vw, 1.4rem);
+  border-radius: var(--dpi-panel-radius);
+}
+
+.dpi-why-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.dpi-why-copy {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.dpi-why-title {
+  margin: 0.12rem 0 0.3rem;
+  color: var(--ink);
+  font-size: clamp(0.97rem, 1.4vw, 1.08rem);
+  font-weight: 640;
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+
+.dpi-why-body {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  text-align: start;
+}
+
+/* Focus visibility -------------------------------------------------------- */
+
+.dpi-reset:focus-visible,
+.dpi-copy:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Responsive refinements -------------------------------------------------- */
+
+@media (max-width: 420px) {
+  .dpi-metrics {
+    gap: 0.5rem;
+  }
+
+  .dpi-metric {
+    padding: 0.64rem 0.62rem 0.68rem;
+  }
+
+  .dpi-metric-value {
+    font-size: 0.93rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .dpi-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dpi-metric {
+    padding: 0.68rem 0.72rem 0.72rem;
+  }
+
+  .dpi-metric-value {
+    font-size: 1rem;
+  }
+
+  .dpi-card-stage {
+    padding: 0.8rem 0.65rem;
+  }
+
+  .dpi-why {
+    gap: 0.65rem;
+    padding-inline: 0.9rem;
+  }
+
+  .dpi-why-icon {
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+    border-radius: 0.78rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .dpi-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.68rem;
+  }
+}
+
+@media (min-width: 780px) {
+  .dpi-copy-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 16.5rem);
+    gap: 1.2rem;
+    padding: 1.05rem 1.2rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .dpi-methods {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .dpi-metrics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Script-aware typography for RTL locales -------------------------------- */
+
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-section-title,
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-method-title,
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-why-title,
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-card-label {
+  letter-spacing: normal;
+}
+
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-section-intro,
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-method-body,
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-why-body,
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-detected-note,
+:is(:lang(ar), :lang(ar-EG), :lang(fa), :lang(ur), :lang(pnb)) .dpi-estimate-note {
+  line-height: 1.85;
+}
