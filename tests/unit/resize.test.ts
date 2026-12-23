@@ -116,6 +116,13 @@ describe('scaleByPercent', () => {
     expect(scaleByPercent(dims(20000, 1000), 100)).toEqual(dims(16384, 1000));
   });
 
+  it('scales the original dimensions before clamping oversized sides', () => {
+    const oversized = dims(20000, 10000);
+    expect(scaleByPercent(oversized, 50)).toEqual(dims(10000, 5000));
+    expect(scaleByPercent(oversized, 25)).toEqual(dims(5000, 2500));
+    expect(scaleByPercent(oversized, 100)).toEqual(dims(16384, 10000));
+  });
+
   it('treats non-finite percentages as 100 percent', () => {
     expect(scaleByPercent(photo, Number.NaN)).toEqual(dims(1600, 1100));
     expect(scaleByPercent(photo, Number.POSITIVE_INFINITY)).toEqual(dims(1600, 1100));

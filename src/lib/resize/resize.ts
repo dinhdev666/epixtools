@@ -83,14 +83,12 @@ export function linkedResize(
 
 /** Scale both sides of the original by a percentage, rounding and clamping each side. */
 export function scaleByPercent(original: Dimensions, percent: number): Dimensions {
-  const base: Dimensions = {
-    width: clampSide(original.width),
-    height: clampSide(original.height),
-  };
-  if (!Number.isFinite(percent)) return base;
+  const factor = Number.isFinite(percent) ? percent / 100 : 1;
+  const sourceSide = (value: number): number =>
+    Number.isFinite(value) ? Math.round(value) : clampSide(value);
   return {
-    width: clampSide(Math.round((base.width * percent) / 100)),
-    height: clampSide(Math.round((base.height * percent) / 100)),
+    width: clampSide(sourceSide(original.width) * factor),
+    height: clampSide(sourceSide(original.height) * factor),
   };
 }
 
