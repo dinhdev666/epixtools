@@ -14,7 +14,7 @@ Live site: [epixtools.com](https://epixtools.com)
 
 ## Highlights
 
-- **Private by design.** Files and text never leave the device. No backend, API routes, accounts, analytics, or ads.
+- **Private by design.** Files and text never leave the device. No backend, API routes, accounts, or ads. Optional Google Analytics is off by default, loads only after explicit consent, and can be switched off from the footer.
 - **Thirty languages.** English, 简体中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Bahasa Indonesia, اردو, Русский, Deutsch, 日本語, Naijá, العربية المصرية, मराठी, తెలుగు, Kiswahili, Türkçe, Hausa, پنجابی, Tagalog, தமிழ், Tiếng Việt, 粵語, 吴语, 한국어, فارسی, Italiano, Basa Jawa. Arabic, Urdu, Western Punjabi, and Persian render right-to-left.
 - **Appearance.** Light, dark, and system modes with a pre-paint theme bootstrap, persisted locally.
 - **Static and fast.** Astro pre-renders every locale and route. React hydrates only the header and active tool.
@@ -42,6 +42,16 @@ pnpm build
 pnpm preview
 ```
 
+## Optional analytics
+
+Production builds can load Google Tag Manager container `GTM-NH2ZN8H6` for Google Analytics. Nothing from Google is requested until a visitor chooses **Allow analytics**; **Essential only**, closing the banner, or ignoring it keeps Google off. The footer **Privacy settings** control reopens the choice. Turning analytics off clears readable first-party Google Analytics cookies and reloads without GTM; open tabs and back-forward-cache restores reconcile with the stored choice. Files, tool inputs, and directory search terms never reach analytics: any free-text `q` search parameter is stripped before GTM loads, later directory searches stay in component memory while analytics is allowed, and every page sends no referrer so a search-bearing URL cannot leak into a later page's analytics. If the GTM script fails to load or the URL cannot be sanitized, the banner reports the failure and offers Retry or Turn off without reloading the page or forgetting the saved preference.
+
+The GA4 measurement ID is intentionally not stored here. In Google Tag Manager, add the Google tag for your GA4 property using its real `G-...` ID, choose the triggers you need, and publish the container. Changes to tags, triggers, conversions, and reports happen in GTM without a site deploy. Only visitors who opt in can appear in reports.
+
+To rotate or disable the integration, copy `.env.example` to `.env` and set build-time `PUBLIC_GTM_CONTAINER_ID` and/or `PUBLIC_ANALYTICS_ENABLED` (`true` or `false`). For a permanent change, edit the default in `src/lib/analytics/config.ts`. Invalid IDs disable analytics. Development builds are off unless explicitly enabled. `.env` values are public build inputs, not secrets. With `PUBLIC_ANALYTICS_ENABLED=false`, production pages render no analytics UI and never load GTM.
+
+The integration is implemented in `src/lib/analytics/` and `src/components/react/AnalyticsConsent.tsx`. The design rationale and verification matrix live in [the analytics design](docs/superpowers/specs/2026-12-23-optional-analytics-design.md). See [docs/PRIVACY.md](docs/PRIVACY.md) for the data-flow summary.
+
 ## Quality checks
 
 ```sh
@@ -66,7 +76,7 @@ src/
     ui/         brand mark and decorative art
   i18n/         locale config, English source catalog, 29 translated catalogs
   layouts/      BaseLayout: metadata, canonical, hreflang, theme boot, fonts
-  lib/          pure engines: qr/, compress/, youtube/, routes, theme, download
+  lib/          pure engines and helpers: analytics/, qr/, compress/, youtube/, routes, theme, download
   pages/        English root routes and [locale] routes
   styles/       Tailwind entry, tokens, glass utilities, components
 public/         CNAME, favicon, manifest, robots.txt, OG image
