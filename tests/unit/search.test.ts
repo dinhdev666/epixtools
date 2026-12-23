@@ -1,0 +1,204 @@
+import { describe, expect, it } from 'vitest';
+import { buildToolSearchIndex } from '@/lib/search/build';
+import { normalizeSearchText, tokenizeSearchText } from '@/lib/search/normalize';
+import { searchTools } from '@/lib/search/score';
+import type { ToolSearchEntry } from '@/lib/search/types';
+import { TOOL_IDS } from '@/lib/tools/registry';
+
+function entry(overrides: Partial<ToolSearchEntry> & Pick<ToolSearchEntry, 'id' | 'title'>): ToolSearchEntry {
+  return {
+    slug: `${overrides.id}-tool`,
+    path: `/tools/${overrides.id}-tool/`,
+    description: '',
+    category: 'images',
+    categoryLabel: 'Images',
+    tags: [],
+    tagLabels: [],
+    icon: 'resize',
+    featured: false,
+    isNew: false,
+    ...overrides,
+  } as ToolSearchEntry;
+}
+
+const SYNTHETIC: ToolSearchEntry[] = [
+  entry({
+    id: 'compress',
+    slug: 'compress-image',
+    title: 'Image Compressor',
+    description: 'Shrink JPG, PNG, and WebP files in batches.',
+    tagLabels: ['image', 'compress', 'optimize'],
+    tags: ['image', 'compress', 'optimize'],
+  }),
+  entry({
+    id: 'crop',
+    slug: 'crop-image',
+    title: 'Cắt ảnh — Image Cropper',
+    description: 'Cắt và thay đổi kích thước ảnh theo tỉ lệ.',
+    categoryLabel: 'Hình ảnh',
+    tagLabels: ['ảnh', 'cắt', 'tỉ lệ khung hình'],
+    tags: ['image', 'crop', 'aspect-ratio'],
+  }),
+  entry({
+    id: 'youtube',
+    slug: 'youtube-thumbnail',
+    title: 'YouTube Thumbnail Downloader',
+    description: 'Save public video thumbnails.',
+    category: 'media',
+    categoryLabel: 'Media',
+    tags: ['youtube', 'thumbnail'],
+    tagLabels: ['YouTube', 'thumbnail'],
+  }),
+  entry({
+    id: 'md5',
+    slug: 'md5-hash',
+    title: 'MD5 Hash Generator',
+    category: 'developer',
+    categoryLabel: 'Developer',
+    description: 'Create a checksum from text or a file.',
+    tags: ['md5', 'hash', 'checksum'],
+    tagLabels: ['MD5', 'hash', 'checksum'],
+  }),
+  entry({
+    id: 'dpi',
+    slug: 'screen-dpi',
+    title: '屏幕密度检查',
+    category: 'display',
+    categoryLabel: 'Display',
+    description: 'Online screen PPI and resolution checker. 在线查看屏幕像素密度和分辨率。',
+    tags: ['screen', 'dpi'],
+    tagLabels: ['屏幕', 'DPI'],
+    icon: 'screen',
+  }),
+  entry({
+    id: 'resize',
+    title: 'Widget Resizer',
+    description: 'Resize a widget cleanly.',
+    categoryLabel: 'Images',
+  }),
+  entry({
+    id: 'qr',
+    title: 'QR Code Generator',
+    category: 'generators',
+    categoryLabel: 'Generators',
+    tags: ['qr', 'wifi'],
+    tagLabels: ['QR code', 'Wi-Fi'],
+    icon: 'qr',
+  }),
+];
+
+describe('search normalization', () => {
+  it('folds Latin diacritics, including Vietnamese đ, without breaking other scripts', () => {
+    expect(normalizeSearchText('Cắt Ảnh ĐẸP')).toBe('cat anh dep');
+    expect(normalizeSearchText('ĐỒNG')).toBe('dong');
+    expect(normalizeSearchText('Съешь ещё')).toBe('съешь еще');
+    expect(normalizeSearchText('फ़ोटो काटें')).toBe('फ़ोटो काटें');
+    expect(normalizeSearchText('صورة جميلة')).toBe('صورة جميلة');
+    expect(normalizeSearchText('圖片 裁剪')).toBe('圖片 裁剪');
+  });
+
+  it('lowercases and removes punctuation between tokens', () => {
+    expect(normalizeSearchText('  Crop-photo! 50%  ')).toBe('crop photo 50');
+    expect(tokenizeSearchText('Crop-photo! 50%')).toEqual(['crop', 'photo', '50']);
+  });
+});
+
+describe('approximate tool search', () => {
+  it('returns every entry in order when the query is empty or only punctuation', () => {
+    expect(searchTools(SYNTHETIC, '')).toEqual(SYNTHETIC);
+    expect(searchTools(SYNTHETIC, '   ---   ')).toEqual(SYNTHETIC);
+  });
+
+  it('finds title matches and tolerates common typos', () => {
+    expect(searchTools(SYNTHETIC, 'compressor')[0]?.id).toBe('compress');
+    expect(searchTools(SYNTHETIC, 'compres')[0]?.id).toBe('compress');
+    expect(searchTools(SYNTHETIC, 'comprezor')[0]?.id).toBe('compress');
+    expect(searchTools(SYNTHETIC, 'croper')[0]?.id).toBe('crop');
+    expect(searchTools(SYNTHETIC, 'thumnail')[0]?.id).toBe('youtube');
+    expect(searchTools(SYNTHETIC, 'generater').map((item) => item.id)).toContain('qr');
+  });
+
+  it('matches Vietnamese without accents and keeps accented queries working', () => {
+    expect(searchTools(SYNTHETIC, 'cat anh')[0]?.id).toBe('crop');
+    expect(searchTools(SYNTHETIC, 'cắt ảnh')[0]?.id).toBe('crop');
+    expect(searchTools(SYNTHETIC, 'ti le khung hinh')[0]?.id).toBe('crop');
+    expect(searchTools(SYNTHETIC, 'hinh anh')[0]?.id).toBe('crop');
+  });
+
+  it('searches category labels, tags and descriptions', () => {
+    expect(searchTools(SYNTHETIC, 'developer').map((item) => item.id)).toEqual(['md5']);
+    expect(searchTools(SYNTHETIC, 'checksum').map((item) => item.id)).toEqual(['md5']);
+    expect(searchTools(SYNTHETIC, 'wifi').map((item) => item.id)).toEqual(['qr']);
+    expect(searchTools(SYNTHETIC, 'batches').map((item) => item.id)).toEqual(['compress']);
+    expect(searchTools(SYNTHETIC, 'online').map((item) => item.id)).toEqual(['dpi']);
+  });
+
+  it('supports substring matching for Chinese without spaces', () => {
+    expect(searchTools(SYNTHETIC, '屏幕').map((item) => item.id)).toEqual(['dpi']);
+    expect(searchTools(SYNTHETIC, '密度').map((item) => item.id)).toEqual(['dpi']);
+    expect(searchTools(SYNTHETIC, '检查').map((item) => item.id)).toEqual(['dpi']);
+    expect(searchTools(SYNTHETIC, '在线').map((item) => item.id)).toEqual(['dpi']);
+  });
+
+  it('ranks title matches above description-only matches', () => {
+    expect(searchTools(SYNTHETIC, 'widget').map((item) => item.id)).toEqual(['resize']);
+  });
+
+  it('requires every query token to match somewhere', () => {
+    expect(searchTools(SYNTHETIC, 'compress qr')).toEqual([]);
+    expect(searchTools(SYNTHETIC, 'image compressor').map((item) => item.id)[0]).toBe('compress');
+  });
+
+  it('returns no results for unrelated queries', () => {
+    expect(searchTools(SYNTHETIC, 'zzzzqqq')).toEqual([]);
+  });
+
+  it('filters by category and by all selected tags', () => {
+    expect(searchTools(SYNTHETIC, '', { category: 'images' }).map((item) => item.id)).toEqual([
+      'compress',
+      'crop',
+      'resize',
+    ]);
+    expect(searchTools(SYNTHETIC, '', { tags: ['image'] }).map((item) => item.id)).toEqual([
+      'compress',
+      'crop',
+    ]);
+    expect(searchTools(SYNTHETIC, '', { tags: ['image', 'crop'] }).map((item) => item.id)).toEqual([
+      'crop',
+    ]);
+    expect(searchTools(SYNTHETIC, 'image', { category: 'media' })).toEqual([]);
+    expect(searchTools(SYNTHETIC, 'crop', { category: 'images', tags: ['image'] }).map((item) => item.id)).toEqual([
+      'crop',
+    ]);
+  });
+
+  it('handles long repeated input without misranking unrelated tools', () => {
+    expect(searchTools(SYNTHETIC, 'a'.repeat(120))).toEqual([]);
+  });
+});
+
+describe('localized index builder', () => {
+  it('builds one fully localized entry per registered tool in registry order', () => {
+    const index = buildToolSearchIndex('en');
+    expect(index.map((item) => item.id)).toEqual([...TOOL_IDS]);
+    expect(index).toHaveLength(7);
+    const compress = index.find((item) => item.id === 'compress')!;
+    expect(compress).toMatchObject({
+      slug: 'compress-image',
+      path: '/tools/compress-image/',
+      title: 'Image Compressor',
+      category: 'images',
+      categoryLabel: 'Images',
+      icon: 'compress',
+      featured: true,
+      isNew: false,
+    });
+    expect(compress.tags).toEqual(['image', 'compress', 'optimize', 'webp', 'batch']);
+    expect(compress.tagLabels).toEqual(['Image', 'Compress', 'Optimize', 'WebP', 'Batch']);
+    expect(compress.description.length).toBeGreaterThan(40);
+    const dpi = index.find((item) => item.id === 'dpi')!;
+    expect(dpi.path).toBe('/tools/screen-dpi/');
+    expect(dpi.categoryLabel).toBe('Display');
+    expect(dpi.isNew).toBe(true);
+  });
+});
