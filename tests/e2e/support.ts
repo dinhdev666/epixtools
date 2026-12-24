@@ -84,6 +84,14 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   ).toBeLessThanOrEqual(metrics.viewport + 1);
 }
 
+/** Wait until a server-rendered React island has attached handlers to a control. */
+export async function waitForIslandHydration(page: Page, selector: string): Promise<void> {
+  await page.waitForFunction((target) => {
+    const element = document.querySelector(target);
+    return element !== null && Object.keys(element).some((key) => key.startsWith('__react'));
+  }, selector);
+}
+
 export interface LayoutOffender {
   tag: string;
   className: string;

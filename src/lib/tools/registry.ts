@@ -3,7 +3,18 @@
  * Adding a tool should start here; navigation, discovery, footer and routing
  * derive from this list instead of hard-coding tools in each component.
  */
-export const TOOL_IDS = ['qr', 'compress', 'youtube', 'md5', 'crop', 'resize', 'dpi'] as const;
+export const TOOL_IDS = [
+  'qr',
+  'compress',
+  'youtube',
+  'md5',
+  'crop',
+  'resize',
+  'dpi',
+  'qrscan',
+  'favicon',
+  'base64',
+] as const;
 export type ToolRouteKey = (typeof TOOL_IDS)[number];
 
 export const TOOL_SLUGS = [
@@ -14,6 +25,9 @@ export const TOOL_SLUGS = [
   'crop-image',
   'resize-image',
   'screen-dpi',
+  'qr-code-scanner',
+  'favicon-generator',
+  'base64-encoder',
 ] as const;
 export type ToolSlug = (typeof TOOL_SLUGS)[number];
 
@@ -49,6 +63,15 @@ export const TOOL_TAG_IDS = [
   'dpi',
   'ppi',
   'monitor',
+  'scan',
+  'camera',
+  'decode',
+  'favicon',
+  'icon',
+  'ico',
+  'base64',
+  'encode',
+  'text',
 ] as const;
 export type ToolTagId = (typeof TOOL_TAG_IDS)[number];
 
@@ -60,6 +83,9 @@ export const TOOL_ICON_NAMES = [
   'crop',
   'resize',
   'screen',
+  'scan',
+  'favicon',
+  'base64',
 ] as const;
 export type ToolIcon = (typeof TOOL_ICON_NAMES)[number];
 
@@ -119,7 +145,7 @@ export const TOOLS = [
     tags: ['md5', 'hash', 'checksum', 'security', 'file'],
     icon: 'md5',
     featured: false,
-    isNew: true,
+    isNew: false,
     tier: 'compact',
   },
   {
@@ -130,7 +156,7 @@ export const TOOLS = [
     tags: ['image', 'crop', 'photo', 'aspect-ratio'],
     icon: 'crop',
     featured: false,
-    isNew: true,
+    isNew: false,
     tier: 'compact',
   },
   {
@@ -141,7 +167,7 @@ export const TOOLS = [
     tags: ['image', 'resize', 'dimensions', 'scale'],
     icon: 'resize',
     featured: false,
-    isNew: true,
+    isNew: false,
     tier: 'compact',
   },
   {
@@ -151,6 +177,39 @@ export const TOOLS = [
     category: 'display',
     tags: ['screen', 'dpi', 'ppi', 'monitor'],
     icon: 'screen',
+    featured: false,
+    isNew: false,
+    tier: 'compact',
+  },
+  {
+    id: 'qrscan',
+    slug: 'qr-code-scanner',
+    path: '/tools/qr-code-scanner/',
+    category: 'images',
+    tags: ['qr', 'scan', 'camera', 'decode'],
+    icon: 'scan',
+    featured: false,
+    isNew: true,
+    tier: 'compact',
+  },
+  {
+    id: 'favicon',
+    slug: 'favicon-generator',
+    path: '/tools/favicon-generator/',
+    category: 'images',
+    tags: ['favicon', 'icon', 'ico', 'png', 'image'],
+    icon: 'favicon',
+    featured: false,
+    isNew: true,
+    tier: 'compact',
+  },
+  {
+    id: 'base64',
+    slug: 'base64-encoder',
+    path: '/tools/base64-encoder/',
+    category: 'developer',
+    tags: ['base64', 'encode', 'decode', 'text', 'file'],
+    icon: 'base64',
     featured: false,
     isNew: true,
     tier: 'compact',

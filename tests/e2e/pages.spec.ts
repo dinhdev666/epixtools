@@ -27,6 +27,9 @@ const ALL_ENGLISH_PATHS = [
   '/tools/crop-image/',
   '/tools/resize-image/',
   '/tools/screen-dpi/',
+  '/tools/qr-code-scanner/',
+  '/tools/favicon-generator/',
+  '/tools/base64-encoder/',
 ];
 
 function english(key: string): string {

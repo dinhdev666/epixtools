@@ -14,6 +14,8 @@ playwright/.cache/
 
 # design tooling scratch
 .taste-skill/
+.superpowers/
+.translations/
 
 # local environment
 .env

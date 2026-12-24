@@ -65,6 +65,16 @@ export default function SearchDialog({ locale, messages, onClose }: SearchDialog
     };
   }, []);
 
+  useEffect(() => {
+    const handleEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      onClose();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [onClose]);
+
   const hasQuery = query.trim().length > 0;
   const results = useMemo(
     () => (entries ? searchTools(entries, query) : []),

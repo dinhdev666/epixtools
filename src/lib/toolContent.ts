@@ -10,6 +10,9 @@ export const TOOL_FAQ_COUNTS: Record<ToolRouteKey, number> = {
   crop: 3,
   resize: 3,
   dpi: 3,
+  qrscan: 3,
+  favicon: 3,
+  base64: 3,
 };
 
 export const TOOL_TIP_COUNTS: Record<ToolRouteKey, number> = {
@@ -20,6 +23,9 @@ export const TOOL_TIP_COUNTS: Record<ToolRouteKey, number> = {
   crop: 4,
   resize: 4,
   dpi: 4,
+  qrscan: 4,
+  favicon: 4,
+  base64: 4,
 };
 
 export function toolKey(route: ToolRouteKey, suffix: ToolMetaSuffix): TranslationKey {

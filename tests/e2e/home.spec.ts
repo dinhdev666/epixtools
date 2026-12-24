@@ -5,18 +5,19 @@ import ar from '../../src/i18n/locales/ar';
 import fa from '../../src/i18n/locales/fa';
 import vi from '../../src/i18n/locales/vi';
 import yue from '../../src/i18n/locales/yue';
-import { expectNoHorizontalOverflow } from './support';
+import { expectNoHorizontalOverflow, waitForIslandHydration } from './support';
 
 const html = (page: Page) => page.locator('html');
 const DONATE_PLACEHOLDER = 'https://www.buymeacoffee.com/';
 
 async function openThemeMenu(page: Page) {
+  await waitForIslandHydration(page, '.theme-button');
   await page.locator('.theme-button').click();
   await expect(page.locator('.theme-menu')).toBeVisible();
 }
 
 test.describe('Home, localization and appearance', () => {
-  test('English home renders metadata, all seven tools, thirty languages, footer and hero art', async ({
+  test('English home renders metadata, all ten tools, thirty languages, footer and hero art', async ({
     page,
   }) => {
     await page.goto('/');
@@ -26,7 +27,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(page).toHaveTitle('EpixTools — Free online tools that stay in your browser');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      /Create QR codes, edit and compress images, generate MD5 hashes, check screen DPI/,
+      /Create and scan QR codes, edit and compress images, build favicons, encode Base64/,
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://epixtools.com/');
     await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(LOCALE_CODES.length + 1);
@@ -59,23 +60,41 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('#languages-title')).toHaveText('Thirty languages. Same simple tools.');
     await expect(page.locator('#tools-title')).toHaveText('One tab. A toolbox for everyday jobs.');
 
-    const cards = page.locator('.tools-grid .tool-card, .home-new-grid .new-tool-card');
-    await expect(cards).toHaveCount(7);
+    const cards = page.locator(
+      '.tools-grid .tool-card, .home-new-grid .new-tool-card, .home-more-grid .new-tool-card',
+    );
+    await expect(cards).toHaveCount(10);
     expect(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('href')))).toEqual([
       '/tools/qr-code/',
       '/tools/compress-image/',
       '/tools/youtube-thumbnail/',
+      '/tools/qr-code-scanner/',
+      '/tools/favicon-generator/',
+      '/tools/base64-encoder/',
       '/tools/md5-hash/',
       '/tools/crop-image/',
       '/tools/resize-image/',
       '/tools/screen-dpi/',
     ]);
     const newGrid = page.locator('.home-new-grid');
-    await expect(newGrid).toContainText('MD5 Hash Generator');
-    await expect(newGrid).toContainText('Image Cropper');
-    await expect(newGrid).toContainText('Image Resizer');
-    await expect(newGrid).toContainText('Screen DPI Checker');
-    await expect(newGrid.locator('.new-badge')).toHaveCount(4);
+    await expect(newGrid.locator('.new-tool-card')).toHaveCount(3);
+    await expect(newGrid).toContainText('QR Code Scanner');
+    await expect(newGrid).toContainText('Favicon Generator');
+    await expect(newGrid).toContainText('Base64 Encoder & Decoder');
+    await expect(newGrid).not.toContainText('MD5 Hash Generator');
+    await expect(newGrid).not.toContainText('Image Cropper');
+    await expect(newGrid.locator('.new-badge')).toHaveCount(3);
+    const moreGrid = page.locator('.home-more-grid');
+    await expect(moreGrid.locator('.new-tool-card')).toHaveCount(4);
+    for (const oldTool of [
+      'MD5 Hash Generator',
+      'Image Cropper',
+      'Image Resizer',
+      'Screen DPI Checker',
+    ]) {
+      await expect(moreGrid).toContainText(oldTool);
+    }
+    await expect(moreGrid.locator('.new-badge')).toHaveCount(0);
     await expect(page.locator('.home-browse-all')).toHaveAttribute('href', '/tools/');
     await expect(page.locator('.free-actions .text-link')).toHaveAttribute('href', '/about/');
     await expect(page.locator('.close-actions .btn-primary')).toHaveAttribute('href', '/tools/');
@@ -115,6 +134,7 @@ test.describe('Home, localization and appearance', () => {
   }) => {
     await page.goto('/');
     const trigger = page.locator('.lang-button');
+    await waitForIslandHydration(page, '.lang-button');
     await trigger.click();
     const panel = page.locator('.lang-panel');
     await expect(panel).toBeVisible();
@@ -151,6 +171,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('.lang-button')).toContainText('العربية');
     await expectNoHorizontalOverflow(page);
 
+    await waitForIslandHydration(page, '.lang-button');
     await page.locator('.lang-button').click();
     await expect(page.locator('.lang-search')).toBeFocused();
     await page.locator('.lang-search').fill('viet');
@@ -167,6 +188,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('footer.site-footer')).not.toContainText(/GitHub|Pages/i);
     await expectNoHorizontalOverflow(page);
 
+    await waitForIslandHydration(page, '.lang-button');
     await page.locator('.lang-button').click();
     await expect(page.locator('.lang-panel')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -180,6 +202,7 @@ test.describe('Home, localization and appearance', () => {
   test('language menu finds and opens the Persian RTL and Cantonese locales', async ({ page }) => {
     await page.goto('/');
     const trigger = page.locator('.lang-button');
+    await waitForIslandHydration(page, '.lang-button');
     await trigger.click();
     const search = page.locator('.lang-search');
     await expect(search).toBeFocused();
@@ -199,6 +222,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(page.locator('.hero-proof')).toContainText('30');
     await expectNoHorizontalOverflow(page);
 
+    await waitForIslandHydration(page, '.lang-button');
     await trigger.click();
     await expect(search).toBeFocused();
     await search.fill('cantonese');
@@ -337,6 +361,7 @@ test.describe('Mobile navigation', () => {
   }) => {
     await page.goto('/');
     await expectNoHorizontalOverflow(page);
+    await waitForIslandHydration(page, '.menu-toggle');
     const toggle = page.locator('.menu-toggle');
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
