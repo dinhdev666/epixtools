@@ -1020,10 +1020,17 @@
   font-size: 0.96rem;
   line-height: 1.65;
 }
+.home-more-tools {
+  margin-block-start: clamp(2.2rem, 4vw, 3.25rem);
+}
+.home-more-tools .home-new-title {
+  margin-block-start: 0;
+}
 .home-browse-all {
   flex: none;
 }
-.home-new-grid {
+.home-new-grid,
+.home-more-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
   gap: 1rem;

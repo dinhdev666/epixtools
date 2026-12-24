@@ -224,7 +224,7 @@ describe('localized index builder', () => {
   it('builds one fully localized entry per registered tool in registry order', () => {
     const index = buildToolSearchIndex('en');
     expect(index.map((item) => item.id)).toEqual([...TOOL_IDS]);
-    expect(index).toHaveLength(7);
+    expect(index).toHaveLength(10);
     const compress = index.find((item) => item.id === 'compress')!;
     expect(compress).toMatchObject({
       slug: 'compress-image',
@@ -242,6 +242,33 @@ describe('localized index builder', () => {
     const dpi = index.find((item) => item.id === 'dpi')!;
     expect(dpi.path).toBe('/tools/screen-dpi/');
     expect(dpi.categoryLabel).toBe('Display');
-    expect(dpi.isNew).toBe(true);
+    expect(dpi.isNew).toBe(false);
+    const qrscan = index.find((item) => item.id === 'qrscan')!;
+    expect(qrscan).toMatchObject({
+      slug: 'qr-code-scanner',
+      path: '/tools/qr-code-scanner/',
+      title: 'QR Code Scanner',
+      category: 'images',
+      icon: 'scan',
+      isNew: true,
+    });
+    const favicon = index.find((item) => item.id === 'favicon')!;
+    expect(favicon).toMatchObject({
+      slug: 'favicon-generator',
+      path: '/tools/favicon-generator/',
+      title: 'Favicon Generator',
+      category: 'images',
+      icon: 'favicon',
+      isNew: true,
+    });
+    const base64 = index.find((item) => item.id === 'base64')!;
+    expect(base64).toMatchObject({
+      slug: 'base64-encoder',
+      path: '/tools/base64-encoder/',
+      title: 'Base64 Encoder & Decoder',
+      category: 'developer',
+      icon: 'base64',
+      isNew: true,
+    });
   });
 });

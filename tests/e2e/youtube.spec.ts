@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page, Route } from '@playwright/test';
-import { clickAndDownload, fixture } from './support';
+import { clickAndDownload, fixture, waitForIslandHydration } from './support';
 
 const VIDEO_ID = 'dQw4w9WgXcQ';
 const studioFor = (page: Page): Locator => page.getByRole('region', { name: 'YouTube Thumbnail Downloader' });
@@ -73,6 +73,7 @@ test.describe('YouTube Thumbnail Downloader', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/tools/youtube-thumbnail/');
     await expect(studioFor(page)).toBeVisible();
+    await waitForIslandHydration(page, '.youtube-submit');
   });
 
   test('rejects hostile or unrelated links with tied guidance and makes no CDN requests', async ({

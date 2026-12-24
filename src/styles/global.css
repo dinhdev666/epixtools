@@ -3081,6 +3081,7 @@ a {
 .tool-page-title {
   max-width: 19ch;
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--ink);
   font-size: clamp(2.4rem, 5.4vw, 4.55rem);
   font-weight: 625;
@@ -3092,6 +3093,7 @@ a {
 .tool-page-intro {
   max-width: 62ch;
   margin: 1rem 0 0;
+  overflow-wrap: anywhere;
   color: var(--ink-soft);
   font-size: clamp(1rem, 1.35vw, 1.13rem);
   line-height: 1.72;
@@ -3103,12 +3105,16 @@ a {
 
 .tool-info {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
   gap: clamp(2.2rem, 4.5vw, 3.5rem);
   padding-block-end: clamp(4rem, 7vw, 6.5rem);
 }
 
 .info-title {
   margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   color: var(--ink);
   font-size: clamp(1.75rem, 3vw, 2.55rem);
   font-weight: 605;
@@ -3119,6 +3125,7 @@ a {
 
 .how-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
   margin-block-start: 1.5rem;
 }
@@ -3134,6 +3141,7 @@ a {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-inline-size: 0;
   padding: 1.45rem 1.35rem 1.55rem;
   border-radius: 1.55rem;
 }
@@ -3172,6 +3180,8 @@ a {
 
 .how-title {
   margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   color: var(--ink);
   font-size: 1.08rem;
   font-weight: 590;
@@ -3181,6 +3191,8 @@ a {
 
 .how-body {
   margin: 0.5rem 0 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.7;
@@ -3188,8 +3200,19 @@ a {
 
 .info-two-col {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
   gap: 1.75rem;
   align-items: start;
+}
+.info-two-col > *,
+.tips-card,
+.tool-faq,
+.tool-faq .faq-list,
+.privacy-strip,
+.privacy-strip > div,
+.related-card {
+  min-inline-size: 0;
 }
 
 @media (min-width: 980px) {
@@ -3214,6 +3237,7 @@ a {
   font-weight: 590;
   line-height: 1.4;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 .tips-card .info-subtitle {
   margin: 0 0 1.05rem;
@@ -3238,6 +3262,7 @@ a {
   color: var(--ink-soft);
   font-size: 0.89rem;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 .tips-list svg {
   flex: none;
@@ -3279,6 +3304,7 @@ a {
 
 .privacy-strip-title {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--ink);
   font-size: 0.94rem;
   font-weight: 590;
@@ -3287,6 +3313,7 @@ a {
 
 .privacy-strip-body {
   margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.88rem;
   line-height: 1.68;
@@ -3295,6 +3322,7 @@ a {
 
 .related-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
   margin-block-start: 1.25rem;
 }

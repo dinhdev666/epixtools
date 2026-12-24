@@ -1,0 +1,747 @@
+/* QR Code Scanner studio. Every rule is scoped to .qrscan-* and colours come from warm-glass tokens. */
+
+.qrscan-studio {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.95rem, 2vw, 1.35rem);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.qrscan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  min-inline-size: 0;
+}
+
+.qrscan-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  min-inline-size: 0;
+  padding: clamp(1rem, 1.9vw, 1.4rem);
+  border-radius: clamp(1.3rem, 2.4vw, 1.75rem);
+}
+
+.qrscan-result-col {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.qrscan-result-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+  padding: clamp(1rem, 1.9vw, 1.4rem);
+  border-radius: clamp(1.3rem, 2.4vw, 1.75rem);
+}
+
+/* Source switch */
+
+.qrscan-source {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-inline-size: 0;
+}
+
+.qrscan-studio .qrscan-source-label {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-source-switch {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.qrscan-studio .qrscan-source-option {
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  padding-inline: 0.75rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-studio :is(.qrscan-source-option, .qrscan-dropzone, .qrscan-camera-start, .qrscan-camera-stop, .qrscan-copy, .qrscan-open, .qrscan-scan-another, .qrscan-wifi-toggle):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--accent-strong);
+}
+
+/* Panels */
+
+.qrscan-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.qrscan-file-input {
+  display: none;
+}
+
+/* Image dropzone */
+
+.qrscan-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 16rem;
+  padding: 1.5rem 1.2rem;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: clamp(1.15rem, 2vw, 1.5rem);
+  background:
+    radial-gradient(78% 90% at 16% 0%, var(--stage-mint) 0%, transparent 64%),
+    radial-gradient(74% 86% at 94% 100%, var(--stage-warm) 0%, transparent 66%),
+    var(--glass-inset);
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.qrscan-dropzone:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--accent-soft);
+}
+
+.qrscan-dropzone.is-dragging {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.qrscan-dropzone:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+.qrscan-dropzone:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--accent-strong);
+}
+
+.qrscan-dropzone-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3.6rem;
+  block-size: 3.6rem;
+  margin-block-end: 0.15rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.25rem;
+  background: var(--glass-inset);
+  color: var(--accent-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.qrscan-dropzone.is-dragging .qrscan-dropzone-icon {
+  color: var(--accent);
+}
+
+.qrscan-dropzone-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.qrscan-dropzone-title {
+  color: var(--ink);
+  font-size: clamp(1.15rem, 2.1vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-dropzone-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-dropzone .qrscan-choose,
+.qrscan-dropzone .qrscan-choose:hover {
+  margin-block-start: 0.25rem;
+  max-inline-size: 100%;
+  padding-inline: 1.05rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: none;
+}
+
+.qrscan-reading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-reading svg {
+  flex: none;
+  margin-block-start: 0.16rem;
+  color: var(--accent-strong);
+}
+
+.qrscan-reading span {
+  min-inline-size: 0;
+}
+
+/* Camera source */
+
+.qrscan-camera-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.qrscan-camera-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.85rem;
+  block-size: 2.85rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.95rem;
+  background: var(--glass-inset);
+  color: var(--accent-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.qrscan-camera-copy {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.qrscan-camera-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 1.9vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-camera-body {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-camera-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-inline-size: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(80% 90% at 15% 0%, var(--stage-mint) 0%, transparent 64%),
+    radial-gradient(80% 90% at 95% 100%, var(--stage-blue) 0%, transparent 66%),
+    var(--glass-inset);
+}
+
+.qrscan-video {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: #0c1a16;
+}
+
+.qrscan-camera-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 540;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-camera-status svg {
+  flex: none;
+  margin-block-start: 0.16rem;
+  color: var(--accent-strong);
+}
+
+.qrscan-camera-status span {
+  min-inline-size: 0;
+}
+
+.qrscan-studio .qrscan-camera-start,
+.qrscan-studio .qrscan-camera-stop {
+  inline-size: 100%;
+  min-block-size: 2.9rem;
+  padding-inline: 1.2rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-studio .qrscan-camera-error {
+  margin: 0;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-camera-error p {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-camera-privacy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* Empty, error, and result states */
+
+.qrscan-empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-inline-size: 0;
+  min-block-size: 15rem;
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(80% 90% at 15% 0%, var(--stage-mint) 0%, transparent 64%),
+    radial-gradient(80% 90% at 95% 100%, var(--stage-warm) 0%, transparent 66%),
+    var(--glass-inset);
+  text-align: center;
+}
+
+.qrscan-empty-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.6rem;
+  block-size: 3.6rem;
+  margin-block-end: 0.35rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.25rem;
+  background: var(--glass-inset);
+  color: var(--accent-strong);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.qrscan-empty-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.02rem, 1.8vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-empty-body {
+  max-inline-size: 32ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-studio .qrscan-error {
+  margin: 0;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-error p {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-result {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.95rem;
+  min-inline-size: 0;
+}
+
+.qrscan-result-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.qrscan-result-title {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-result-title svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.qrscan-result-title span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-kind-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.qrscan-kind-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 560;
+  line-height: 1.45;
+}
+
+.qrscan-kind {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--glass-inset);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.qrscan-raw-block {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.qrscan-studio .qrscan-raw-label {
+  margin: 0 0 0.45rem;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-raw {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.05rem;
+  background: var(--field);
+  color: var(--ink);
+  font-family: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: start;
+  user-select: text;
+  -webkit-user-select: text;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+/* Wi-Fi details */
+
+.qrscan-wifi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-inline-size: 0;
+  padding: 0.9rem 1rem;
+  border-radius: 1.1rem;
+}
+
+.qrscan-wifi-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-wifi-title svg {
+  flex: none;
+  color: var(--accent-strong);
+}
+
+.qrscan-wifi-title span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-wifi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.qrscan-wifi-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.qrscan-wifi-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 560;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-wifi-value {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 560;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-wifi-password-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  min-inline-size: 0;
+}
+
+.qrscan-wifi-password {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.qrscan-wifi-password[data-visible='false'] {
+  letter-spacing: 0.08em;
+}
+
+.qrscan-wifi-nopassword {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.qrscan-studio .qrscan-wifi-toggle {
+  flex: 0 1 auto;
+  min-block-size: 2.25rem;
+  max-inline-size: 100%;
+  padding: 0.38rem 0.8rem;
+  font-size: 0.78rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Actions and feedback */
+
+.qrscan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.65rem;
+  min-inline-size: 0;
+}
+
+.qrscan-studio .qrscan-actions .btn {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  min-block-size: 2.9rem;
+  max-inline-size: 100%;
+  padding-inline: 1.15rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-decoration: none;
+}
+
+.qrscan-studio .qrscan-copy.is-copied,
+.qrscan-studio .qrscan-copy.is-copied:hover:not(:disabled) {
+  background: var(--success);
+  color: var(--button-fg);
+}
+
+.qrscan-copied {
+  min-block-size: 1.35em;
+  margin: 0;
+  color: var(--success);
+  font-size: 0.84rem;
+  font-weight: 560;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-studio .qrscan-copy-error {
+  margin: 0;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-copy-error span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-studio .qrscan-notice {
+  margin: 0;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.qrscan-notice span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Wide screens: controls and result sit side by side. */
+
+@media (min-width: 1024px) {
+  .qrscan-layout {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: clamp(1.15rem, 2.3vw, 1.9rem);
+  }
+}
+
+/* Narrow phones: keep every control inside 320px and let long labels wrap. */
+
+@media (max-width: 520px) {
+  .qrscan-controls,
+  .qrscan-result-panel {
+    padding: 0.9rem;
+    border-radius: 1.2rem;
+  }
+
+  .qrscan-dropzone {
+    min-block-size: 13rem;
+    padding: 1.2rem 0.85rem;
+  }
+
+  .qrscan-studio .qrscan-source-option {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .qrscan-studio .qrscan-actions .btn {
+    flex-basis: 100%;
+    inline-size: 100%;
+  }
+
+  .qrscan-copied {
+    text-align: center;
+  }
+
+  .qrscan-raw {
+    padding: 0.8rem 0.85rem;
+    font-size: 0.84rem;
+  }
+
+  .qrscan-wifi {
+    padding: 0.8rem 0.85rem;
+  }
+
+  .qrscan-empty {
+    min-block-size: 12rem;
+    padding: 1.2rem 0.85rem;
+  }
+
+  .qrscan-camera-stage {
+    padding: 0.65rem;
+  }
+
+  .qrscan-studio .qrscan-notice {
+    padding: 0.7rem 0.8rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qrscan-dropzone,
+  .qrscan-studio .qrscan-actions .btn,
+  .qrscan-studio .qrscan-source-option,
+  .qrscan-studio .qrscan-wifi-toggle {
+    transition: none;
+  }
+}

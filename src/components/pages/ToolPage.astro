@@ -5,10 +5,13 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
+import Base64Studio from '@/components/react/Base64Studio';
 import CropStudio from '@/components/react/CropStudio';
+import FaviconStudio from '@/components/react/FaviconStudio';
 import ImageCompressor from '@/components/react/ImageCompressor';
 import Md5Studio from '@/components/react/Md5Studio';
 import QrStudio from '@/components/react/QrStudio';
+import QrScanStudio from '@/components/react/QrScanStudio';
 import ResizeStudio from '@/components/react/ResizeStudio';
 import ScreenDpiStudio from '@/components/react/ScreenDpiStudio';
 import ThumbnailStudio from '@/components/react/ThumbnailStudio';
@@ -120,6 +123,9 @@ const jsonLd = [
         {route === 'crop' && <CropStudio client:load locale={locale} messages={messages} />}
         {route === 'resize' && <ResizeStudio client:load locale={locale} messages={messages} />}
         {route === 'dpi' && <ScreenDpiStudio client:load locale={locale} messages={messages} />}
+        {route === 'qrscan' && <QrScanStudio client:load locale={locale} messages={messages} />}
+        {route === 'favicon' && <FaviconStudio client:load locale={locale} messages={messages} />}
+        {route === 'base64' && <Base64Studio client:load locale={locale} messages={messages} />}
       </div>
     </div>
 

@@ -48,6 +48,7 @@ const { locale } = Astro.props;
 const shellMessages = getShellMessages(locale);
 const site = Astro.site ?? new URL('https://epixtools.com');
 const newTools = TOOLS.filter((tool) => tool.isNew);
+const moreTools = TOOLS.filter((tool) => tool.tier === 'compact' && !tool.isNew);
 
 const heroQr = renderQrSvg({
   content: 'https://epixtools.com',
@@ -342,6 +343,42 @@ const jsonLd = [
                         <Icon size={22} strokeWidth={1.8} />
                       </span>
                       <span class="new-badge">{t(locale, 'tools.new')}</span>
+                    </div>
+                    <h4 class="tool-title">{t(locale, toolMetaKey(tool.id, 'name'))}</h4>
+                    <p class="tool-desc">{t(locale, toolMetaKey(tool.id, 'cardDescription'))}</p>
+                    <span class="tool-card-cta">
+                      {t(locale, toolMetaKey(tool.id, 'cta'))}
+                      <span class="cta-circle" aria-hidden="true">
+                        <ArrowRight className="flip-rtl" size={16} strokeWidth={1.9} />
+                      </span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {moreTools.length > 0 && (
+          <div class="home-more-tools">
+            <header class="home-new-head">
+              <div>
+                <h3 class="home-new-title">{t(locale, 'tool.moreTitle')}</h3>
+              </div>
+            </header>
+            <div class="home-more-grid">
+              {moreTools.map((tool) => {
+                const Icon = TOOL_ICONS[tool.icon];
+                return (
+                  <a
+                    class="tool-card new-tool-card glass"
+                    href={localizePath(locale, tool.id)}
+                    data-tool={tool.id}
+                  >
+                    <div class="new-tool-top">
+                      <span class="tool-icon" aria-hidden="true">
+                        <Icon size={22} strokeWidth={1.8} />
+                      </span>
                     </div>
                     <h4 class="tool-title">{t(locale, toolMetaKey(tool.id, 'name'))}</h4>
                     <p class="tool-desc">{t(locale, toolMetaKey(tool.id, 'cardDescription'))}</p>

@@ -2,13 +2,16 @@
 import {
   Archive,
   ArrowUpRight,
+  Braces,
   CircleCheck,
   CircleHelp,
+  Copy,
   Crop,
   Download,
   Eye,
   Hash,
   ImagePlus,
+  ImageUp,
   Lightbulb,
   Link2,
   Monitor,
@@ -17,6 +20,7 @@ import {
   Ruler,
   ShieldCheck,
   SlidersHorizontal,
+  ScanLine,
   Type,
 } from 'lucide-react';
 import type { LocaleCode } from '@/i18n/config';
@@ -49,6 +53,9 @@ const STEP_ICONS = {
   crop: [ImagePlus, Crop, Download],
   resize: [ImagePlus, SlidersHorizontal, Download],
   dpi: [Monitor, Ruler, Download],
+  qrscan: [ImageUp, ScanLine, Copy],
+  favicon: [ImagePlus, SlidersHorizontal, Archive],
+  base64: [Type, Braces, Download],
 } as const;
 
 const faqCount = TOOL_FAQ_COUNTS[route];

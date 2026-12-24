@@ -26,6 +26,9 @@ describe('localized routes', () => {
     expect(localizePath('en', 'crop')).toBe('/tools/crop-image/');
     expect(localizePath('en', 'resize')).toBe('/tools/resize-image/');
     expect(localizePath('en', 'dpi')).toBe('/tools/screen-dpi/');
+    expect(localizePath('en', 'qrscan')).toBe('/tools/qr-code-scanner/');
+    expect(localizePath('en', 'favicon')).toBe('/tools/favicon-generator/');
+    expect(localizePath('en', 'base64')).toBe('/tools/base64-encoder/');
   });
 
   it('prefixes every other locale', () => {
@@ -46,6 +49,9 @@ describe('localized routes', () => {
     expect(localizePath('ja', 'crop')).toBe('/ja/tools/crop-image/');
     expect(localizePath('ar-EG', 'resize')).toBe('/ar-EG/tools/resize-image/');
     expect(localizePath('hi', 'dpi')).toBe('/hi/tools/screen-dpi/');
+    expect(localizePath('vi', 'qrscan')).toBe('/vi/tools/qr-code-scanner/');
+    expect(localizePath('ja', 'favicon')).toBe('/ja/tools/favicon-generator/');
+    expect(localizePath('de', 'base64')).toBe('/de/tools/base64-encoder/');
   });
 
   it('handles dynamic tool slugs safely', () => {
@@ -58,7 +64,7 @@ describe('localized routes', () => {
     expect(localizeToolPath('de', 'unknown' as never)).toBeNull();
   });
 
-  it('exposes exactly seven tools and thirteen routes', () => {
+  it('exposes exactly ten tools and sixteen routes', () => {
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
       'compress-image',
@@ -67,6 +73,9 @@ describe('localized routes', () => {
       'crop-image',
       'resize-image',
       'screen-dpi',
+      'qr-code-scanner',
+      'favicon-generator',
+      'base64-encoder',
     ]);
     expect(PAGE_ROUTE_KEYS).toEqual(['home', 'tools', 'about', 'privacy', 'terms', 'contact']);
     expect(ROUTE_KEYS).toEqual([
@@ -83,6 +92,9 @@ describe('localized routes', () => {
       'crop',
       'resize',
       'dpi',
+      'qrscan',
+      'favicon',
+      'base64',
     ]);
     expect(getToolRoute('qr-code')).toBe('qr');
     expect(getToolRoute('compress-image')).toBe('compress');
@@ -91,6 +103,9 @@ describe('localized routes', () => {
     expect(getToolRoute('crop-image')).toBe('crop');
     expect(getToolRoute('resize-image')).toBe('resize');
     expect(getToolRoute('screen-dpi')).toBe('dpi');
+    expect(getToolRoute('qr-code-scanner')).toBe('qrscan');
+    expect(getToolRoute('favicon-generator')).toBe('favicon');
+    expect(getToolRoute('base64-encoder')).toBe('base64');
   });
 });
 

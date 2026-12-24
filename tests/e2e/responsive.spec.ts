@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { expectLayoutFits, expectNoHorizontalOverflow } from './support';
+import { expectLayoutFits, expectNoHorizontalOverflow, waitForIslandHydration } from './support';
 
 const MATRIX: Array<{ width: number; path: string }> = [];
 const PAGES = [
@@ -18,6 +18,9 @@ const PAGES = [
   '/tools/crop-image/',
   '/tools/resize-image/',
   '/tools/screen-dpi/',
+  '/tools/qr-code-scanner/',
+  '/tools/favicon-generator/',
+  '/tools/base64-encoder/',
   '/ar/',
   '/ar/tools/',
   '/ar/about/',
@@ -28,6 +31,12 @@ const PAGES = [
   '/ar/tools/crop-image/',
   '/ar/tools/resize-image/',
   '/ar/tools/screen-dpi/',
+  '/ar/tools/favicon-generator/',
+  '/vi/tools/base64-encoder/',
+  '/ur/tools/qr-code-scanner/',
+  '/ta/tools/qr-code-scanner/',
+  '/ta/tools/favicon-generator/',
+  '/ta/tools/base64-encoder/',
   '/ur/',
   '/hi/tools/qr-code/',
   '/de/',
@@ -114,7 +123,7 @@ async function expectHeaderContained(page: Page, width: number): Promise<void> {
 }
 
 test.describe('Responsive layout', () => {
-  test('home, directory, seven tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
+  test('home, directory, ten tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -137,6 +146,9 @@ test.describe('Responsive layout', () => {
         '/',
         '/tools/',
         '/tools/screen-dpi/',
+        '/tools/qr-code-scanner/',
+        '/tools/favicon-generator/',
+        '/tools/base64-encoder/',
         '/about/',
         '/vi/tools/',
         '/ar/about/',
@@ -150,6 +162,11 @@ test.describe('Responsive layout', () => {
         '/de/',
         '/tools/qr-code/',
         '/ar/tools/compress-image/',
+        '/ta/tools/qr-code/',
+        '/ta/tools/qr-code-scanner/',
+        '/ta/tools/favicon-generator/',
+        '/ta/tools/base64-encoder/',
+        '/fr/tools/resize-image/',
         '/sw/',
         '/ha/',
         '/pnb/',
@@ -236,6 +253,7 @@ test.describe('Responsive layout', () => {
       await page.setViewportSize({ width, height: 844 });
       for (const path of ['/', '/ar/', '/fa/', '/pnb/']) {
         await page.goto(path, { waitUntil: 'load' });
+        await waitForIslandHydration(page, '.lang-button');
         await page.locator('.lang-button').click();
         const panel = page.locator('.lang-panel');
         await expect(panel).toBeVisible();
