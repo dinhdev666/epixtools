@@ -1,6 +1,6 @@
 # EpixTools — Agent Guide
 
-EpixTools is a static multilingual tools site built with Astro 7, React 19, Tailwind CSS 4, and TypeScript 6. Every tool runs in the browser. Read the design spec before changing behaviour.
+EpixTools is a static multilingual tools site built with Astro 7, React 19, Tailwind CSS 4, and TypeScript 6. Every tool runs in the browser. Read the relevant dated spec under `docs/superpowers/specs/` before changing behaviour; current architecture is described below and in `README.md`.
 
 ## Commands
 
@@ -13,7 +13,7 @@ EpixTools is a static multilingual tools site built with Astro 7, React 19, Tail
 | `pnpm typecheck` | `astro check` + strict TypeScript |
 | `pnpm test` | Vitest unit tests |
 | `pnpm test:e2e` | Playwright browser tests against the preview server |
-| `pnpm check:commits` | Validate the latest commit message |
+| `pnpm check:commits` | Validate the latest commit message (or pass `--from`/`--to` for a range) |
 | `node scripts/validate-locales.mjs` | Check every locale catalog |
 
 ## Map
@@ -22,37 +22,47 @@ EpixTools is a static multilingual tools site built with Astro 7, React 19, Tail
 src/
   components/
     astro/     static wrappers (SiteFooter)
-    pages/     HomePage and ToolPage compositions
-    react/     hydrated islands: SiteHeader, LanguageMenu, ThemeControls, AnalyticsConsent, QrStudio, ImageCompressor, ThumbnailStudio
-    tools/     ToolInfo shared sections
+    pages/     HomePage, ToolPage, ToolsPage and InfoPage compositions
+    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsConsent, ToolDirectory and the ten tool studios
+    tools/     ToolInfo shared sections and the toolIcons map
     ui/        Brand mark, ThumbnailArt
-  i18n/        config, en source catalog, 29 locale catalogs, translator
+  config/      site constants and resolved build-time analytics settings
+  i18n/        locale config, en source catalog, 29 translated catalogs, translator and shell-message helpers
   layouts/     BaseLayout (metadata, theme boot, ambient ground, fonts)
-  config/      site constants, build-time analytics settings
-  lib/         pure logic
+  lib/         engines and helpers
     analytics/ config, consent storage, GTM URL/cookie helpers and browser loader
-    qr/        payload, colors/contrast, SVG renderer, canvas PNG export
-    compress/  validation, format helpers, names, resize, zip, canvas pipeline
-    youtube/   link parser, thumbnail URLs, probe thresholds, proxy fetch
+    base64/    UTF-8/byte conversion, validation and safe filenames
+    compress/  validation, format helpers, names, resize, zip and canvas pipeline
+    crop/      crop rectangle math, canvas crop and filenames
+    dpi/       screen/PPI/calibration math
+    favicon/   square draw geometry, ICO builder, canvas rendering and ZIP
+    image/     shared raster validation, decoding, drawing and encoding
+    md5/       incremental MD5 and chunked file hashing
+    qr/        payload, colors/contrast, SVG renderer and canvas PNG export
+    qrscan/    payload/Wi-Fi parsing, geometry, jsQR image/frame decoding and camera helpers
+    resize/    dimension math, canvas resize and filenames
+    search/    normalization, scoring, filters, index builder and browser fetch cache
+    tools/     tool registry and translation-key helpers
+    youtube/   link parser, thumbnail URLs, probe thresholds and direct CDN fetch
     routes.ts, theme.ts, toolContent.ts, download.ts
-  pages/       root routes and [locale] routes
-  styles/      Tailwind entry, tokens, glass utilities, responsive and RTL rules
+  pages/       root routes, [locale] routes and static tool-index JSON
+  styles/      Tailwind entry, tokens, glass utilities, analytics/discovery, per-tool and RTL rules
 ```
 
 ## Rules
 
 - **TypeScript strict.** No `any`. Prefer `satisfies` for literal catalogs.
 - **Pure logic first.** Engines live in `src/lib/<tool>/` and are covered by Vitest. Test changes there before touching UI.
-- **Islands only where needed.** Header, language menu, theme controls, the optional analytics consent control, and the active studio are React islands; the rest is static Astro.
+- **Islands only where needed.** The header (with quick search, language and theme controls), the optional analytics consent control, the Tools directory, and the active tool studio are React islands; remaining page content is static Astro.
 - **Thirty locales stay in sync.** Every file in `src/i18n/locales/*.ts` mirrors the key order and placeholders of `src/i18n/en.ts`. Protected tokens such as brand names must stay unchanged. Run the locale validator before committing.
-- **Theme.** `data-theme="light|dark|system"` on `<html>`. An inline head script applies the stored value before paint. Storage key: `epixtools-theme`; only `light`, `dark`, or `system` are accepted, anything else falls back to system. Private-mode storage failures must not break toggling.
+- **Theme.** The stored mode in `epixtools-theme` accepts `light`, `dark`, or `system`; anything else falls back to system. An inline head script resolves and applies the mode before paint, and `<html data-theme>` always reflects resolved `light` or `dark`. Private-mode storage failures must not break toggling.
 - **RTL.** `dir` flips for `ar`, `ar-EG`, `ur`, `pnb`, and `fa`. Use logical properties (`margin-inline`, `inset-inline`, `text-align: start`). Keep script-aware font stacks.
-- **No backend.** No API routes, server islands, uploads, ads, or accounts. Never add a dependency that ships user data to a server for processing. The only third-party runtime script allowed is optional Google Tag Manager, used for Google Analytics behind the explicit consent gate described below. No session replay, error beacons, advertising pixels, or other trackers.
-- **Consent before analytics.** Production builds enable container `GTM-NH2ZN8H6` from `src/config/analytics.ts`; development stays off by default. `AnalyticsConsent` must not request Google until `localStorage['epixtools-analytics-consent']` is exactly `granted`. Missing, malformed, or unreadable storage means off; an explicit grant while storage throws is memory-only for that page view. Only `src/lib/analytics/browser.ts` injects or revokes the official loader. Failed loads or failed URL sanitization must clean any script and pending `dataLayer` marker, surface the error status, and allow Retry or withdrawal. Other tabs and bfcache restores must reconcile with stored consent and stop a stale grant. Keep the footer `Privacy settings` control and its tests intact. Never put tool inputs, files, hashes, or free-text directory searches into analytics events or URLs seen by GA. `stripSearchTermFromUrl`, the directory's consent-aware URL sync, and `BaseLayout`'s `<meta name="referrer" content="no-referrer">` jointly prevent current-URL and `page_referrer` leaks: keep all three when changing search or analytics.
+- **No backend.** No backend or runtime API routes; `src/pages/tool-index/[locale].json.ts` only emits static build-time JSON search indexes. No server islands, uploads, ads, or accounts. Never add a dependency that ships user data to a server for processing. The only third-party runtime script allowed is optional Google Tag Manager, used for Google Analytics behind the explicit consent gate described below. No session replay, error beacons, advertising pixels, or other trackers.
+- **Consent before analytics.** Production builds resolve analytics in `src/config/analytics.ts` from the default container `GTM-NH2ZN8H6` defined in `src/lib/analytics/config.ts`; development stays off by default. `AnalyticsConsent` must not request Google until `localStorage['epixtools-analytics-consent']` is exactly `granted`. Missing, malformed, or unreadable storage means off; an explicit grant while storage throws is memory-only for that page view. Only `src/lib/analytics/browser.ts` injects or revokes the official loader. Failed loads or failed URL sanitization must clean any script and pending `dataLayer` marker, surface the error status, and allow Retry or withdrawal. Other tabs and bfcache restores must reconcile with stored consent and stop a stale grant. Keep the footer `Privacy settings` control and its tests intact. Never put tool inputs, files, hashes, or free-text directory searches into analytics events or URLs seen by GA. `stripSearchTermFromUrl`, the directory's consent-aware URL sync, and `BaseLayout`'s `<meta name="referrer" content="no-referrer">` jointly prevent current-URL and `page_referrer` leaks: keep all three when changing search or analytics.
 - **Analytics copy stays truthful.** The banner, home privacy point, Privacy Policy, and Terms all describe optional consent-gated analytics. When changing providers, cookies, data categories, or defaults, update English, all 29 translated catalogs, and the docs together. GA4 measurement IDs and triggers belong in the GTM admin UI, not this repository.
 - **YouTube scope.** Only public thumbnail images from `i.ytimg.com`. Never add video or audio extraction. Rights notice stays visible near results and in the footer.
-- **Downloads must be real.** QR PNG/SVG and compressed images come from local computation; thumbnail downloads fetch the public CDN image as a blob.
-- **No push.** Work stays local until the owner pushes.
+- **Downloads must be real.** Every download comes from real locally computed output (QR, image, favicon, Base64, MD5 and text exports) or, for thumbnails, the public CDN image fetched as a blob. Never claim success without producing bytes.
+- **Push only when asked.** Work stays local until the owner requests a push. `main` is protected: changes land through a pull request with green CI checks; never force-push or bypass the ruleset.
 
 ## Commit messages
 
@@ -68,17 +78,17 @@ pnpm check:commits
 ## Adding a tool
 
 1. Add pure logic under `src/lib/<tool>/` with Vitest tests in `tests/unit/<tool>.test.ts`.
-2. Add the React island under `src/components/react/<Tool>Studio.tsx`, with labels, live status regions, and localized strings.
-3. Add route metadata and copy keys to `src/i18n/en.ts`, then mirror every key and placeholder in all 29 locale files.
-4. Add the route slug to `src/lib/routes.ts` and `src/lib/toolContent.ts`, the page wrapper under `src/components/pages/`, and static paths under `src/pages/` and `src/pages/[locale]/`.
-5. Add how-to, tips, FAQ, privacy, and related-tool copy if the shared sections need tool-specific entries.
+2. Register the tool in `src/lib/tools/registry.ts` (`TOOL_IDS`, `TOOL_SLUGS`, tags/icons/categories and the `TOOLS` entry). Add its icon to `src/components/tools/toolIcons.ts` and its three step icons to `src/components/tools/ToolInfo.astro`. Routes, search index, Home and the Tools directory derive from the registry; the generic `[slug]` pages need no edits.
+3. Add metadata and tool-specific copy keys to `src/i18n/en.ts` (including how-to, tips, FAQ and privacy notes), update `TOOL_FAQ_COUNTS`/`TOOL_TIP_COUNTS` in `src/lib/toolContent.ts`, then mirror every key and placeholder in all 29 locale files and update their tests/counts.
+4. Add the React island under `src/components/react/<Tool>Studio.tsx` with scoped CSS, labels, live status regions and localized strings. Import it in `src/components/pages/ToolPage.astro` and add its route conditional there.
+5. Add a shortcut to `public/site.webmanifest` and update `README.md`, `docs/PRIVACY.md`, `docs/SECURITY.md` and shared count/accessibility/responsive expectations.
 6. Add Playwright coverage under `tests/e2e/` and run the full quality gate.
 
 ## Adding a locale
 
-1. Add the locale definition to `src/i18n/config.ts` (code, native name, English name, direction, OG locale, search aliases).
-2. Add `src/i18n/locales/<code>.ts` mirroring `en.ts`.
-3. Ensure route helpers in `src/lib/routes.ts` and `src/i18n/index.ts` include the catalog automatically; add the code to the locale list used by tests.
+1. Add the code to `LOCALE_CODES` and the definition to `LOCALES` in `src/i18n/config.ts` (`code`, `nativeName`, `englishName`, `dir`, `ogLocale`).
+2. Add `src/i18n/locales/<code>.ts` mirroring `en.ts` key order and placeholders.
+3. Add the catalog import and `catalogs` map entry in `src/i18n/index.ts`; route helpers and the language menu read the locale config automatically. Add the code to `EXPECTED_LOCALES` in `tests/unit/i18n.test.ts`.
 4. Validate with `node scripts/validate-locales.mjs <code>` and `pnpm test`.
 
 ## Design tokens
@@ -94,7 +104,10 @@ Tokens live in `src/styles/global.css` under `:root` (light) and `[data-theme='d
 ## Security notes
 
 - All tools are client-side. No server endpoints or uploads. The only third-party runtime script is the consent-gated GTM loader; see the analytics rule above.
-- QR payloads are encoded locally into the matrix; the renderer validates colors and rejects unsafe SVG inputs. Logos must be PNG/JPEG/WebP data URLs under 2 MB; error correction is forced to H when a logo is present.
+- QR payloads are encoded locally into the matrix; the renderer validates colors and rejects unsafe SVG inputs. Logos must be PNG/JPEG/WebP data URLs up to 2 MiB (2,097,152 bytes); error correction is forced to H when a logo is present.
+- QR scanning validates JPG/PNG/WebP inputs up to 25 MiB, paints transparent pixels white and decodes locally with `jsqr`. Only parsed `http:`/`https:` URLs get a link action; other schemes stay inert text. Camera access starts only on explicit click, and tracks stop on match, stop, reset, source switch or unmount.
+- Favicon generation decodes JPG/PNG/WebP inputs up to 25 MiB through the shared image pipeline, builds real local PNG/ICO/ZIP blobs, and accepts `contain` (transparent padding) or `cover` (center crop).
+- Base64 conversion stays local with strict alphabet/padding checks, a 25 MiB file cap, fatal UTF-8 validation for text decoding and sanitized download filenames.
 - Image decoding uses `createImageBitmap` with an `<img>` fallback; output names strip control characters and path separators, and duplicate names are deduplicated before zipping.
 - Thumbnail input goes through a host allowlist and an 11-character ID check before any URL is built. Downloads only touch `i.ytimg.com`.
 - Analytics container IDs are normalized and validated as `GTM-[A-Z0-9]{4,20}` before URL construction. GTM runs only after explicit opt-in; turning analytics off persists `denied`, removes the loader, clears readable first-party Google Analytics cookies, and reloads. GTM publish access is powerful third-party code execution: protect the Google account, review container changes, and never add tags that read tool inputs.
@@ -102,4 +115,4 @@ Tokens live in `src/styles/global.css` under `:root` (light) and `[data-theme='d
 
 ## Deploy
 
-GitHub Actions handles CI and Pages deployment. The custom domain is `epixtools.com`, set in `public/CNAME`. Never commit secrets. See [README.md](README.md).
+GitHub Actions handles pull-request and `main` CI plus Pages deployment. `main` is protected and requires a pull request; open one from a feature branch, wait for commit/locale/lint/typecheck/unit/build/E2E checks to pass, then merge. The custom domain is `epixtools.com`, set in `public/CNAME`. Never commit secrets. See [README.md](README.md).

@@ -1,5 +1,9 @@
 # EpixTools Launch Implementation Plan
 
+> **Historical record (completed, superseded).** This dated plan records the original three-tool
+> launch. Checkboxes reflect the historical task list; current architecture and workflow live in
+> `README.md` and `AGENTS.md`.
+
 > **For agentic workers:** Use test-driven-development for logic and browser behaviour. Steps use checkbox syntax.
 
 **Goal:** Ship a polished, static, 30-language EpixTools site with working QR, image compression, and YouTube thumbnail tools, documentation, CI, and a local GitHub remote.
@@ -32,63 +36,63 @@
 
 **Files:** `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `astro.config.mjs`, `vitest.config.ts`, `eslint.config.mjs`, `playwright.config.ts`, `.gitignore`, `commitlint.config.cjs`, `.github/workflows/{ci,deploy}.yml`, `scripts/check-commits.sh`.
 
-- [ ] Install pinned dependencies with pnpm; configure strict TS, Astro React + sitemap, Tailwind Vite plugin.
-- [ ] Configure lint/type/build/unit/E2E scripts; verify a minimal build before UI work.
-- [ ] Add CI jobs: commitlint validation plus `pnpm lint`, `typecheck`, `test`, `build`. Add Pages deployment workflow with `CNAME`.
-- [ ] Verify scripts against minimal fixtures.
+- [x] Install pinned dependencies with pnpm; configure strict TS, Astro React + sitemap, Tailwind Vite plugin.
+- [x] Configure lint/type/build/unit/E2E scripts; verify a minimal build before UI work.
+- [x] Add CI jobs: commitlint validation plus `pnpm lint`, `typecheck`, `test`, `build`. Add Pages deployment workflow with `CNAME`.
+- [x] Verify scripts against minimal fixtures.
 
 ### Task 2: Typed i18n and all locales
 
 **Files:** `src/i18n/{en,index,translate,config}.ts`, `src/i18n/locales/*.ts`, `tests/unit/i18n.test.ts`.
 
-- [ ] RED: tests for translation interpolation, fallback, placeholder parity and complete locale set.
-- [ ] GREEN: implement `createTranslator`, `getMessages`, locale metadata, English source dictionary.
-- [ ] Dispatch parallel translation writers with disjoint locale files; validate all files compile and preserve placeholders.
+- [x] RED: tests for translation interpolation, fallback, placeholder parity and complete locale set.
+- [x] GREEN: implement `createTranslator`, `getMessages`, locale metadata, English source dictionary.
+- [x] Dispatch parallel translation writers with disjoint locale files; validate all files compile and preserve placeholders.
 
 ### Task 3: Route/meta helpers and shared shell
 
 **Files:** `src/lib/routes.ts`, `src/layouts/BaseLayout.astro`, `src/styles/global.css`, `public/*`.
 
-- [ ] RED: unit test locale path generation and alternates.
-- [ ] Implement routes, metadata, hreflang, theme bootstrap, ambient background, fonts, tokens, glass utilities.
-- [ ] Build accessible `ThemeControls`, `LanguageMenu`, mobile navigation; validate persistence, system changes, Escape/outside close, keyboard focus.
+- [x] RED: unit test locale path generation and alternates.
+- [x] Implement routes, metadata, hreflang, theme bootstrap, ambient background, fonts, tokens, glass utilities.
+- [x] Build accessible `ThemeControls`, `LanguageMenu`, mobile navigation; validate persistence, system changes, Escape/outside close, keyboard focus.
 
 ### Task 4: QR engine and studio
 
 **Files:** `src/lib/qr/*`, `src/components/react/QrStudio.tsx`, `tests/unit/qr.test.ts`, `tests/e2e/qr.spec.ts`.
 
-- [ ] RED: payload/escaping tests, matrix/SVG invariants, contrast, logo/EC rules, decoder round-trip, PNG/SVG download flow.
-- [ ] Implement pure builders, SVG renderer, PNG rasterizer, download helper; wire React studio and real-time preview.
-- [ ] Validate empty, Wi-Fi, low contrast, logo too large/wrong type, long content, exports, keyboard and live feedback.
+- [x] RED: payload/escaping tests, matrix/SVG invariants, contrast, logo/EC rules, decoder round-trip, PNG/SVG download flow.
+- [x] Implement pure builders, SVG renderer, PNG rasterizer, download helper; wire React studio and real-time preview.
+- [x] Validate empty, Wi-Fi, low contrast, logo too large/wrong type, long content, exports, keyboard and live feedback.
 
 ### Task 5: Image compressor engine and studio
 
 **Files:** `src/lib/compress/*`, `src/components/react/ImageCompressor.tsx`, `tests/unit/compress.test.ts`, `tests/e2e/compress.spec.ts`.
 
-- [ ] RED: validation, byte/percent formatting, names/deduplication, ZIP structure, browser compression outputs (dimensions, type, savings behavior, transparency/JPEG matte).
-- [ ] Implement pipeline, ZIP helper, downloads; wire dropzone/settings/results/summary.
-- [ ] Validate invalid/oversized/limit/corrupt files, quality/width/format changes, no-upscale, original-kept, batch ZIP, remove/reset, mobile layout.
+- [x] RED: validation, byte/percent formatting, names/deduplication, ZIP structure, browser compression outputs (dimensions, type, savings behavior, transparency/JPEG matte).
+- [x] Implement pipeline, ZIP helper, downloads; wire dropzone/settings/results/summary.
+- [x] Validate invalid/oversized/limit/corrupt files, quality/width/format changes, no-upscale, original-kept, batch ZIP, remove/reset, mobile layout.
 
 ### Task 6: YouTube thumbnail engine and studio
 
 **Files:** `src/lib/youtube/*`, `src/components/react/ThumbnailStudio.tsx`, `tests/unit/youtube.test.ts`, `tests/e2e/youtube.spec.ts`.
 
-- [ ] RED: link parser allowlist/cases, URL/filename builders, probe threshold, downloading and error behavior.
-- [ ] Implement parser/probe/download helpers and React studio with quality selection and preview.
-- [ ] Validate invalid links, URL variants, missing HD fallback, all missing, fetch failure, real CDN smoke, rights notice.
+- [x] RED: link parser allowlist/cases, URL/filename builders, probe threshold, downloading and error behavior.
+- [x] Implement parser/probe/download helpers and React studio with quality selection and preview.
+- [x] Validate invalid links, URL variants, missing HD fallback, all missing, fetch failure, real CDN smoke, rights notice.
 
 ### Task 7: Pages and visual system
 
 **Files:** `src/components/pages/*`, `src/components/astro/*`, `src/components/tools/*`, `src/pages/**`, `public/og-image.png`, `docs/screenshots/*`, docs.
 
-- [ ] Compose homepage sections and localized tool routes with metadata/sitemap/robots.
-- [ ] Build reusable how-to, tips, FAQ and related-tools sections.
-- [ ] Write README, AGENTS.md, CONTRIBUTING.md, LICENSE, security/privacy notes.
-- [ ] Run design inspection; tune light/dark, desktop/mobile, RTL and typography. Capture final screenshots.
+- [x] Compose homepage sections and localized tool routes with metadata/sitemap/robots.
+- [x] Build reusable how-to, tips, FAQ and related-tools sections.
+- [x] Write README, AGENTS.md, CONTRIBUTING.md, LICENSE, security/privacy notes.
+- [x] Run design inspection; tune light/dark, desktop/mobile, RTL and typography. Capture final screenshots.
 
 ### Task 8: Verification and local git delivery
 
-- [ ] Run unit, E2E, lint, typecheck, production build, preview smoke.
-- [ ] Run Taste inspect/gate and resolve actionable findings.
-- [ ] Test commit-message script on local commits; ensure every commit is Conventional.
-- [ ] Confirm remote, working tree, no secrets/large junk, no push. Present evidence and next steps.
+- [x] Run unit, E2E, lint, typecheck, production build, preview smoke.
+- [x] Run Taste inspect/gate and resolve actionable findings.
+- [x] Test commit-message script on local commits; ensure every commit is Conventional.
+- [x] Confirm remote, working tree, no secrets/large junk, no push. Present evidence and next steps.
