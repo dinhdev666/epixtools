@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { clickAndDownload, expectLayoutFits, fixture, inspectImage } from './support';
+import {
+  clickAndDownload,
+  expectLayoutFits,
+  fixture,
+  inspectImage,
+  waitForIslandHydration,
+} from './support';
 
 const studioFor = (page: Page): Locator => page.getByRole('region', { name: 'Image Resizer' });
 
@@ -20,6 +26,7 @@ async function openStudio(page: Page): Promise<Locator> {
   await page.goto('/tools/resize-image/');
   const studio = studioFor(page);
   await expect(studio).toBeVisible();
+  await waitForIslandHydration(page, '.resize-studio');
   return studio;
 }
 
