@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { EMPTY_STORAGE_STATE, consentBanner, probeGoogle } from './analytics-support';
+import {
+  EMPTY_STORAGE_STATE,
+  EXPECTED_GTM_URL,
+  analyticsNotice,
+  expectGtmLoadedOnce,
+  probeGoogle,
+} from './analytics-support';
 
 test.use({ storageState: EMPTY_STORAGE_STATE });
 
@@ -12,16 +18,17 @@ const TARGETS = [
   { name: 'Urdu RTL on a narrow phone', path: '/ur/', width: 360, height: 800, theme: 'light' },
 ] as const;
 
-test.describe('Analytics consent accessibility', () => {
+test.describe('Always-on analytics notice accessibility', () => {
   for (const target of TARGETS) {
-    test(`${target.name} banner has no automated WCAG A/AA or best-practice violations`, async ({
+    test(`${target.name} notice has no automated WCAG A/AA or best-practice violations`, async ({
       page,
     }) => {
       const google = await probeGoogle(page);
       await page.setViewportSize({ width: target.width, height: target.height });
       await page.emulateMedia({ colorScheme: target.theme === 'dark' ? 'dark' : 'light' });
       await page.goto(target.path);
-      await expect(consentBanner(page)).toBeVisible();
+      await expectGtmLoadedOnce(page);
+      await expect(analyticsNotice(page)).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute(
         'data-theme',
         target.theme === 'dark' ? 'dark' : 'light',
@@ -43,7 +50,7 @@ test.describe('Analytics consent accessibility', () => {
           })),
         })),
       ).toEqual([]);
-      expect(google.externalRequests).toEqual([]);
+      expect(google.externalRequests).toEqual([EXPECTED_GTM_URL]);
     });
   }
 });

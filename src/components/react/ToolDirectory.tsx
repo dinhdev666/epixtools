@@ -1,18 +1,19 @@
 import { ArrowRight, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LocaleCode } from '@/i18n/config';
 import type { DirectoryMessages } from '@/i18n/subset';
 import { createTranslator } from '@/i18n/translate';
-import {
-  getConsentServerSnapshot,
-  getConsentSnapshot,
-  subscribeConsent,
-} from '@/lib/analytics/consentClient';
 import { searchTools } from '@/lib/search/score';
 import type { ToolSearchEntry } from '@/lib/search/types';
 import { TOOL_CATEGORIES } from '@/lib/tools/registry';
 import type { ToolCategoryId, ToolTagId } from '@/lib/tools/registry';
 import { TOOL_ICONS } from '@/components/tools/toolIcons';
+
+declare global {
+  interface Window {
+    __epixtoolsInitialQuery?: string;
+  }
+}
 
 interface ToolDirectoryProps {
   locale: LocaleCode;
@@ -31,11 +32,6 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   const [selectedTags, setSelectedTags] = useState<ToolTagId[]>([]);
   const [ready, setReady] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const analyticsConsent = useSyncExternalStore(
-    subscribeConsent,
-    getConsentSnapshot,
-    getConsentServerSnapshot,
-  );
 
   const categoryLabels = useMemo(() => {
     const map = new Map<ToolCategoryId, string>();
@@ -54,10 +50,14 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   }, [initialIndex]);
 
   useEffect(() => {
-    const applyFromUrl = () => {
+    // The inline boot script captures a shared `q` term into memory and removes
+    // it from the address before hydration or analytics. Fall back to the URL
+    // when that script did not run (for example, when analytics is disabled).
+    const capturedQuery = window.__epixtoolsInitialQuery;
+    const applyFromUrl = (initial: boolean) => {
       const params = new URLSearchParams(window.location.search);
       const nextCategory = params.get('category') ?? '';
-      setQuery(params.get('q') ?? '');
+      setQuery((initial ? capturedQuery : undefined) ?? params.get('q') ?? '');
       setCategory(isCategory(nextCategory) ? nextCategory : null);
       setSelectedTags(
         Array.from(
@@ -71,10 +71,10 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
       );
     };
     const frame = requestAnimationFrame(() => {
-      applyFromUrl();
+      applyFromUrl(true);
       setReady(true);
     });
-    const handlePopState = () => applyFromUrl();
+    const handlePopState = () => applyFromUrl(false);
     window.addEventListener('popstate', handlePopState);
     return () => {
       cancelAnimationFrame(frame);
@@ -85,10 +85,8 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   useEffect(() => {
     if (!ready) return;
     const params = new URLSearchParams();
-    const trimmed = query.trim();
-    // Free-text searches stay in component memory while analytics is allowed,
-    // so page views and history changes can never carry the visitor's terms.
-    if (trimmed && getConsentSnapshot() !== 'granted') params.set('q', trimmed);
+    // Free-text searches stay only in component memory, so page views, shared
+    // links after load, and history changes never carry the visitor's terms.
     if (category) params.set('category', category);
     if (selectedTags.length > 0) params.set('tags', selectedTags.join(','));
     const search = params.toString();
@@ -97,10 +95,10 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
       window.history.replaceState(window.history.state, '', next);
     } catch {
       // Shareable URLs are best-effort; search and filters still work if the
-      // browser rate-limits history writes. Analytics independently refuses to
-      // inject GTM until it can scrub any q parameter itself.
+      // browser rate-limits history writes. Analytics independently refuses
+      // to inject GTM until any q parameter is gone from the address.
     }
-  }, [ready, query, category, selectedTags, analyticsConsent]);
+  }, [ready, query, category, selectedTags]);
 
   const results = useMemo(
     () => searchTools(initialIndex, query, { category, tags: selectedTags }),

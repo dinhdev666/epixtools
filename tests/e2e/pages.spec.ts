@@ -86,18 +86,18 @@ test.describe('About, Privacy, Terms and Contact', () => {
     );
   });
 
-  test('Privacy Policy covers local processing, storage keys, optional analytics, YouTube requests, donations and contact', async ({
+  test('Privacy Policy covers local processing, storage keys, always-on analytics, YouTube requests, donations and contact', async ({
     page,
   }) => {
     await page.goto('/privacy/');
     const document = page.locator('.info-legal');
-    await expect(document.locator('.info-date')).toHaveText('Last updated: December 23, 2026');
+    await expect(document.locator('.info-date')).toHaveText('Last updated: December 25, 2026');
     await expect(document.locator('.info-section')).toHaveCount(9);
     for (const heading of [
       'What stays on your device',
       'What is stored in your browser',
       'When the network is used',
-      'Optional analytics',
+      'Google Analytics',
       'Donations and external links',
       'What we do not do',
       'Children’s privacy',
@@ -107,13 +107,18 @@ test.describe('About, Privacy, Terms and Contact', () => {
       await expect(document.locator('h2')).toContainText([heading]);
     }
     await expect(document).toContainText('epixtools-theme');
-    await expect(document).toContainText('epixtools-analytics-consent');
+    await expect(document).toContainText('epixtools-analytics-notice');
+    await expect(document).toContainText('acknowledged');
+    await expect(document).not.toContainText('epixtools-analytics-consent');
     await expect(document).toContainText('Google Tag Manager');
     await expect(document).toContainText('Google Analytics');
-    await expect(document).toContainText('Essential only');
-    await expect(document).toContainText('Privacy settings');
+    await expect(document).toContainText('always on');
+    await expect(document).toContainText('There is no opt-out control');
+    await expect(document).not.toContainText('Essential only');
+    await expect(document).not.toContainText('Privacy settings');
     await expect(document).toContainText('_ga and _ga_*');
-    await expect(document).toContainText('granted or denied');
+    await expect(document).not.toContainText('granted or denied');
+    await expect(document).toContainText('If you do not agree to this use, please do not use EpixTools');
     await expect(document).toContainText('outside Vietnam');
     await expect(document).not.toContainText('no analytics or tracking scripts');
     await expect(document).toContainText('i.ytimg.com');
@@ -128,10 +133,13 @@ test.describe('About, Privacy, Terms and Contact', () => {
   }) => {
     await page.goto('/terms/');
     const document = page.locator('.info-legal');
-    await expect(document.locator('.info-date')).toHaveText('Last updated: December 23, 2026');
+    await expect(document.locator('.info-date')).toHaveText('Last updated: December 25, 2026');
     await expect(document.locator('.info-section')).toHaveCount(10);
     await expect(document).toContainText('Acceptable use');
     await expect(document).toContainText('Your content and our site');
+    await expect(document).toContainText(
+      'Google Tag Manager and Google Analytics are third-party services that load automatically',
+    );
     await expect(document).toContainText('MIT License');
     await expect(document).toContainText('No warranty');
     await expect(document).toContainText('Limitation of liability');
@@ -195,6 +203,100 @@ test.describe('About, Privacy, Terms and Contact', () => {
     await expect(page).toHaveTitle(ar['privacy.metaTitle']);
     await expect(page.locator('main h1')).toHaveText(ar['privacy.title']);
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('shared breadcrumbs align the home icon and label on tools, directory and info pages', async ({
+    page,
+  }) => {
+    const routes = [
+      {
+        path: '/tools/',
+        homeHref: '/',
+        navLabel: en['nav.breadcrumb'],
+        homeLabel: en['nav.home'],
+        dir: 'ltr',
+      },
+      {
+        path: '/tools/compress-image/',
+        homeHref: '/',
+        navLabel: en['nav.breadcrumb'],
+        homeLabel: en['nav.home'],
+        dir: 'ltr',
+      },
+      {
+        path: '/about/',
+        homeHref: '/',
+        navLabel: en['nav.breadcrumb'],
+        homeLabel: en['nav.home'],
+        dir: 'ltr',
+      },
+      {
+        path: '/vi/privacy/',
+        homeHref: '/vi/',
+        navLabel: vi['nav.breadcrumb'],
+        homeLabel: vi['nav.home'],
+        dir: 'ltr',
+      },
+      {
+        path: '/ar/tools/qr-code/',
+        homeHref: '/ar/',
+        navLabel: ar['nav.breadcrumb'],
+        homeLabel: ar['nav.home'],
+        dir: 'rtl',
+      },
+    ] as const;
+
+    for (const route of routes) {
+      await page.goto(route.path);
+      const nav = page.locator('main').getByRole('navigation', { name: route.navLabel, exact: true });
+      await expect(nav).toBeVisible();
+      const home = nav.getByRole('link', { name: route.homeLabel, exact: true });
+      await expect(home).toHaveAttribute('href', route.homeHref);
+      await expect(nav.locator('.crumb-current')).toHaveAttribute('aria-current', 'page');
+      await expect(nav.locator('.crumb-current')).not.toBeEmpty();
+      await expect(nav.locator('.crumb-sep')).toHaveAttribute('aria-hidden', 'true');
+
+      const geometry = await nav.evaluate((element) => {
+        const link = element.querySelector<HTMLElement>('.crumb-home')!;
+        const icon = link.querySelector('svg')!;
+        const label = link.querySelector<HTMLElement>('.crumb-label')!;
+        const rect = (node: Element) => {
+          const box = node.getBoundingClientRect();
+          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+        };
+        return {
+          link: rect(link),
+          icon: rect(icon),
+          label: rect(label),
+          display: getComputedStyle(link).display,
+          alignItems: getComputedStyle(link).alignItems,
+          direction: getComputedStyle(element).direction,
+        };
+      });
+      const where = route.path;
+      expect(geometry.direction, where).toBe(route.dir);
+      expect(['flex', 'inline-flex'], where).toContain(geometry.display);
+      expect(geometry.alignItems, where).toBe('center');
+      expect(geometry.icon.width, where).toBeGreaterThan(0);
+      expect(geometry.icon.height, where).toBeGreaterThan(0);
+      expect(geometry.label.width, where).toBeGreaterThan(0);
+      // The icon and label share one horizontal center line and never overlap.
+      const iconCenter = (geometry.icon.top + geometry.icon.bottom) / 2;
+      const labelCenter = (geometry.label.top + geometry.label.bottom) / 2;
+      expect(Math.abs(iconCenter - labelCenter), `${where} vertical alignment`).toBeLessThanOrEqual(1);
+      const gap =
+        geometry.direction === 'rtl'
+          ? geometry.icon.left - geometry.label.right
+          : geometry.label.left - geometry.icon.right;
+      expect(gap, `${where} icon-to-label gap`).toBeGreaterThan(0);
+      expect(gap, `${where} icon-to-label gap`).toBeLessThan(16);
+      for (const part of [geometry.icon, geometry.label]) {
+        expect(part.left, where).toBeGreaterThanOrEqual(geometry.link.left - 0.5);
+        expect(part.right, where).toBeLessThanOrEqual(geometry.link.right + 0.5);
+        expect(part.top, where).toBeGreaterThanOrEqual(geometry.link.top - 0.5);
+        expect(part.bottom, where).toBeLessThanOrEqual(geometry.link.bottom + 0.5);
+      }
+    }
   });
 
   test('every English page, link and structured data blob is free of GitHub or Pages mentions', async ({

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { EXPECTED_GTM_URL } from './analytics-support';
 import { clickAndDownload, expectLayoutFits, fixture } from './support';
 
 const UNICODE_SAMPLE = 'Xin chào 🌏 — 日本語 — العربية — e\u0301 — 🔐';
@@ -636,13 +637,17 @@ test.describe('Base64 Encoder & Decoder', () => {
     await expect(dropzoneTitle(studio)).toHaveText('Drop a file to encode');
   });
 
-  test('converts locally without uploads or third-party requests', async ({ page }) => {
+  test('converts locally without uploads or third-party requests beyond the analytics loader', async ({
+    page,
+  }) => {
     const origin = new URL(page.url()).origin;
     const uploads: string[] = [];
     const external: string[] = [];
     page.on('request', (request) => {
       const url = request.url();
       const method = request.method();
+      // The always-on analytics loader is the only allowed third-party request.
+      if (url === EXPECTED_GTM_URL && (method === 'GET' || method === 'HEAD')) return;
       const local =
         url.startsWith(origin) || url.startsWith('data:') || url.startsWith('blob:');
       if (method !== 'GET' && method !== 'HEAD') uploads.push(`${method} ${url}`);

@@ -108,9 +108,11 @@ test.describe('Quick search and tool discovery', () => {
 
     await trigger.click();
     await input.fill('crop photo');
-    await Promise.all([page.waitForURL('**/tools/?q=crop%20photo'), page.locator('.search-see-all').click()]);
+    await Promise.all([page.waitForURL('**/tools/'), page.locator('.search-see-all').click()]);
     await expect(page.locator('.directory-search-input')).toHaveValue('crop photo');
     await expect(page.locator('.directory-card').first()).toContainText('Image Cropper');
+    // The shared term is restored into the input from memory, never the address.
+    await expect(page).toHaveURL(/\/tools\/$/);
   });
 
   test('quick search shows a recoverable error when the static index cannot load', async ({ page }) => {
@@ -215,6 +217,7 @@ test.describe('Quick search and tool discovery', () => {
     await gotoDirectory(page, '/tools/?q=MD5&category=developer&tags=hash%2Cnot-a-tag');
     const input = page.locator('.directory-search-input');
     await expect(input).toHaveValue('MD5');
+    await expect(page).toHaveURL(/\/tools\/\?category=developer&tags=hash$/);
     await expect(page.locator('.directory-card')).toHaveCount(1);
     await expect(page.locator('.directory-card .directory-title')).toHaveText('MD5 Hash Generator');
     await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('Developer');
@@ -223,6 +226,7 @@ test.describe('Quick search and tool discovery', () => {
     await gotoDirectory(page, '/tools/?category=not-a-category&q=%20%20');
     await expect(page.locator('.directory-card')).toHaveCount(10);
     await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('All categories');
+    await expect(page).toHaveURL(/\/tools\/$/);
   });
 
   test('Vietnamese directory searches localized titles, descriptions, categories and tags without accents', async ({

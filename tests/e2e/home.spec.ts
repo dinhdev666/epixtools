@@ -17,7 +17,7 @@ async function openThemeMenu(page: Page) {
 }
 
 test.describe('Home, localization and appearance', () => {
-  test('English home renders metadata, all ten tools, thirty languages, footer and hero art', async ({
+  test('English home renders metadata, generic privacy-first overview, thirty languages and footer', async ({
     page,
   }) => {
     await page.goto('/');
@@ -27,7 +27,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(page).toHaveTitle('EpixTools — Free online tools that stay in your browser');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      /Create and scan QR codes, edit and compress images, build favicons, encode Base64/,
+      /Free browser tools for everyday tasks/,
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://epixtools.com/');
     await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(LOCALE_CODES.length + 1);
@@ -52,53 +52,72 @@ test.describe('Home, localization and appearance', () => {
     const heading = page.locator('h1');
     await expect(heading).toContainText('Small tools.');
     await expect(heading).toContainText('Zero uploads.');
-    await expect(page.locator('.hero-actions .btn-primary')).toHaveAttribute('href', '#tools');
-    await expect(page.locator('.deck-card.qr-card .qr-surface svg')).toBeVisible();
-    await expect(page.locator('.deck-card.qr-card')).toContainText('Live QR preview');
-    await expect(page.locator('.deck-note')).toContainText('QR is live. Other previews are illustrative.');
+    await expect(page.locator('.hero-description')).toContainText('no installs, no account');
+    await expect(page.locator('.hero-actions .btn-primary')).toHaveAttribute('href', '/tools/');
+    await expect(page.locator('.hero-actions .btn-primary')).toContainText('Explore the tools');
+    await expect(page.locator('.hero-actions .btn-secondary')).toHaveAttribute('href', '#privacy');
+    await expect(page.locator('.hero-actions .btn-secondary')).toContainText('See how privacy works');
+    await expect(page.locator('.hero-visual .hero-browser')).toBeVisible();
+    await expect(page.locator('.hero-visual .hero-shield svg')).toBeVisible();
+    await expect(page.locator('.hero-visual .hero-float')).toHaveCount(3);
+    await expect(page.locator('.hero-proof')).toContainText('100% free');
+    await expect(page.locator('.hero-proof')).toContainText('Runs on your device');
     await expect(page.locator('.hero-proof')).toContainText('30 languages');
-    await expect(page.locator('#languages-title')).toHaveText('Thirty languages. Same simple tools.');
-    await expect(page.locator('#tools-title')).toHaveText('One tab. A toolbox for everyday jobs.');
 
-    const cards = page.locator(
-      '.tools-grid .tool-card, .home-new-grid .new-tool-card, .home-more-grid .new-tool-card',
+    // The home page explains the product as a whole, without featuring individual tools.
+    const main = page.locator('main');
+    await expect(
+      main.locator(
+        '.tool-card, .new-tool-card, .tools-grid, .home-new-grid, .home-more-grid, .deck-card, .qr-card, .thumb-card, .image-card',
+      ),
+    ).toHaveCount(0);
+    await expect(main.locator('a[href^="/tools/"]:not([href="/tools/"])')).toHaveCount(0);
+    await expect(main).not.toContainText(
+      /YouTube|thumbnail|QR code|QR preview|favicon|Base64|MD5|DPI|compress|crop|resize/i,
     );
-    await expect(cards).toHaveCount(10);
-    expect(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('href')))).toEqual([
-      '/tools/qr-code/',
-      '/tools/compress-image/',
-      '/tools/youtube-thumbnail/',
-      '/tools/qr-code-scanner/',
-      '/tools/favicon-generator/',
-      '/tools/base64-encoder/',
-      '/tools/md5-hash/',
-      '/tools/crop-image/',
-      '/tools/resize-image/',
-      '/tools/screen-dpi/',
-    ]);
-    const newGrid = page.locator('.home-new-grid');
-    await expect(newGrid.locator('.new-tool-card')).toHaveCount(3);
-    await expect(newGrid).toContainText('QR Code Scanner');
-    await expect(newGrid).toContainText('Favicon Generator');
-    await expect(newGrid).toContainText('Base64 Encoder & Decoder');
-    await expect(newGrid).not.toContainText('MD5 Hash Generator');
-    await expect(newGrid).not.toContainText('Image Cropper');
-    await expect(newGrid.locator('.new-badge')).toHaveCount(3);
-    const moreGrid = page.locator('.home-more-grid');
-    await expect(moreGrid.locator('.new-tool-card')).toHaveCount(4);
-    for (const oldTool of [
-      'MD5 Hash Generator',
-      'Image Cropper',
-      'Image Resizer',
-      'Screen DPI Checker',
-    ]) {
-      await expect(moreGrid).toContainText(oldTool);
+
+    const privacy = page.locator('#privacy');
+    await expect(privacy.getByRole('heading', { name: 'Your work stays yours.' })).toBeVisible();
+    await expect(privacy.locator('.privacy-point')).toHaveCount(3);
+    for (const point of ['No file uploads', 'No account needed', 'Analytics is always on']) {
+      await expect(privacy.locator('.privacy-points')).toContainText(point);
     }
-    await expect(moreGrid.locator('.new-badge')).toHaveCount(0);
-    await expect(page.locator('.home-browse-all')).toHaveAttribute('href', '/tools/');
+    await expect(privacy.locator('.privacy-flow')).toContainText('Your file');
+    await expect(privacy.locator('.privacy-flow')).toContainText('Your browser');
+    await expect(privacy.locator('.privacy-flow')).toContainText('Your download');
+    await expect(privacy.locator('.flow-block')).toContainText('No upload to EpixTools');
+    await expect(privacy.locator('.zero-value')).toHaveText('0 bytes');
+
+    await expect(page.locator('#free-title')).toHaveText('No servers to pay for. No reason to charge you.');
+    await expect(page.locator('.free-panel')).toContainText('Free to use · No account');
     await expect(page.locator('.free-actions .text-link')).toHaveAttribute('href', '/about/');
+
+    const steps = page.locator('.steps-panel .step');
+    await expect(steps).toHaveCount(3);
+    await expect(steps.locator('.step-title')).toHaveText([
+      'Pick a tool',
+      'Work in your browser',
+      'Save the result',
+    ]);
+
+    await expect(page.locator('#languages-title')).toHaveText('Thirty languages. Same simple tools.');
+
+    const faq = page.locator('.faq-section');
+    await expect(faq.getByRole('heading', { name: 'Questions, answered.' })).toBeVisible();
+    await expect(faq.locator('.faq-item')).toHaveCount(4);
+    await expect(faq.locator('.faq-item summary')).toContainText([
+      'Are EpixTools really free?',
+      'Are my files uploaded to your servers?',
+      'Do I need an account?',
+      'Does it work on phones and tablets?',
+    ]);
+    await expect(faq.locator('.faq-list')).not.toContainText(
+      /YouTube|thumbnail|affiliat|copyright|permission/i,
+    );
+
+    await expect(page.locator('.close-title')).toHaveText('Find the right tool for the task.');
     await expect(page.locator('.close-actions .btn-primary')).toHaveAttribute('href', '/tools/');
-    await expect(page.locator('.close-actions .btn-secondary')).toHaveAttribute('href', '/tools/qr-code/');
+    await expect(page.locator('.close-actions .btn-secondary')).toHaveAttribute('href', '#privacy');
 
     await expect(page.locator('.language-cloud .language-chip')).toHaveCount(LOCALE_CODES.length);
     const expectedHrefs = LOCALE_CODES.map((code) => (code === 'en' ? '/' : `/${code}/`));
@@ -109,8 +128,11 @@ test.describe('Home, localization and appearance', () => {
     const footer = page.locator('footer.site-footer');
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toContainText('© 2026 EpixTools. Built by Phạm Văn Định.');
-    await expect(footer).toContainText('Not affiliated with YouTube.');
     await expect(footer).toContainText('Private by design. Tools run in your browser.');
+    await expect(footer).not.toContainText(
+      /YouTube|thumbnail|affiliat|copyright|permission/i,
+    );
+    await expect(footer.locator('.footer-disclaimer')).toHaveCount(0);
     await expect(footer).not.toContainText(/GitHub|Source code|Contributing/i);
     await expect(footer.locator('a[href*="github"]')).toHaveCount(0);
     for (const [name, href] of [

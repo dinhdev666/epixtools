@@ -1007,97 +1007,6 @@
   line-height: 1.65;
 }
 
-/* Home — new tools strip */
-.home-new-tools {
-  margin-block-start: clamp(2.6rem, 5vw, 4.25rem);
-  padding-block-start: clamp(2rem, 4vw, 3rem);
-  border-block-start: 1px solid var(--line-soft);
-}
-.home-new-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-.home-new-head > div {
-  max-width: 48rem;
-}
-.home-new-title {
-  margin: 0.9rem 0 0;
-  color: var(--ink);
-  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
-  font-weight: 605;
-  line-height: 1.16;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.home-new-intro {
-  max-width: 56ch;
-  margin: 0.65rem 0 0;
-  color: var(--muted);
-  font-size: 0.96rem;
-  line-height: 1.65;
-}
-.home-more-tools {
-  margin-block-start: clamp(2.2rem, 4vw, 3.25rem);
-}
-.home-more-tools .home-new-title {
-  margin-block-start: 0;
-}
-.home-browse-all {
-  flex: none;
-}
-.home-new-grid,
-.home-more-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
-  gap: 1rem;
-  margin-block-start: 1.75rem;
-}
-.new-tool-card {
-  padding: clamp(1.2rem, 2.1vw, 1.55rem);
-  border-radius: clamp(1.4rem, 2.4vw, 2rem);
-}
-.new-tool-card .tool-icon {
-  width: 2.65rem;
-  height: 2.65rem;
-  background: var(--jade-soft);
-  color: var(--jade);
-}
-.new-tool-card[data-tool='md5'] .tool-icon {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-.new-tool-card[data-tool='crop'] .tool-icon {
-  background: var(--stage-blue);
-  color: var(--ink-soft);
-}
-.new-tool-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.new-tool-card .tool-title {
-  margin-block-start: 0.95rem;
-  font-size: clamp(1.2rem, 1.7vw, 1.4rem);
-  letter-spacing: -0.03em;
-}
-.new-tool-card .tool-desc {
-  margin-block-start: 0.55rem;
-  font-size: 0.88rem;
-  line-height: 1.62;
-}
-.new-tool-card .tool-card-cta {
-  margin-block-start: 1rem;
-  font-size: 0.84rem;
-}
-.new-tool-card .cta-circle {
-  width: 2rem;
-  height: 2rem;
-}
-
 /* Footer refinements */
 .footer-grid-expanded {
   grid-template-columns: minmax(0, 1fr);
@@ -1342,9 +1251,6 @@
   }
   .directory-controls {
     padding: 0.9rem;
-  }
-  .home-browse-all {
-    width: 100%;
   }
   .info-title {
     font-size: clamp(2rem, 10vw, 2.8rem);
