@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
-import { clickAndDownload, fixture, inspectImage } from './support';
+import { clickAndDownload, fixture, inspectImage, waitForIslandHydration } from './support';
 
 const studioFor = (page: Page): Locator => page.getByRole('region', { name: 'Image Compressor' });
 
@@ -249,5 +249,117 @@ test.describe('Image Compressor', () => {
     await expect(goodRow.locator('.meta-note')).toContainText('Compressed');
     await expect(studio.locator('.summary-detail')).toContainText('1 of 2 images');
     await expect(studio.getByRole('button', { name: 'Compress images', exact: true })).toBeEnabled();
+  });
+
+  test('a corrupt file uses a neutral fallback tile instead of a broken image', async ({ page }) => {
+    const studio = studioFor(page);
+    await addFiles(page, fixture('corrupt.jpg'));
+
+    const row = studio.locator('.file-row').first();
+    const fallback = row.locator('.file-thumb-fallback');
+    await expect(fallback).toBeVisible();
+    await expect(row.locator('img.file-thumb')).toHaveCount(0);
+    await expect(fallback.locator('svg')).toBeVisible();
+    const fallbackBox = await fallback.boundingBox();
+    expect(fallbackBox?.width).toBeGreaterThan(50);
+    expect(fallbackBox?.height).toBeGreaterThan(50);
+
+    await studio.getByRole('button', { name: 'Compress images', exact: true }).click();
+    await expect(row.locator('.meta-failed')).toContainText('Couldn’t read this image', {
+      timeout: 20_000,
+    });
+    await expect(fallback).toBeVisible();
+    await expect(row.locator('img.file-thumb')).toHaveCount(0);
+  });
+
+  test('compression metadata wraps as meaningful units without orphaned separators', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 820 });
+    const studio = studioFor(page);
+    await addFiles(page, fixture('photo.jpg'));
+    await studio.getByRole('button', { name: 'Compress images', exact: true }).click();
+    await expect(studio.locator('.file-row .size-after')).toBeVisible({ timeout: 20_000 });
+
+    const meta = studio.locator('.file-row .file-meta');
+    await expect(meta.locator('.meta-savings')).toBeVisible();
+    await expect(meta.locator('.meta-detail')).toBeVisible();
+    const standaloneDots = await meta.evaluate((element) =>
+      [...element.querySelectorAll('*')].filter(
+        (child) => child.children.length === 0 && child.textContent?.trim() === '·',
+      ).length,
+    );
+    expect(standaloneDots).toBe(0);
+    const geometry = await studio.evaluate(() => {
+      const rect = (selector: string) => {
+        const box = document.querySelector<HTMLElement>(selector)!.getBoundingClientRect();
+        return { left: box.left, right: box.right, width: box.width };
+      };
+      return {
+        row: rect('.file-row'),
+        savings: rect('.file-meta .meta-savings'),
+        detail: rect('.file-meta .meta-detail'),
+        note: rect('.file-meta .meta-note'),
+      };
+    });
+    for (const [name, part] of [
+      ['savings', geometry.savings],
+      ['detail', geometry.detail],
+      ['note', geometry.note],
+    ] as const) {
+      expect(part.left, `${name} left edge`).toBeGreaterThanOrEqual(geometry.row.left);
+      expect(part.right, `${name} right edge`).toBeLessThanOrEqual(geometry.row.right + 1);
+    }
+  });
+
+  test('German loaded controls and result rows stay inside the studio at 320px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 820 });
+    await page.goto('/de/tools/compress-image/');
+    const studio = page.locator('.compressor-studio');
+    await expect(studio).toBeVisible();
+    await waitForIslandHydration(page, '.compressor-studio');
+    await studio.locator('input[type="file"]').setInputFiles(fixture('photo.jpg'));
+    await expect(studio.locator('.file-row')).toHaveCount(1);
+
+    const geometry = await studio.evaluate((root) => {
+      const box = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, width: rect.width };
+      };
+      const studioBox = box(root);
+      const settings = root.querySelector<HTMLElement>('.compress-settings')!;
+      const results = root.querySelector<HTMLElement>('.compress-results')!;
+      const layout = root.querySelector<HTMLElement>('.compress-layout')!;
+      return {
+        studio: studioBox,
+        layout: { ...box(layout), scrollWidth: layout.scrollWidth, clientWidth: layout.clientWidth },
+        settings: { ...box(settings), scrollWidth: settings.scrollWidth, clientWidth: settings.clientWidth },
+        results: box(results),
+        row: box(root.querySelector<HTMLElement>('.file-row')!),
+        segments: [...root.querySelectorAll<HTMLElement>('.compress-settings .segmented-option')].map(box),
+      };
+    });
+    expect(geometry.settings.right).toBeLessThanOrEqual(geometry.studio.right + 0.5);
+    expect(geometry.results.right).toBeLessThanOrEqual(geometry.studio.right + 0.5);
+    expect(geometry.row.right).toBeLessThanOrEqual(geometry.studio.right + 0.5);
+    expect(geometry.settings.left).toBeGreaterThanOrEqual(geometry.studio.left - 0.5);
+    expect(geometry.results.left).toBeGreaterThanOrEqual(geometry.studio.left - 0.5);
+    expect(geometry.settings.scrollWidth).toBeLessThanOrEqual(geometry.settings.clientWidth + 1);
+    expect(geometry.layout.scrollWidth).toBeLessThanOrEqual(geometry.layout.clientWidth + 1);
+    expect(geometry.segments).toHaveLength(3);
+    for (const segment of geometry.segments) {
+      expect(segment.left).toBeGreaterThanOrEqual(geometry.settings.left);
+      expect(segment.right).toBeLessThanOrEqual(geometry.settings.right + 0.5);
+    }
+    // The three output formats should still read as one balanced row, not one orphaned pill.
+    const optionTops = await studio.evaluate((root) =>
+      [...root.querySelectorAll<HTMLElement>('.compress-settings .segmented-option')].map((el) => {
+        const rect = el.getBoundingClientRect();
+        return Math.round(rect.top);
+      }),
+    );
+    expect(new Set(optionTops).size).toBe(1);
   });
 });
