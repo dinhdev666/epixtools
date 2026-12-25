@@ -86,6 +86,7 @@ export default function SearchDialog({ locale, messages, onClose }: SearchDialog
   );
   const safeActiveIndex = displayed.length ? Math.min(activeIndex, displayed.length - 1) : 0;
   const activeResult = displayed[safeActiveIndex];
+  const hasResultList = displayed.length > 0;
 
   const seeAllHref = `${localizePath(locale, 'tools')}${
     hasQuery ? `?q=${encodeURIComponent(query.trim())}` : ''
@@ -167,8 +168,8 @@ export default function SearchDialog({ locale, messages, onClose }: SearchDialog
             type="search"
             className="search-dialog-input"
             role="combobox"
-            aria-expanded="true"
-            aria-controls={listId}
+            aria-expanded={hasResultList}
+            aria-controls={hasResultList ? listId : undefined}
             aria-autocomplete="list"
             aria-activedescendant={activeResult ? `${baseId}-option-${safeActiveIndex}` : undefined}
             aria-label={t('search.placeholder')}

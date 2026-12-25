@@ -171,6 +171,7 @@ export default function Base64Studio({ locale, messages }: Base64StudioProps) {
   const [isCopying, setIsCopying] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const outputNameRef = useRef<HTMLTextAreaElement>(null);
   const requestRef = useRef(0);
   const copyTimerRef = useRef<number | null>(null);
   const copySeqRef = useRef(0);
@@ -195,6 +196,19 @@ export default function Base64Studio({ locale, messages }: Base64StudioProps) {
       }
     };
   }, []);
+
+  useEffect(() => {
+    const field = outputNameRef.current;
+    if (!field) return;
+    const resize = () => {
+      field.style.height = 'auto';
+      const borders = field.offsetHeight - field.clientHeight;
+      field.style.height = `${field.scrollHeight + borders}px`;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [outputName, result]);
 
   function clearCopyTimer() {
     if (copyTimerRef.current !== null) {
@@ -742,17 +756,25 @@ export default function Base64Studio({ locale, messages }: Base64StudioProps) {
                       <label className="field-label" htmlFor="base64-output-name">
                         {t('base64.fileNameLabel')}
                       </label>
-                      <input
+                      <textarea
+                        ref={outputNameRef}
                         id="base64-output-name"
                         className="field-input base64-output-name"
-                        type="text"
+                        rows={1}
                         value={outputName}
                         aria-describedby="base64-output-name-hint"
                         spellCheck={false}
                         autoComplete="off"
                         autoCapitalize="off"
                         dir="auto"
-                        onChange={(event) => setOutputName(event.target.value)}
+                        onChange={(event) =>
+                          setOutputName(event.target.value.replace(/[\r\n]+/g, ' '))
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                            event.preventDefault();
+                          }
+                        }}
                         onBlur={() => setOutputName((current) => sanitizeDecodedName(current))}
                       />
                       <p id="base64-output-name-hint" className="field-hint base64-hint">

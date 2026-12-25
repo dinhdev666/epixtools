@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { clickAndDownload, decodeQrFromPng, fixture } from './support';
+import { clickAndDownload, decodeQrFromPng, fixture, waitForIslandHydration } from './support';
 
 test.describe('QR Code Generator', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/tools/qr-code/');
     await expect(page.getByRole('region', { name: 'QR code builder' })).toBeVisible();
+    await waitForIslandHydration(page, '.qr-studio');
   });
 
   test('empty state is honest, then live preview produces scannable PNG and SVG downloads', async ({

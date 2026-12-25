@@ -215,7 +215,22 @@
 /* Language panel: explicit solid surface and contrast */
 .lang-panel {
   width: min(22rem, calc(100vw - 2.5rem));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
   padding: 0.7rem;
+}
+.lang-panel > .lang-panel-label,
+.lang-panel > .lang-search-wrap {
+  flex: none;
+}
+.lang-panel > .lang-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(21.5rem, 55dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .lang-panel-label {
   color: var(--ink-soft);
@@ -239,7 +254,9 @@
 /* Mobile sheet */
 .mobile-panel {
   max-height: min(78vh, 34rem);
+  max-height: min(78dvh, 34rem, calc(100dvh - 6.5rem));
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--menu-bg);
   border: 1px solid var(--menu-border);
   box-shadow: var(--menu-shadow);
@@ -754,23 +771,25 @@
   color: var(--button-fg);
   box-shadow: 0 7px 16px -10px rgba(13, 43, 34, 0.55);
 }
-.directory-tag-scroll {
+.directory-tag-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
+  min-width: 0;
   max-width: 100%;
-  padding-block: 0.1rem 0.45rem;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
 }
 .tag-filter {
   flex: none;
+  max-width: 100%;
   min-height: 2rem;
   padding: 0.3rem 0.7rem;
   background: transparent;
   color: var(--muted);
   font-size: 0.76rem;
   font-weight: 530;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .tag-filter:hover {
   color: var(--ink);
@@ -1336,5 +1355,35 @@
   .info-actions .text-link {
     justify-content: center;
     width: 100%;
+  }
+}
+
+/* Short landscape screens: give the dialog its full height and keep empty copy readable. */
+@media (max-height: 31rem) {
+  .search-overlay {
+    padding: 0.5rem 0.75rem;
+  }
+  .search-dialog {
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+  .search-dialog-top {
+    padding-block: 0 0.3rem;
+  }
+  .search-dialog-foot {
+    padding-block: 0.45rem 0.1rem;
+  }
+  .search-dialog-body {
+    padding-block: 0.3rem;
+  }
+  .search-empty {
+    gap: 0.2rem;
+    padding: 0.35rem 0.8rem;
+  }
+  .search-empty-icon {
+    display: none;
+  }
+  .search-empty-body {
+    line-height: 1.5;
   }
 }

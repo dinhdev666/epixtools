@@ -515,4 +515,38 @@ test.describe('Favicon Generator', () => {
       await expectLayoutFits(page);
     }
   });
+
+  test('a corrupt source shows a neutral thumbnail fallback while a valid image restores the preview', async ({
+    page,
+  }) => {
+    const studio = await openStudio(page);
+    await selectFile(studio, fixture('corrupt.jpg'));
+
+    const thumb = studio.locator('.favicon-source-thumb');
+    const fallback = thumb.locator('.favicon-source-fallback');
+    await expect(fallback).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+    expect(await fallback.evaluate((element) => element.tagName.toLowerCase())).toBe('svg');
+    await expect(fallback).toHaveAttribute('aria-hidden', 'true');
+    const box = await thumb.boundingBox();
+    expect(box?.width).toBeGreaterThan(70);
+    expect(box?.height).toBeGreaterThan(50);
+    expect(
+      await thumb.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
+    ).toBe(true);
+
+    await studio.locator('.favicon-generate').click();
+    await expect(studio.locator('.favicon-action-error')).toHaveText(DECODE_ERROR, {
+      timeout: 20_000,
+    });
+    await expect(fallback).toBeVisible();
+    await expect(thumb.locator('img')).toHaveCount(0);
+
+    await selectFile(studio, fixture('photo.jpg'));
+    await expect(thumb.locator('img')).toHaveCount(1);
+    await expect(fallback).toHaveCount(0);
+    await expect
+      .poll(() => thumb.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+  });
 });

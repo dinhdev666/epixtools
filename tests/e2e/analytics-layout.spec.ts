@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { LOCALE_CODES } from '../../src/i18n/config';
 import de from '../../src/i18n/locales/de';
 import { EMPTY_STORAGE_STATE, consentBanner, footerPrivacySettings, probeGoogle } from './analytics-support';
-import { expectLayoutFits } from './support';
+import { expectLayoutFits, waitForIslandHydration } from './support';
 
 test.use({ storageState: EMPTY_STORAGE_STATE });
 
@@ -138,5 +138,64 @@ test.describe('Analytics consent layout', () => {
     await expect(footerPrivacySettings(page)).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-analytics-banner', 'open');
     expect(await page.evaluate(() => getComputedStyle(document.body).paddingBlockEnd)).toBe('0px');
+  });
+
+  test('first-visit banner sits below header popovers and never blocks search or navigation', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await probeGoogle(page);
+    for (const { width, height } of [
+      { width: 390, height: 844 },
+      { width: 320, height: 568 },
+      { width: 768, height: 600 },
+      { width: 568, height: 320 },
+    ]) {
+      const where = `${width}x${height}`;
+      await page.setViewportSize({ width, height });
+      await page.goto('/', { waitUntil: 'load' });
+      await expect(consentBanner(page), `banner for ${where}`).toBeVisible();
+      await waitForIslandHydration(page, '.header-search-button');
+
+      // The lower results and footer sit where the banner paints on a first visit.
+      await page.locator('.header-search-button').click();
+      await page.locator('.search-result').first().waitFor({ state: 'visible' });
+      await page.locator('.search-dialog-input').click({ timeout: 2000 });
+      const lastResult = page.locator('.search-result').last();
+      const resultHref = await lastResult.getAttribute('href');
+      expect(resultHref, `last search result href for ${where}`).toBeTruthy();
+      await lastResult.click({ timeout: 2500 });
+      await expect(page).toHaveURL(new RegExp(`${resultHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+
+      await page.goto('/', { waitUntil: 'load' });
+      await expect(consentBanner(page), `banner after search for ${where}`).toBeVisible();
+      await waitForIslandHydration(page, '.lang-button');
+      await page.locator('.lang-button').click();
+      await expect(page.locator('.lang-panel')).toBeVisible();
+      await page.locator('.lang-option[hreflang="es"]').click({ timeout: 2500 });
+      await expect(page).toHaveURL(/\/es\/$/);
+
+      await page.goto('/', { waitUntil: 'load' });
+      await expect(consentBanner(page), `banner before appearance menu for ${where}`).toBeVisible();
+      await waitForIslandHydration(page, '.theme-button');
+      await page.locator('.theme-button').click();
+      await expect(page.locator('.theme-menu')).toBeVisible();
+      await page.locator('.theme-option').last().click({ timeout: 2500 });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.locator('.theme-button').click();
+      await page.locator('.theme-option').first().click({ timeout: 2500 });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+      await page.goto('/', { waitUntil: 'load' });
+      await expect(consentBanner(page), `banner before mobile menu for ${where}`).toBeVisible();
+      await waitForIslandHydration(page, '.menu-toggle');
+      await page.locator('.menu-toggle').click();
+      await expect(page.locator('.mobile-panel')).toBeVisible();
+      await page.locator('.mobile-link[href="/terms/"]').click({ timeout: 2500 });
+      await expect(page).toHaveURL(/\/terms\/$/);
+    }
+    expect(await page.evaluate(() => localStorage.getItem('epixtools-analytics-consent'))).not.toBe(
+      'granted',
+    );
   });
 });

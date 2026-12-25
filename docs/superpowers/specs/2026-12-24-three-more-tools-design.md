@@ -51,8 +51,10 @@ warm-glass studio UI, and work in all 30 locales including RTL layouts.
   Wi-Fi fields. "Scan another" clears the result and camera.
 
 **Pure module:** `src/lib/qrscan/payload.ts` — `parseWifiPayload(raw)`,
-`classifyQrPayload(raw)`. Browser helper: `src/lib/qrscan/decode.ts` —
-`decodeQrImageFile(file)`, `fitDecodeDimensions(width,height,maxSide)`, camera scanner.
+`classifyQrPayload(raw)`. Geometry: `src/lib/qrscan/geometry.ts` — `fitDecodeDimensions`.
+Browser helpers: `src/lib/qrscan/decode.ts` — `decodeQrImageFile(file)`,
+`decodeQrFromMediaFrame`; `src/lib/qrscan/camera.ts` — camera constraints, error mapping and
+track stopping; camera scan lifecycle lives in `QrScanStudio`.
 
 ## Favicon & App Icon Generator
 
@@ -67,7 +69,7 @@ warm-glass studio UI, and work in all 30 locales including RTL layouts.
   is viewable/downloadable via the ZIP; no server round trip.
 - Pure modules: `src/lib/favicon/favicon.ts` with `FAVICON_SIZES`,
   `planSquareDraw(width,height,size,fit)`, `buildIco(entries)`, `faviconFiles()`,
-  `buildSnippet()`. Browser rendering: `src/lib/favicon/render.ts` using the shared
+  `buildFaviconSnippet()`. Browser rendering: `src/lib/favicon/render.ts` using the shared
   decode/encode pipeline and `buildResultsZip`.
 - Rejects wrong type, oversized, corrupt, and undecodable images with specific errors;
   keeps the previous valid result only when generation succeeds.

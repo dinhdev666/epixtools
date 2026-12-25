@@ -18,7 +18,8 @@ html[data-analytics-banner='open'] body {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
-  z-index: 95;
+  /* Stay below the sticky header's stacking context so its search and menus remain usable. */
+  z-index: 45;
   padding: 0 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
 }
@@ -29,7 +30,8 @@ html[data-analytics-banner='open'] body {
   align-items: center;
   gap: 1rem 1.75rem;
   width: min(100%, 75rem);
-  max-height: min(78dvh, 34rem);
+  max-height: min(78vh, 34rem, calc(100vh - 6.5rem));
+  max-height: min(78dvh, 34rem, calc(100dvh - 6.5rem));
   margin-inline: auto;
   padding: 1rem 1.1rem;
   overflow-y: auto;

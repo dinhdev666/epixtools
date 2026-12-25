@@ -418,8 +418,19 @@
 }
 
 .base64-studio .base64-output-name {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 3rem;
   min-inline-size: 0;
   max-inline-size: 100%;
+  padding-block: 0.72rem;
+  overflow: hidden;
+  resize: none;
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .base64-result-actions {

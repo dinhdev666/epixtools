@@ -402,6 +402,93 @@ test.describe('Base64 Encoder & Decoder', () => {
     expect(Buffer.compare(renamed.bytes, photoBytes)).toBe(0);
   });
 
+  test('long decoded filenames wrap inside the editable name field at every width', async ({
+    page,
+  }) => {
+    const longName =
+      'ein-sehr-langer-dateiname-fuer-die-pruefung-der-umgebrochenen-dateizeile.base64.txt';
+    const expectedName = longName.replace(/\.base64\.txt$/, '');
+    for (const { width, height } of [
+      { width: 320, height: 844 },
+      { width: 390, height: 844 },
+      { width: 768, height: 900 },
+      { width: 1440, height: 900 },
+    ]) {
+      const where = `${width}px`;
+      await page.setViewportSize({ width, height });
+      await page.goto('/tools/base64-encoder/', { waitUntil: 'load' });
+      const studio = studioFor(page);
+      await expect(studio).toBeVisible();
+      await waitForHydration(page);
+      await chooseMode(studio, 'File');
+      await chooseOperation(studio, 'Decode');
+      await studio.locator('#base64-file').setInputFiles({
+        name: longName,
+        mimeType: 'text/plain',
+        buffer: Buffer.from('SGVsbG8='),
+      });
+      await studio.locator('.base64-action').click();
+      const field = studio.locator('#base64-output-name');
+      await expect(field).toHaveValue(expectedName, { timeout: 15_000 });
+      await expect(field).toBeVisible();
+
+      const measure = () =>
+        field.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const card = element.closest('.base64-result')!.getBoundingClientRect();
+          return {
+            tag: element.tagName,
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+            height: rect.height,
+            left: rect.left,
+            right: rect.right,
+            bottom: rect.bottom,
+            cardLeft: card.left,
+            cardRight: card.right,
+            cardBottom: card.bottom,
+            documentWidth: document.documentElement.scrollWidth,
+          };
+        });
+      let geometry = await measure();
+      await expect
+        .poll(
+          async () => {
+            geometry = await measure();
+            return (
+              geometry.scrollWidth <= geometry.clientWidth + 1 &&
+              geometry.scrollHeight <= geometry.clientHeight + 1
+            );
+          },
+          { message: `full decoded filename is visible without clipping at ${where}`, timeout: 3000 },
+        )
+        .toBe(true);
+      expect(geometry.tag, `single-purpose name control at ${where}`).toBe('TEXTAREA');
+      if (width !== 768) {
+        expect(geometry.height, `name field grows for wrapped text at ${where}`).toBeGreaterThan(
+          48,
+        );
+      }
+      expect(geometry.left, `field left edge at ${where}`).toBeGreaterThanOrEqual(
+        geometry.cardLeft - 0.5,
+      );
+      expect(geometry.right, `field right edge at ${where}`).toBeLessThanOrEqual(
+        geometry.cardRight + 0.5,
+      );
+      expect(geometry.bottom, `field bottom edge at ${where}`).toBeLessThanOrEqual(
+        geometry.cardBottom + 0.5,
+      );
+      expect(geometry.documentWidth, `document width at ${where}`).toBeLessThanOrEqual(width + 1);
+      await expectLayoutFits(page);
+
+      // The filename stays single-line: Enter must not insert a newline.
+      await field.press('Enter');
+      await expect(field).toHaveValue(expectedName);
+    }
+  });
+
   test('file decode accepts URL-safe whitespace-padded text and strips .b64 names', async ({
     page,
   }) => {

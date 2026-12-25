@@ -20,6 +20,7 @@ export default function LanguageMenu({ locale, route, messages }: LanguageMenuPr
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const panelId = useId();
   const current = getLocale(locale);
 
@@ -45,6 +46,17 @@ export default function LanguageMenu({ locale, route, messages }: LanguageMenuPr
         triggerRef.current?.focus();
       }
     };
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('.lang-option[aria-current="true"]');
+    if (list && active) {
+      const listRect = list.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const centered =
+        list.scrollTop +
+        (activeRect.top - listRect.top) -
+        (list.clientHeight - activeRect.height) / 2;
+      list.scrollTop = Math.max(0, Math.min(centered, list.scrollHeight - list.clientHeight));
+    }
     const frame = requestAnimationFrame(() => searchRef.current?.focus());
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
@@ -107,7 +119,7 @@ export default function LanguageMenu({ locale, route, messages }: LanguageMenuPr
               {t('nav.languageEmpty')}
             </p>
           ) : (
-            <ul className="lang-list">
+            <ul className="lang-list" ref={listRef}>
               {filtered.map((item) => {
                 const active = item.code === locale;
                 return (

@@ -5,6 +5,7 @@ import {
   ChevronDown,
   CircleAlert,
   Download,
+  ImageOff,
   ImagePlus,
   LoaderCircle,
   Minus,
@@ -51,6 +52,7 @@ interface BatchFile {
   id: string;
   file: File;
   previewUrl: string;
+  previewFailed: boolean;
   result: CompressResult | null;
   status: FileStatus;
   errorText: string | null;
@@ -161,6 +163,7 @@ export default function ImageCompressor({ locale, messages }: ImageCompressorPro
         id: nextId(),
         file,
         previewUrl,
+        previewFailed: false,
         result: null,
         status: 'pending',
         errorText: null,
@@ -262,7 +265,7 @@ export default function ImageCompressor({ locale, messages }: ImageCompressorPro
         setFiles((previous) =>
           previous.map((item) =>
             item.id === itemId
-              ? { ...item, status: 'failed', result: null, errorText }
+              ? { ...item, status: 'failed', result: null, errorText, previewFailed: true }
               : item,
           ),
         );
@@ -550,7 +553,27 @@ export default function ImageCompressor({ locale, messages }: ImageCompressorPro
                 const downloadName = nameById.get(item.id) ?? result?.filename ?? item.file.name;
                 return (
                   <li key={item.id} className="file-row glass-inset">
-                    <img className="file-thumb" src={item.previewUrl} alt="" draggable={false} />
+                    {item.previewFailed ? (
+                      <span className="file-thumb file-thumb-fallback" aria-hidden="true">
+                        <ImageOff size={20} strokeWidth={1.7} />
+                      </span>
+                    ) : (
+                      <img
+                        className="file-thumb"
+                        src={item.previewUrl}
+                        alt=""
+                        draggable={false}
+                        onError={() => {
+                          setFiles((previous) =>
+                            previous.map((file) =>
+                              file.id === item.id && !file.previewFailed
+                                ? { ...file, previewFailed: true }
+                                : file,
+                            ),
+                          );
+                        }}
+                      />
+                    )}
                     <div className="file-info">
                       <div className="file-title-row">
                         <span className="file-name" title={item.file.name}>
@@ -566,8 +589,7 @@ export default function ImageCompressor({ locale, messages }: ImageCompressorPro
                         {item.status === 'pending' && (
                           <>
                             <span>{formatBytes(item.file.size, locale)}</span>
-                            <span>·</span>
-                            <span>{t('compress.statusPending')}</span>
+                            <span className="meta-note">{t('compress.statusPending')}</span>
                           </>
                         )}
                         {item.status === 'working' && (
@@ -589,28 +611,30 @@ export default function ImageCompressor({ locale, messages }: ImageCompressorPro
                         )}
                         {item.status === 'done' && result && (
                           <>
-                            <span>{formatBytes(result.originalBytes, locale)}</span>
-                            <ArrowRight
-                              className="flip-rtl file-arrow"
-                              size={12}
-                              strokeWidth={2}
-                              aria-hidden="true"
-                            />
-                            <span className="size-after">
-                              {formatBytes(result.outputBytes, locale)}
+                            <span className="meta-savings">
+                              <span>{formatBytes(result.originalBytes, locale)}</span>
+                              <ArrowRight
+                                className="flip-rtl file-arrow"
+                                size={12}
+                                strokeWidth={2}
+                                aria-hidden="true"
+                              />
+                              <span className="size-after">
+                                {formatBytes(result.outputBytes, locale)}
+                              </span>
                             </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="meta-dims" dir="ltr">
-                              {numberFormatter.format(result.width)} ×{' '}
-                              {numberFormatter.format(result.height)}
-                            </span>
-                            <span className="meta-note">
-                              ·{' '}
-                              {result.keptOriginal
-                                ? t('compress.statusKept')
-                                : result.savedPercent > 0
-                                  ? t('compress.statusDone')
-                                  : t('compress.noSavings')}
+                            <span className="meta-detail">
+                              <span className="meta-dims" dir="ltr">
+                                {numberFormatter.format(result.width)} ×{' '}
+                                {numberFormatter.format(result.height)}
+                              </span>
+                              <span className="meta-note">
+                                {result.keptOriginal
+                                  ? t('compress.statusKept')
+                                  : result.savedPercent > 0
+                                    ? t('compress.statusDone')
+                                    : t('compress.noSavings')}
+                              </span>
                             </span>
                           </>
                         )}
