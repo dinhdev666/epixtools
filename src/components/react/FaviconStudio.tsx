@@ -133,6 +133,7 @@ export default function FaviconStudio({ locale, messages }: FaviconStudioProps) 
   const copyTimerRef = useRef<number | null>(null);
 
   const [source, setSource] = useState<SourceImage | null>(null);
+  const [sourceThumbFailed, setSourceThumbFailed] = useState(false);
   const [fit, setFit] = useState<FaviconFit>('contain');
   const [result, setResult] = useState<FaviconSet | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -214,6 +215,7 @@ export default function FaviconStudio({ locale, messages }: FaviconStudioProps) 
     const nextUrl = URL.createObjectURL(file);
     const previousUrl = sourceUrlRef.current;
     sourceUrlRef.current = nextUrl;
+    setSourceThumbFailed(false);
     setSource({ file, previewUrl: nextUrl });
     if (previousUrl) URL.revokeObjectURL(previousUrl);
   }
@@ -386,8 +388,24 @@ export default function FaviconStudio({ locale, messages }: FaviconStudioProps) 
         <div className="favicon-left">
           {source ? (
             <div className="favicon-source glass-inset">
-              <span className="favicon-source-thumb">
-                <img src={source.previewUrl} alt={source.file.name} draggable={false} />
+              <span
+                className={`favicon-source-thumb${sourceThumbFailed ? ' is-fallback' : ''}`}
+              >
+                {sourceThumbFailed ? (
+                  <FileImage
+                    className="favicon-source-fallback"
+                    size={24}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <img
+                    src={source.previewUrl}
+                    alt={source.file.name}
+                    draggable={false}
+                    onError={() => setSourceThumbFailed(true)}
+                  />
+                )}
               </span>
               <div className="favicon-source-copy">
                 <span className="favicon-source-name" title={source.file.name}>

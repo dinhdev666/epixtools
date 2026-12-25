@@ -190,7 +190,7 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
           <span className="directory-filter-label" id="directory-tag-label">
             {t('tools.tagsLabel')}
           </span>
-          <div className="directory-tag-scroll" role="group" aria-labelledby="directory-tag-label">
+          <div className="directory-tag-row" role="group" aria-labelledby="directory-tag-label">
             {availableTags.map((tag) => {
               const active = selectedTags.includes(tag.id);
               return (

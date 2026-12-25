@@ -533,10 +533,6 @@ export default function CropStudio({ locale, messages }: CropStudioProps) {
               <strong>{isDragging ? t('crop.dropActive') : t('crop.changeImage')}</strong>
               <span>{t('crop.dropHint')}</span>
             </span>
-            <span className="crop-drop-compact-cta" aria-hidden="true">
-              <ImagePlus size={15} strokeWidth={1.9} />
-              {t('crop.changeImage')}
-            </span>
           </>
         ) : (
           <>

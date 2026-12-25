@@ -6,6 +6,10 @@
 
 **Status:** Approved by the owner's direct instruction to proceed with the recommended approach
 
+> **Historical record (superseded).** This dated spec covers the seven-tool expansion and predates
+> consent-gated analytics and the 2026-12-24 three-tool expansion. Current state is described in
+> `README.md`, `AGENTS.md`, and the later specs.
+
 ## Intent
 
 Grow EpixTools from three tools to seven, and make the product ready for hundreds of tools without turning the header into a directory. Add MD5 hashing, image cropping, image resizing, and screen DPI/PPI inspection. Add a scalable tool registry, localized approximate search, and a searchable tool directory. Reduce header density, improve language-menu legibility, add company/legal pages and a configurable Donate link, and remove every GitHub Pages mention and GitHub repository link from the web interface.
@@ -71,8 +75,8 @@ Categories: Generators (QR), Images (compress, crop, resize), Media (YouTube), D
 ### New tools
 
 - **MD5 Hash Generator (`/tools/md5-hash/`).** Text/UTF-8 or any local file. Incremental pure-TypeScript MD5 reads files in chunks, reports progress and never freezes permanently; copy button with feedback. Explicit notice that MD5 is a checksum, not encryption, and unsuitable for passwords or sensitive protection. Unit vectors and Node `crypto` cross-checks.
-- **Crop Image (`/tools/crop-image/`).** JPG/PNG/WebP up to 25 MB. Drag the crop frame, resize with corner handles, edit left/top/width/height numerically, choose Free/Original/1:1/4:3/3:2/16:9. Output PNG/JPEG/WebP with lossy quality control; JPEG fills transparency white. Result preview, dimensions, actual bytes and real download. Invalid files show specific errors without losing the current image.
-- **Resize Image (`/tools/resize-image/`).** JPG/PNG/WebP up to 25 MB. Width/height inputs, aspect-ratio lock (on by default, linked rounding), percentage presets 25/50/75/100, lossy quality, PNG/JPEG/WebP output, warning for enlargement, safe dimension limits, result preview and actual download. Locks 1–16384 px per side and at most 64 megapixels of output.
+- **Crop Image (`/tools/crop-image/`).** JPG/PNG/WebP up to 25 MiB. Drag the crop frame, resize with corner handles, edit left/top/width/height numerically, choose Free/Original/1:1/4:3/3:2/16:9. Output PNG/JPEG/WebP with lossy quality control; JPEG fills transparency white. Result preview, dimensions, actual bytes and real download. Invalid files show specific errors without losing the current image.
+- **Resize Image (`/tools/resize-image/`).** JPG/PNG/WebP up to 25 MiB. Width/height inputs, aspect-ratio lock (on by default, linked rounding), percentage presets 25/50/75/100, lossy quality, PNG/JPEG/WebP output, warning for enlargement, safe dimension limits, result preview and actual download. Locks 1–16384 px per side and at most 64 megapixels of output.
 - **Screen DPI Check (`/tools/screen-dpi/`).** Reports browser-accessible values: CSS screen resolution, viewport, device pixel ratio, estimated device pixels and color depth. Clearly states physical DPI is not exposed by browsers. Estimates physical PPI and dot pitch by (a) matching an on-screen ISO ID-1 bank card (85.60 × 53.98 mm) with a slider and (b) entering screen diagonal inches. Explains DPI vs PPI, browser zoom caveat, and includes copy-summary. No upload or network.
 
 ### Home

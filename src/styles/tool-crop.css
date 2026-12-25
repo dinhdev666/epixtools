@@ -166,7 +166,7 @@
 
 .crop-drop-compact-label {
   display: flex;
-  flex: 1 1 12rem;
+  flex: 1 1 8rem;
   flex-direction: column;
   gap: 0.12rem;
   min-width: 0;
@@ -185,26 +185,6 @@
   color: var(--muted);
   font-size: 0.75rem;
   line-height: 1.45;
-}
-
-.crop-drop-compact-cta {
-  display: inline-flex;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: 0.32rem;
-  min-width: 0;
-  max-width: 100%;
-  margin-inline-start: auto;
-  color: var(--accent-strong);
-  font-size: 0.79rem;
-  font-weight: 570;
-  line-height: 1.4;
-  text-align: end;
-  overflow-wrap: anywhere;
-}
-
-.crop-drop-compact-cta svg {
-  flex: none;
 }
 
 /* Errors ------------------------------------------------------------------ */

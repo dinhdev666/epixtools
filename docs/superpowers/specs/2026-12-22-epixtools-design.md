@@ -4,6 +4,10 @@
 **Owner:** Phạm Văn Định  
 **Status:** Approved for build by the direct build request
 
+> **Historical record (superseded).** This dated spec covers the original three-tool launch.
+> It is not the current architecture or product state; see `README.md`, `AGENTS.md`, and the later
+> specs under `docs/superpowers/specs/` for the ten-tool site and consent-gated analytics.
+
 ## Intent
 
 EpixTools is a free, multilingual utility site at `epixtools.com`, hosted as static files on GitHub Pages. It launches with three everyday tools: a QR code generator, an image compressor, and a YouTube thumbnail downloader. Success means a first-time visitor can understand the offer in three seconds, finish a job on a phone or desktop without an account, and see that the tools respect their data.
@@ -37,7 +41,7 @@ EpixTools is a free, multilingual utility site at `epixtools.com`, hosted as sta
 - Canonical site: `https://epixtools.com`; include `public/CNAME` and base `/`.
 - Runtime processing stays client-side. No application API routes or server endpoints.
 - Node `>=22.23.4`, pnpm `12.29.0`, TypeScript strict, Astro 7, React 19, Tailwind CSS 4.
-- Tool limits: up to 20 input images, 25 MB each; accepted JPEG, PNG, WebP. Logo uploads up to 2 MB (PNG, JPEG, WebP).
+- Tool limits: up to 20 input images, 25 MiB each; accepted JPEG, PNG, WebP. Logo uploads up to 2 MiB (PNG, JPEG, WebP).
 - Only public thumbnail endpoints are used; no video download/stream extraction.
 
 ## Approaches considered
@@ -79,7 +83,7 @@ Breadcrumb, tool title and intro, a large glass workspace, then usage steps, pra
 
 - Modes: Text/URL (default) and Wi-Fi (`WIFI:T:...;S:...;P:...;H:...;;` with proper escaping).
 - Live preview generated from a real QR matrix using `qrcode`. Empty content shows a styled placeholder rather than a fake code.
-- Style controls: four tested palettes plus native color inputs; module shapes square/rounded/dots; error correction L/M/Q/H; download size 512/1024/2048 px; optional centered logo with 2 MB limit that forces H correction.
+- Style controls: four tested palettes plus native color inputs; module shapes square/rounded/dots; error correction L/M/Q/H; download size 512/1024/2048 px; optional centered logo with 2 MiB limit that forces H correction.
 - Preview shows a contrast status. Low contrast warns but does not silently produce a different code.
 - Export: real PNG (rasterized on-device) and standalone SVG. Files named `epixtools-qr-code.png` / `.svg`.
 - Invalid/oversized payloads show a specific message; buttons never claim success falsely.
@@ -87,7 +91,7 @@ Breadcrumb, tool title and intro, a large glass workspace, then usage steps, pra
 
 ### Image Compressor
 
-- One large dropzone (drag/drop, click, keyboard) accepting up to 20 JPG/PNG/WebP files, 25 MB each. Validation reports skipped files without blocking valid ones.
+- One large dropzone (drag/drop, click, keyboard) accepting up to 20 JPG/PNG/WebP files, 25 MiB each. Validation reports skipped files without blocking valid ones.
 - Settings: quality 40–95 (default 82), maximum width Original/1920/1280/800/640 (never upscale), output WebP/JPEG/PNG (default WebP). PNG ignores quality and explains that. JPEG fills transparent areas white; WebP preserves alpha.
 - On "Compress images": decode with `createImageBitmap`, draw to canvas with high smoothing, encode with `canvas.toBlob`. EXIF orientation is honored where supported. Re-encoded files drop metadata. If same-format/no-resize output is not smaller, return original bytes and label it.
 - Results list: thumbnail, filename, original → new size, dimensions, saved pill, per-file status, download button, remove button. Summary shows total saved bytes/percent and processed count. "Download all (.zip)" builds a ZIP locally with `fflate`.
@@ -138,7 +142,8 @@ State persists only in `localStorage` for appearance (`epixtools-theme`: `light|
 
 ## Testing and verification
 
-- Unit (Vitest): QR Wi-Fi escaping and payloads, SVG structure/colors/quiet zone/logo/contrast; a decode check with `jsQR` on the generated raster; thumbnail parsing/allowlist/URLs/threshold rules; filename and formatting helpers; locale completeness and placeholder parity.
+- Unit (Vitest): QR Wi-Fi escaping and payloads, SVG structure/colors/quiet zone/logo/contrast; thumbnail parsing/allowlist/URLs/threshold rules; filename and formatting helpers; locale completeness and placeholder parity.
+- QR decode verification (Playwright E2E): `jsQR` decodes the generated raster PNG.
 - Browser (Playwright, production preview): real QR generation plus PNG/SVG downloads; Wi-Fi and empty/too-long states; image upload, compression, quality/width/format changes, ZIP download, invalid file skip; thumbnail URL parsing, mocked-CDN full flow for HD and missing-HD cases, real-CDN smoke; theme persistence and system mode; language navigation and Arabic RTL; mobile menu; responsive overflow checks at 1440/1024/768/390.
 - Accessibility checks in E2E: landmarks, form labels, button names, visible keyboard focus, Escape closes menus, live regions, reduced-motion behavior. Run axe where practical.
 - Visual: Taste look/gate on running production preview, manual inspection of desktop/mobile/light/dark/Arabic screenshots; fix issues found.

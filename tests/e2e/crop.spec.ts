@@ -131,6 +131,34 @@ test.describe('Image Cropper', () => {
     );
   });
 
+  test('compact uploader labels the replace action once', async ({ page }) => {
+    const studio = studioFor(page);
+    await addFiles(page, fixture('photo.jpg'));
+    await expect(studio.locator('.crop-source')).toBeVisible();
+
+    const uploader = studio.locator('.crop-drop');
+    await expect(uploader).toContainText('Choose another image');
+    await expect(uploader).toContainText('JPG, PNG, or WebP · up to 25 MB');
+    await expect(uploader.getByText('Choose another image', { exact: true })).toHaveCount(1);
+  });
+
+  test('compact uploader keeps its icon and label on one row at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    const studio = studioFor(page);
+    await addFiles(page, fixture('photo.jpg'));
+    await expect(studio.locator('.crop-source')).toBeVisible();
+
+    const uploader = studio.locator('.crop-drop');
+    const iconBox = await uploader.locator('.crop-drop-icon').boundingBox();
+    const labelBox = await uploader.locator('.crop-drop-compact-label').boundingBox();
+    expect(iconBox).not.toBeNull();
+    expect(labelBox).not.toBeNull();
+    if (!iconBox || !labelBox) return;
+    expect(labelBox.y).toBeLessThan(iconBox.y + iconBox.height);
+    expect(Math.abs(labelBox.y + labelBox.height / 2 - (iconBox.y + iconBox.height / 2)))
+      .toBeLessThan(2);
+  });
+
   test('crops the centered 1:1 frame to WebP and invalidates the result on change', async ({
     page,
   }) => {

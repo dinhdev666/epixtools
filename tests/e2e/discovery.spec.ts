@@ -39,6 +39,10 @@ test.describe('Quick search and tool discovery', () => {
     await expect(dialog).toHaveAttribute('role', 'dialog');
     const input = page.locator('.search-dialog-input');
     await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    const suggestionsId = await input.getAttribute('aria-controls');
+    expect(suggestionsId).toBeTruthy();
+    await expect(page.locator(`[id="${suggestionsId}"]`)).toHaveAttribute('role', 'listbox');
     await expect(page.locator('.search-result')).toHaveCount(6);
     await expect(page.locator('.search-dialog-count')).toHaveText('Results: 10');
     await expect(page.locator('.search-result').first()).toContainText('QR Code Generator');
@@ -60,8 +64,14 @@ test.describe('Quick search and tool discovery', () => {
     await input.fill('zzzzqqq');
     await expect(page.locator('.search-empty-title')).toContainText('No tools matched');
     await expect(page.locator('.search-result')).toHaveCount(0);
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).not.toHaveAttribute('aria-controls', /./);
 
     await input.fill('compres');
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    const resultsId = await input.getAttribute('aria-controls');
+    expect(resultsId).toBeTruthy();
+    await expect(page.locator(`[id="${resultsId}"]`)).toHaveAttribute('role', 'listbox');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/tools/compress-image/');
     await expect(page.getByRole('heading', { level: 1, name: 'Image Compressor' })).toBeVisible();
@@ -116,11 +126,18 @@ test.describe('Quick search and tool discovery', () => {
     await waitForSearchHydration(page);
     await page.locator('.header-search-button').click();
     const dialog = page.locator('.search-dialog');
+    const input = dialog.locator('.search-dialog-input');
     await expect(dialog.locator('.search-dialog-error')).toBeVisible();
     await expect(dialog.locator('.search-dialog-error')).toContainText('Couldn’t load the tool list');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).not.toHaveAttribute('aria-controls', /./);
     fail = false;
     await dialog.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect(dialog.locator('.search-result')).toHaveCount(6);
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    const retryId = await input.getAttribute('aria-controls');
+    expect(retryId).toBeTruthy();
+    await expect(dialog.locator(`[id="${retryId}"]`)).toHaveAttribute('role', 'listbox');
   });
 
   test('tools directory lists all ten tools and searches titles, descriptions, categories, tags and typos', async ({

@@ -1,5 +1,9 @@
 # EpixTools Toolbox Expansion Implementation Plan
 
+> **Historical record (superseded).** This dated plan covers the seven-tool expansion and predates
+> consent-gated analytics and the 2026-12-24 three-tool expansion. Current state is described in
+> `README.md`, `AGENTS.md`, and the later docs under `docs/superpowers/`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship four new browser tools, a localized fuzzy-searchable tool registry/directory, a compact header with legible menus, four localized info/legal pages, a placeholder Donate link, and zero GitHub/Pages references in the UI.
@@ -15,7 +19,7 @@
 ## Global Constraints
 
 - Static output only; no backend, API routes, uploads, analytics, ads or accounts. `src/pages/tool-index/[locale].json.ts` is a build-time static JSON file, not a runtime API.
-- All 30 locale catalogs in `src/i18n/locales/*.ts` mirror `src/i18n/en.ts` keys/placeholders and are non-empty. No untranslated English fallback for UI copy.
+- All 29 locale files in `src/i18n/locales/*.ts` plus the English source `src/i18n/en.ts` mirror keys/placeholders and are non-empty. No untranslated English fallback for UI copy.
 - TypeScript strict, no `any`. Pure engines first, Vitest coverage before UI wiring.
 - Theme storage key `epixtools-theme`; values only `light|dark|system`; fallback system; storage failures safe.
 - RTL locales `ar`, `ar-EG`, `ur`, `pnb`, `fa` keep logical layout; all widths 320–1440 must not overflow.
@@ -46,7 +50,7 @@
 
 **Interfaces:**
 - `site.ts`: `CONTACT_EMAIL`, `DONATE_URL`, `OWNER_NAME`, `SITE_URL`.
-- `registry.ts`: `TOOL_IDS = ['qr','compress','youtube','md5','crop','resize','dpi'] as const`; `TOOL_SLUGS = ['qr-code','compress-image','youtube-thumbnail','md5-hash','crop-image','resize-image','screen-dpi'] as const`; `TOOL_CATEGORIES = ['generators','images','media','developer','display'] as const`; `TOOL_TAGS` union; `ToolDefinition` fields `id, slug, path, category, tags, icon, featured, isNew, tier: 'bento'|'compact'`. Exports `TOOLS`, `getToolById`, `getToolBySlug`, `getToolRoute`, `getToolSlug`, `isToolSlug`, `isToolId`, `resolveIconName`.
+- `registry.ts` (historical seven-tool snapshot): `TOOL_IDS = ['qr','compress','youtube','md5','crop','resize','dpi'] as const`; `TOOL_SLUGS = ['qr-code','compress-image','youtube-thumbnail','md5-hash','crop-image','resize-image','screen-dpi'] as const`; `TOOL_CATEGORIES = ['generators','images','media','developer','display'] as const`; `TOOL_TAG_IDS` union; `ToolDefinition` fields `id, slug, path, category, tags, icon, featured, isNew, tier: 'bento'|'compact'`. Exports `TOOLS`, `getToolById`, `getToolBySlug`, `getToolRoute`, `getToolSlug`, `isToolSlug`, `isToolId`. Icon mapping lives in `src/components/tools/toolIcons.ts` as `TOOL_ICONS`.
 - `routes.ts`: `PAGE_ROUTE_KEYS = ['home','tools','about','privacy','terms','contact'] as const`; `RouteKey = PageRouteKey | ToolRouteKey`; retains `TOOL_SLUGS`, `isToolSlug`, `getToolRoute`, `getToolSlug`, `toolPath`, `localizePath`, `localizeToolPath`, `getAlternates`, `absoluteUrl`; page paths `/tools/`, `/about/`, `/privacy/`, `/terms/`, `/contact/`.
 - `en.ts`: all keys used by later tasks. New tool prefixes `md5.*`, `crop.*`, `resize.*`, `dpi.*`; `tool.<id>.name|cardDescription|cta`; `category.*`, `tag.*`, `search.*`, `tools.*`, `about.*`, `privacy.*`, `terms.*`, `contact.*`; updated nav/footer/home copy without GitHub/Pages. Reuse existing `compress.format*`, `compress.qualityLabel`, `compress.qualityHint`, `compress.downloadAria`, `compress.removeAria`.
 - `subset.ts`: `getShellMessages(locale): ShellMessages`; `SEARCH_KEY_LIST`, `DIRECTORY_KEY_LIST`, `pickMessages(messages, keys)`. `createTranslator` can accept `Messages`; subsets cast through a helper or widen generic to partial record where needed.
@@ -177,7 +181,7 @@
 
 **Files:**
 - Modify: `src/i18n/locales/*.ts` (29 files)
-- Tooling: `scripts/apply-translations.mjs` (temporary or keep as helper), translation JSON batches outside `src`.
+- Tooling: temporary translation helper and JSON batches outside `src` (not kept in the repository).
 
 **Steps:**
 - [x] Generate missing/changed key set per locale after English is frozen. Dispatch translation batches to subagents in disjoint locale files/JSON; require exact JSON objects, matching placeholders, unchanged brand/technical names.

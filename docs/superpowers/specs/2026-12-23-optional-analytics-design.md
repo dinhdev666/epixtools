@@ -101,7 +101,8 @@ unless explicitly overridden. Build-time environment overrides live in
 
 Changing tags, GA4 IDs, triggers, and conversions happens inside Google Tag
 Manager and does not need a site deploy. Changing or removing the container is
-a one-line environment or `src/config/analytics.ts` change.
+a one-line environment change or default update in `src/lib/analytics/config.ts`
+(resolved at build time by `src/config/analytics.ts`).
 
 With analytics disabled at build time (`PROD=false`, or
 `PUBLIC_ANALYTICS_ENABLED=false`), pages render no banner or footer Privacy

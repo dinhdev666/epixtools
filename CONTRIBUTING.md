@@ -4,7 +4,7 @@ Thanks for helping make small, private tools better. This project is MIT-license
 
 ## Ground rules
 
-1. **Keep processing client-side.** No servers, API routes, ads, accounts, or third-party scripts that receive user content. Optional Google Analytics via Google Tag Manager is consent-gated; follow the analytics rules in `AGENTS.md`.
+1. **Keep processing client-side.** No servers, runtime API routes, ads, accounts, or third-party scripts that receive user content; search indexes are static build-time JSON. Optional Google Analytics via Google Tag Manager is consent-gated; follow the analytics rules in `AGENTS.md`.
 2. **Keep it free and honest.** Do not add fake progress, hidden uploads, or download buttons that can claim success without producing a file.
 3. **YouTube is thumbnails only.** Never add video or audio extraction or bypass restrictions. Use only public `i.ytimg.com` thumbnail endpoints and keep the rights notice visible.
 4. **Respect every locale.** If you add or change an English key, update all 30 catalogs in the same change. Do not leave untranslated fallback text in shipped UI.
@@ -45,7 +45,7 @@ pnpm exec playwright install chromium
 - `src/components/react/` — interactive islands. Keep tool state local; only the small per-page analytics consent store is shared across islands.
 - `src/components/pages/` and `src/components/tools/` — static page composition and shared info sections.
 - `src/i18n/en.ts` — English source dictionary. `src/i18n/locales/` holds the translations.
-- `src/styles/global.css` — tokens, utilities, components, responsive and RTL rules.
+- `src/styles/global.css` plus per-tool CSS files — tokens, utilities, components, responsive and RTL rules.
 - `tests/e2e/` — Playwright tests against the production preview.
 
 ## Changing translations
@@ -57,7 +57,7 @@ node scripts/validate-locales.mjs
 pnpm test tests/unit/i18n.test.ts
 ```
 
-Arabic (`ar`), Egyptian Arabic (`ar-EG`), and Urdu (`ur`) are RTL. Check that new UI wraps and mirrors correctly.
+Arabic (`ar`, `ar-EG`), Urdu (`ur`), Western Punjabi (`pnb`), and Persian (`fa`) are RTL. Check that new UI wraps and mirrors correctly.
 
 ## Detailed tool rules
 
@@ -65,12 +65,12 @@ Arabic (`ar`), Egyptian Arabic (`ar-EG`), and Urdu (`ur`) are RTL. Check that ne
 
 - Four-module quiet zone always. Never let custom colors or logo overlays break the finder patterns.
 - Low contrast warns but still produces the chosen design.
-- A logo forces error correction H; validate PNG/JPEG/WebP data URLs under 2 MB.
+- A logo forces error correction H; validate PNG/JPEG/WebP data URLs up to 2 MiB (2,097,152 bytes).
 - PNG exports 512/1024/2048 px on an on-device canvas; SVG is standalone.
 
 ### Image compressor
 
-- Up to 20 files, 25 MB each; JPEG, PNG, WebP only. Skip invalid files without blocking valid ones.
+- Up to 20 files, 25 MiB each; JPEG, PNG, WebP only. Skip invalid files without blocking valid ones.
 - Quality 40–95, default 82. PNG ignores quality and the UI says so. JPEG fills transparency white; WebP keeps alpha.
 - Never upscale. Same-format, same-size output that is not smaller keeps the original bytes and says so.
 - Process one file at a time; revoke object URLs; surface per-file errors.
@@ -80,6 +80,21 @@ Arabic (`ar`), Egyptian Arabic (`ar-EG`), and Urdu (`ur`) are RTL. Check that ne
 - Accept documented watch/share/embed/live/shorts forms, mobile and music hosts, `youtube-nocookie.com`, and bare 11-character IDs.
 - Reject other hosts. Never fetch video pages, streams, or audio.
 - Probe public sizes with image loads; treat tiny placeholder images as unavailable; fall back to the best available size and explain missing HD.
+
+### QR scanner
+
+- Accept JPG/PNG/WebP images up to 25 MiB, or start the camera only after an explicit click; decode locally with `jsqr` and never upload or store frames.
+- Stop every camera track on match, Stop, reset, source switch, or unmount. Only parsed `http:`/`https:` URLs may become links; other schemes stay inert text. Wi-Fi details are display-only and never auto-join.
+
+### Favicon generator
+
+- Accept JPG/PNG/WebP images up to 25 MiB. Support `contain` with transparent padding and `cover` with a centered crop; do not accept SVG input.
+- Produce real local PNGs at 16, 32, 48, 180, 192, and 512 px, a multi-size `favicon.ico` embedding 16/32/48 PNGs, an HTML snippet, and a ZIP download.
+
+### Base64
+
+- Convert UTF-8 text and local files up to 25 MiB entirely in the browser. Decoding accepts standard and URL-safe alphabets, ASCII whitespace, and omitted padding, but rejects invalid characters/padding and invalid UTF-8 text.
+- Sanitize decoded download filenames and strip path separators/control characters. Base64 is encoding, not encryption; say so in the UI.
 
 ## Quality bar
 
@@ -92,7 +107,7 @@ Before opening a pull request:
 - [ ] `pnpm test:e2e` passes for affected flows (full suite before release).
 - [ ] `node scripts/validate-locales.mjs` passes.
 - [ ] Anyone can complete the changed flow with a keyboard and a screen reader.
-- [ ] Checked at 1440, 1024, 768, and 390 px in light and dark modes, plus an RTL locale when relevant.
+- [ ] Checked at 1440, 1024, 768, 390, and narrow 320/360 px where relevant, in light and dark modes plus an RTL locale.
 
 ## Commit messages
 
@@ -148,7 +163,8 @@ pnpm check:commits
 - Keep each change focused; describe the user-visible effect and testing performed.
 - Include screenshots for visual changes, in light and dark mode where relevant.
 - Do not include secrets, GA4 measurement IDs, credentials, or large binaries. The public GTM container ID is build configuration.
-- CI must pass: commit validation, lint, typecheck, unit tests, build, and Playwright.
+- `main` is protected: open a pull request from a feature branch and wait for CI before merging.
+- CI must pass: commit-message validation, locale validation, lint, typecheck, unit tests, build, and Playwright E2E.
 
 ## Privacy and security
 
