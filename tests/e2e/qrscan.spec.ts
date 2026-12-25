@@ -4,6 +4,7 @@ import type { Locator, Page, Request } from '@playwright/test';
 import QRCode from 'qrcode';
 import type { QRCodeToBufferOptions } from 'qrcode';
 import { buildWifiPayload } from '../../src/lib/qr/payload';
+import { EXPECTED_GTM_URL } from './analytics-support';
 import { expectLayoutFits, fixture } from './support';
 
 const studioFor = (page: Page): Locator =>
@@ -235,6 +236,7 @@ test.describe('QR Code Scanner', () => {
 
     page.off('request', onRequest);
     const unexpected = requests.filter(({ method, url }) => {
+      if (url === EXPECTED_GTM_URL && (method === 'GET' || method === 'HEAD')) return false;
       const local = url.startsWith(origin) || url.startsWith('data:') || url.startsWith('blob:');
       return !local || (method !== 'GET' && method !== 'HEAD');
     });

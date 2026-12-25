@@ -4,21 +4,18 @@ import {
   normalizeGtmContainerId,
   resolveAnalyticsConfig,
 } from '@/lib/analytics/config';
+import { buildGtmScriptUrl, stripSearchTermFromUrl } from '@/lib/analytics/gtm';
 import {
-  CONSENT_STORAGE_KEY,
-  parseConsent,
-  readConsent,
-  storeConsent,
-} from '@/lib/analytics/consent';
-import type { ConsentStorage } from '@/lib/analytics/consent';
-import {
-  buildGtmScriptUrl,
-  getCookieNames,
-  isGoogleAnalyticsCookie,
-  stripSearchTermFromUrl,
-} from '@/lib/analytics/gtm';
+  LEGACY_CONSENT_STORAGE_KEY,
+  NOTICE_ACKNOWLEDGED,
+  NOTICE_STORAGE_KEY,
+  acknowledgeNotice,
+  clearLegacyConsent,
+  isNoticeAcknowledged,
+} from '@/lib/analytics/notice';
+import type { NoticeStorage } from '@/lib/analytics/notice';
 
-function memoryStorage(initial: Record<string, string> = {}): ConsentStorage & {
+function memoryStorage(initial: Record<string, string> = {}): NoticeStorage & {
   data: Map<string, string>;
 } {
   const data = new Map(Object.entries(initial));
@@ -27,6 +24,9 @@ function memoryStorage(initial: Record<string, string> = {}): ConsentStorage & {
     getItem: (key) => data.get(key) ?? null,
     setItem: (key, value) => {
       data.set(key, value);
+    },
+    removeItem: (key) => {
+      data.delete(key);
     },
   };
 }
@@ -105,75 +105,78 @@ describe('analytics configuration', () => {
   });
 });
 
-describe('analytics consent storage', () => {
-  it('accepts only the two explicit persisted values', () => {
-    expect(parseConsent('granted')).toBe('granted');
-    expect(parseConsent('denied')).toBe('denied');
-    for (const value of [null, undefined, '', 'GRANTED', 'true', ' granted', 'accepted']) {
-      expect(parseConsent(value)).toBeUndefined();
+describe('analytics notice acknowledgement storage', () => {
+  it('names the notice key and acknowledgement value explicitly', () => {
+    expect(NOTICE_STORAGE_KEY).toBe('epixtools-analytics-notice');
+    expect(NOTICE_ACKNOWLEDGED).toBe('acknowledged');
+    expect(LEGACY_CONSENT_STORAGE_KEY).toBe('epixtools-analytics-consent');
+  });
+
+  it('accepts only the exact persisted acknowledgement', () => {
+    expect(isNoticeAcknowledged(memoryStorage({ [NOTICE_STORAGE_KEY]: 'acknowledged' }))).toBe(true);
+    for (const value of [null, '', 'ACKNOWLEDGED', ' acknowledged', 'granted', 'denied', 'true']) {
+      expect(isNoticeAcknowledged(memoryStorage(value === null ? {} : { [NOTICE_STORAGE_KEY]: value }))).toBe(
+        false,
+      );
     }
   });
 
-  it('reads and persists choices under one namespaced key without touching other storage', () => {
+  it('persists acknowledgement under its own key without touching other storage', () => {
     const storage = memoryStorage({ 'epixtools-theme': 'dark' });
-    expect(CONSENT_STORAGE_KEY).toBe('epixtools-analytics-consent');
-    expect(readConsent(storage)).toBeUndefined();
-
-    expect(storeConsent(storage, 'granted')).toBe(true);
+    expect(isNoticeAcknowledged(storage)).toBe(false);
+    expect(acknowledgeNotice(storage)).toBe(true);
     expect([...storage.data.entries()]).toEqual([
       ['epixtools-theme', 'dark'],
-      ['epixtools-analytics-consent', 'granted'],
+      ['epixtools-analytics-notice', 'acknowledged'],
     ]);
-    expect(readConsent(storage)).toBe('granted');
-
-    expect(storeConsent(storage, 'denied')).toBe(true);
-    expect(readConsent(storage)).toBe('denied');
+    expect(isNoticeAcknowledged(storage)).toBe(true);
   });
 
-  it('treats unavailable or malformed storage as no consent', () => {
-    expect(readConsent(undefined)).toBeUndefined();
+  it('treats unavailable or malformed storage as not acknowledged', () => {
+    expect(isNoticeAcknowledged(undefined)).toBe(false);
+    expect(acknowledgeNotice(undefined)).toBe(false);
     expect(
-      readConsent({
+      isNoticeAcknowledged({
         getItem: () => {
           throw new DOMException('Storage blocked', 'SecurityError');
         },
         setItem: () => undefined,
       }),
-    ).toBeUndefined();
-    expect(readConsent(memoryStorage({ [CONSENT_STORAGE_KEY]: 'yes' }))).toBeUndefined();
+    ).toBe(false);
   });
 
-  it('reports a failed grant without removing a previously denied choice', () => {
-    const denied = memoryStorage({ [CONSENT_STORAGE_KEY]: 'denied' });
-    const storage: ConsentStorage = {
-      getItem: denied.getItem,
+  it('reports a failed acknowledgement without throwing', () => {
+    const storage: NoticeStorage = {
+      getItem: () => null,
       setItem: () => {
         throw new DOMException('Quota exceeded', 'QuotaExceededError');
       },
     };
-    expect(storeConsent(storage, 'granted')).toBe(false);
-    expect(denied.data.get(CONSENT_STORAGE_KEY)).toBe('denied');
-    expect(storeConsent(undefined, 'granted')).toBe(false);
+    expect(acknowledgeNotice(storage)).toBe(false);
   });
 
-  it('removes an old grant when denial cannot be written', () => {
-    const backing = memoryStorage({ [CONSENT_STORAGE_KEY]: 'granted', 'epixtools-theme': 'light' });
-    const storage: ConsentStorage = {
-      getItem: backing.getItem,
-      setItem: () => {
-        throw new DOMException('Quota exceeded', 'QuotaExceededError');
-      },
-      removeItem: (key) => {
-        backing.data.delete(key);
-      },
-    };
-    expect(storeConsent(storage, 'denied')).toBe(false);
-    expect(readConsent(storage)).toBeUndefined();
-    expect(backing.data.get('epixtools-theme')).toBe('light');
+  it('clears only the retired consent key and tolerates removal failures', () => {
+    const storage = memoryStorage({
+      'epixtools-theme': 'light',
+      [NOTICE_STORAGE_KEY]: 'acknowledged',
+      [LEGACY_CONSENT_STORAGE_KEY]: 'denied',
+    });
+    clearLegacyConsent(storage);
+    expect([...storage.data.keys()]).toEqual(['epixtools-theme', NOTICE_STORAGE_KEY]);
+    clearLegacyConsent(undefined);
+    expect(() =>
+      clearLegacyConsent({
+        getItem: () => null,
+        setItem: () => undefined,
+        removeItem: () => {
+          throw new DOMException('Storage blocked', 'SecurityError');
+        },
+      }),
+    ).not.toThrow();
   });
 });
 
-describe('GTM URL and Google Analytics cookie helpers', () => {
+describe('GTM URL builder', () => {
   it('builds the official GTM loader URL from a validated, normalized container ID', () => {
     expect(buildGtmScriptUrl('gtm-nh2zn8h6')).toBe(
       'https://www.googletagmanager.com/gtm.js?id=GTM-NH2ZN8H6',
@@ -189,54 +192,6 @@ describe('GTM URL and Google Analytics cookie helpers', () => {
       expect(buildGtmScriptUrl(candidate)).toBeNull();
     },
   );
-
-  it('reads unique cookie names from document.cookie syntax', () => {
-    expect(
-      getCookieNames('_ga=GA1.1.123; _gid=GA1.1.456; theme=dark; encoded=a%3Db%3Dc; ; empty='),
-    ).toEqual(['_ga', '_gid', 'theme', 'encoded', 'empty']);
-    expect(getCookieNames('')).toEqual([]);
-  });
-
-  it.each([
-    '_ga',
-    '_ga_2X9ABCDEFG',
-    '_ga_H123456789',
-    '_gid',
-    '_gat',
-    '_gat_gtag_UA_123456_1',
-    '_gcl_au',
-    '_gcl_aw',
-    '_gcl_dc',
-    '_gcl_gs',
-    '_gac_G-ABC123',
-    '__utma',
-    '__utmb',
-    '__utmc',
-    '__utmt',
-    '__utmz',
-    '__utmv',
-    '__utmx',
-    '__utmxx',
-  ])('recognizes first-party Google Analytics cookie %s for scoped cleanup', (name) => {
-    expect(isGoogleAnalyticsCookie(name)).toBe(true);
-  });
-
-  it.each([
-    '',
-    'theme',
-    'epixtools-theme',
-    'epixtools-analytics-consent',
-    'ga',
-    '_ga-',
-    '_gax',
-    '_gatorade',
-    '_gcl_',
-    '_gac_',
-    '__utm',
-    'my_ga_note',
-  ])('leaves unrelated cookie %j alone', (name) => {
-    expect(isGoogleAnalyticsCookie(name)).toBe(false);
-  });
 });
 
 describe('analytics page address sanitization', () => {

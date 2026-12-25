@@ -4,9 +4,9 @@ Thanks for helping make small, private tools better. This project is MIT-license
 
 ## Ground rules
 
-1. **Keep processing client-side.** No servers, runtime API routes, ads, accounts, or third-party scripts that receive user content; search indexes are static build-time JSON. Optional Google Analytics via Google Tag Manager is consent-gated; follow the analytics rules in `AGENTS.md`.
+1. **Keep processing client-side.** No servers, runtime API routes, ads, accounts, or third-party scripts that receive user content; search indexes are static build-time JSON. Google Analytics via Google Tag Manager is always on in production and only explains itself through a single-action notice; follow the analytics rules in `AGENTS.md`.
 2. **Keep it free and honest.** Do not add fake progress, hidden uploads, or download buttons that can claim success without producing a file.
-3. **YouTube is thumbnails only.** Never add video or audio extraction or bypass restrictions. Use only public `i.ytimg.com` thumbnail endpoints and keep the rights notice visible.
+3. **YouTube is thumbnails only.** Never add video or audio extraction or bypass restrictions. Use only public `i.ytimg.com` thumbnail endpoints and keep the rights notice visible near thumbnail results. Keep the sitewide footer and home FAQ free of YouTube disclaimers.
 4. **Respect every locale.** If you add or change an English key, update all 30 catalogs in the same change. Do not leave untranslated fallback text in shipped UI.
 5. **Keep the design coherent.** Warm optical glass, accessible focus states, reduced-motion support, and logical properties for RTL.
 
@@ -42,7 +42,7 @@ pnpm exec playwright install chromium
 ## Where things live
 
 - `src/lib/<tool>/` — pure engine code, tested by `tests/unit/<tool>.test.ts`.
-- `src/components/react/` — interactive islands. Keep tool state local; only the small per-page analytics consent store is shared across islands.
+- `src/components/react/` — interactive islands. Keep tool state local; free-text directory searches stay in the directory island's memory and never enter the URL.
 - `src/components/pages/` and `src/components/tools/` — static page composition and shared info sections.
 - `src/i18n/en.ts` — English source dictionary. `src/i18n/locales/` holds the translations.
 - `src/styles/global.css` plus per-tool CSS files — tokens, utilities, components, responsive and RTL rules.
@@ -182,7 +182,7 @@ chore(merge): merge pull request #123 from fix/example
 
 ## Privacy and security
 
-Never add telemetry beyond the documented, optional consent-gated analytics. Never send files, tool inputs, or directory search terms to analytics. If you discover a security or privacy issue, follow [docs/SECURITY.md](docs/SECURITY.md) instead of opening a public issue with exploit details.
+Never add telemetry beyond the documented, always-on Google Analytics integration. Never send files, tool inputs, or directory search terms to analytics. If you discover a security or privacy issue, follow [docs/SECURITY.md](docs/SECURITY.md) instead of opening a public issue with exploit details.
 
 ## License
 

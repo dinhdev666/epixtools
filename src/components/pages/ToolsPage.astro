@@ -1,5 +1,6 @@
 ---
-import { ChevronRight, House, LayoutGrid, Sparkles } from 'lucide-react';
+import { LayoutGrid, Sparkles } from 'lucide-react';
+import Breadcrumbs from '@/components/astro/Breadcrumbs.astro';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
 import SiteHeader from '@/components/react/SiteHeader';
 import ToolDirectory from '@/components/react/ToolDirectory';
@@ -48,14 +49,7 @@ const jsonLd = [
   <main id="main-content" tabindex="-1">
     <section class="info-hero directory-hero">
       <div class="wrap">
-        <div class="breadcrumbs">
-          <a href={localizePath(locale, 'home')}>
-            <House size={13} strokeWidth={1.9} aria-hidden="true" />
-            {t(locale, 'nav.home')}
-          </a>
-          <ChevronRight className="crumb-sep" size={13} strokeWidth={1.9} aria-hidden="true" />
-          <span class="crumb-current" aria-current="page">{t(locale, 'nav.tools')}</span>
-        </div>
+        <Breadcrumbs locale={locale} current={t(locale, 'nav.tools')} />
         <span class="kicker">
           <LayoutGrid size={15} strokeWidth={1.9} aria-hidden="true" />
           {t(locale, 'tools.eyebrow')}

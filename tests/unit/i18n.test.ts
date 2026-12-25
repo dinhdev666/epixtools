@@ -190,4 +190,41 @@ describe('locale catalogs', () => {
       }
     }
   });
+
+  it('describes always-on Google Analytics truthfully in every catalog', () => {
+    expect(en['analyticsNotice.title']).toBe('This site uses Google Analytics.');
+    expect(en['analyticsNotice.accept']).toBe('Agree');
+    expect(en['analyticsNotice.body']).toBe(
+      'Analytics is always on and helps us understand how the site is used. We never send your files, text, or tool inputs to Google.',
+    );
+    expect(en['analyticsNotice.body']).not.toMatch(/Privacy settings|Allow analytics|Essential only/);
+    expect(en['privacy.analyticsBody']).toContain('automatically on every page view');
+    expect(en['privacy.analyticsBody']).toContain('There is no opt-out control');
+    expect(Object.keys(en).some((key) => key.startsWith('consent.'))).toBe(false);
+
+    for (const code of LOCALE_CODES) {
+      const catalog = catalogs[code] as Record<string, string>;
+      for (const key of ['analyticsNotice.title', 'analyticsNotice.body', 'analyticsNotice.accept']) {
+        expect(catalog[key], `${code}:${key}`).toBeTruthy();
+        if (code !== 'en') {
+          expect(catalog[key], `${code}:${key}`).not.toBe(en[key as keyof typeof en]);
+        }
+      }
+      expect(catalog['analyticsNotice.title'], `${code}: provider`).toContain('Google Analytics');
+      expect(catalog['analyticsNotice.body'], `${code}: Google destination`).toContain('Google');
+      expect(catalog['analyticsNotice.body'], `${code}: concise notice`).not.toContain('EpixTools');
+      expect(catalog['privacy.storageBody'], `${code}: theme key`).toContain('epixtools-theme');
+      expect(catalog['privacy.storageBody'], `${code}: notice key`).toContain('epixtools-analytics-notice');
+      expect(catalog['privacy.storageBody'], `${code}: acknowledgement value`).toContain('acknowledged');
+      expect(catalog['privacy.storageBody'], `${code}: retired key absent`).not.toContain('epixtools-analytics-consent');
+      expect(catalog['privacy.networkBody'], `${code}: YouTube CDN`).toContain('i.ytimg.com');
+      expect(catalog['privacy.analyticsBody'], `${code}: GTM`).toContain('Google Analytics');
+      expect(catalog['privacy.analyticsBody'], `${code}: analytics tag manager`).toContain('Google Tag Manager');
+      expect(catalog['privacy.analyticsBody'], `${code}: cookies`).toContain('_ga');
+      expect(catalog['privacy.analyticsBody'], `${code}: cookie wildcard`).toContain('_ga_*');
+      expect(catalog['terms.thirdPartyBody'], `${code}: third parties`).toContain('YouTube');
+      expect(catalog['privacy.effectiveDate'], `${code}: privacy date`).toContain('2026');
+      expect(catalog['terms.effectiveDate'], `${code}: terms date`).toContain('2026');
+    }
+  });
 });

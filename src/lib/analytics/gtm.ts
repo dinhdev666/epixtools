@@ -9,9 +9,10 @@ export function buildGtmScriptUrl(containerId: string): string | null {
 }
 
 /**
- * Free-text directory searches live in `?q=` only while analytics is not
- * allowed. Returns the relative replacement address, or null when nothing
- * needs changing. Other filters and the fragment are preserved.
+ * Returns the relative address with free-text directory search parameters
+ * removed, or null when nothing needs changing. Other filters and the fragment
+ * are preserved. The boot script normally removes `q` before hydration; the
+ * GTM loader repeats this check before injecting Google.
  */
 export function stripSearchTermFromUrl(href: string): string | null {
   let url: URL;
@@ -30,21 +31,4 @@ export function stripSearchTermFromUrl(href: string): string | null {
   if (!changed) return null;
   const search = url.searchParams.toString();
   return `${url.pathname}${search ? `?${search}` : ''}${url.hash}`;
-}
-
-export function getCookieNames(cookieHeader: string): string[] {
-  const names = cookieHeader.split(';').flatMap((part) => {
-    const separator = part.indexOf('=');
-    const name = (separator === -1 ? part : part.slice(0, separator)).trim();
-    return name ? [name] : [];
-  });
-  return [...new Set(names)];
-}
-
-/** First-party Google Analytics/Ads cookies that EpixTools can read and expire. */
-const GOOGLE_ANALYTICS_COOKIE_PATTERN =
-  /^(?:_ga|_ga_.+|_gid|_gat|_gat_.+|_gcl_.+|_gac_.+|__utm[a-z]+)$/;
-
-export function isGoogleAnalyticsCookie(name: string): boolean {
-  return GOOGLE_ANALYTICS_COOKIE_PATTERN.test(name);
 }

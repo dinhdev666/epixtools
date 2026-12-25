@@ -12,19 +12,26 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     // Existing suites exercise the product, not the first-visit analytics
-    // banner. Seed an explicit denial so Google stays off. analytics.spec.ts
-    // overrides this with fresh storage to test the full consent lifecycle.
+    // notice. Seed acknowledgement so the notice stays hidden; Google Analytics
+    // still loads automatically. Analytics suites override this with fresh storage.
     storageState: {
       cookies: [],
       origins: [
         {
           origin: BASE_URL,
-          localStorage: [{ name: 'epixtools-analytics-consent', value: 'denied' }],
+          localStorage: [{ name: 'epixtools-analytics-notice', value: 'acknowledged' }],
         },
       ],
     },
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // Analytics is always on in production builds. Keep unrelated suites from
+    // contacting real Google hosts; analytics suites intercept these requests.
+    launchOptions: {
+      args: [
+        '--host-resolver-rules=MAP www.googletagmanager.com 127.0.0.1, MAP *.googletagmanager.com 127.0.0.1, MAP *.google-analytics.com 127.0.0.1, MAP *.analytics.google.com 127.0.0.1',
+      ],
+    },
   },
   projects: [
     {

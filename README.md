@@ -21,10 +21,10 @@ Live site: [epixtools.com](https://epixtools.com)
 
 ## Highlights
 
-- **Private by design.** Files and text never leave the device. There is no backend or runtime API; search indexes are emitted as static JSON at build time. No accounts or ads. The optional Google Analytics feature is enabled in production builds, but no Google request is made until explicit consent, and analytics can be switched off from the footer.
+- **Private by design.** Files, text, and tool inputs never leave the device. There is no backend or runtime API; search indexes are emitted as static JSON at build time. No accounts or ads. Production builds enable always-on Google Analytics, which never receives tool inputs or free-text directory searches; a notice explains this and offers a single **Agree** acknowledgement.
 - **Thirty languages.** English, 简体中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Bahasa Indonesia, اردو, Русский, Deutsch, 日本語, Naijá, العربية المصرية, मराठी, తెలుగు, Kiswahili, Türkçe, Hausa, پنجابی, Tagalog, தமிழ், Tiếng Việt, 粵語, 吴语, 한국어, فارسی, Italiano, Basa Jawa. Arabic, Urdu, Western Punjabi, and Persian render right-to-left.
 - **Appearance.** Light, dark, and system modes with a pre-paint theme bootstrap, persisted locally.
-- **Static and fast.** Astro pre-renders every locale and route. React hydrates the header (including quick search, theme and language controls), the optional analytics consent control, the Tools directory on `/tools/`, and the active tool studio.
+- **Static and fast.** Astro pre-renders every locale and route. React hydrates the header (including quick search, theme and language controls), the always-on analytics notice, the Tools directory on `/tools/`, and the active tool studio.
 
 ## Tech stack
 
@@ -49,15 +49,17 @@ pnpm build
 pnpm preview
 ```
 
-## Optional analytics
+## Google Analytics
 
-Production builds enable Google Tag Manager container `GTM-NH2ZN8H6` for Google Analytics, but nothing from Google is requested until a visitor chooses **Allow analytics**; **Essential only**, closing the banner, or ignoring it keeps Google off. The footer **Privacy settings** control reopens the choice. Turning analytics off clears readable first-party Google Analytics cookies and reloads without GTM; open tabs and back-forward-cache restores reconcile with the stored choice. Files, tool inputs, and directory search terms never reach analytics: any free-text `q` search parameter is stripped before GTM loads, later directory searches stay in component memory while analytics is allowed, and every page sends no referrer so a search-bearing URL cannot leak into a later page's analytics. If the GTM script fails to load or the URL cannot be sanitized, the banner reports the failure and offers Retry in place or Turn off; Retry does not reload, while turning analytics off stores `denied` and deliberately reloads without GTM.
+Production builds enable always-on Google Analytics through Google Tag Manager container `GTM-NH2ZN8H6`. GTM loads automatically on page mount; it does not wait for consent or depend on stored values. A short bottom notice explains that analytics is always on and offers a single **Agree** button. Pressing it only hides the notice and stores `epixtools-analytics-notice=acknowledged`; there is no decline, revoke, or footer **Privacy settings** control. The retired `epixtools-analytics-consent` key is ignored and cleared. The Privacy Policy states that visitors who do not agree should not use the site. This always-on design is not a GDPR-style opt-in or opt-out mechanism; operators are responsible for assessing the legal requirements that apply to their audience.
 
-The GA4 measurement ID is intentionally not stored here. In Google Tag Manager, add the Google tag for your GA4 property using its real `G-...` ID, choose the triggers you need, and publish the container. Changes to tags, triggers, conversions, and reports happen in GTM without a site deploy. Only visitors who opt in can appear in reports.
+Files, tool inputs, and free-text directory search terms never reach analytics. An inline boot script captures a shared `?q=` search term into page memory and removes it from the address before hydration or GTM; the Tools directory restores that term into its search field and keeps later free-text queries in component memory only. The loader also rechecks the address before injecting GTM, and every page sends no referrer so a search-bearing URL cannot leak through `document.referrer`. Failed GTM loads remove their script and pending `dataLayer` marker; if the address cannot be sanitized, GTM is not injected.
 
-To rotate or disable the integration, copy `.env.example` to `.env` and set build-time `PUBLIC_GTM_CONTAINER_ID` and/or `PUBLIC_ANALYTICS_ENABLED` (`true` or `false`). For a permanent change, edit the default in `src/lib/analytics/config.ts`. Invalid IDs disable analytics. Development builds are off unless explicitly enabled. `.env` values are public build inputs, not secrets. With `PUBLIC_ANALYTICS_ENABLED=false`, production pages render no analytics UI and never load GTM.
+The GA4 measurement ID is intentionally not stored here. In Google Tag Manager, add the Google tag for your GA4 property using its real `G-...` ID, choose the triggers you need, and publish the container. Changes to tags, triggers, conversions, and reports happen in GTM without a site deploy.
 
-The integration is implemented in `src/lib/analytics/` and `src/components/react/AnalyticsConsent.tsx`. The design rationale and verification matrix live in [the analytics design](docs/superpowers/specs/2026-12-23-optional-analytics-design.md). See [docs/PRIVACY.md](docs/PRIVACY.md) for the data-flow summary.
+To rotate or disable the integration, copy `.env.example` to `.env` and set build-time `PUBLIC_GTM_CONTAINER_ID` and/or `PUBLIC_ANALYTICS_ENABLED` (`true` or `false`). For a permanent change, edit the default in `src/lib/analytics/config.ts`. Invalid IDs disable analytics. Development builds are off unless explicitly enabled. `.env` values are public build inputs, not secrets. With `PUBLIC_ANALYTICS_ENABLED=false`, production pages render no analytics notice and never load GTM.
+
+The integration is implemented in `src/lib/analytics/` and `src/components/react/AnalyticsNotice.tsx`. See [docs/PRIVACY.md](docs/PRIVACY.md) for the data-flow summary. Historical dated analytics design notes under `docs/superpowers/` describe the earlier opt-in model and are not current behavior.
 
 ## Quality checks
 
@@ -77,9 +79,9 @@ Playwright uses local Chrome by default. In CI it uses the bundled Chromium (`pn
 ```text
 src/
   components/
-    astro/      static wrappers (SiteFooter)
+    astro/      shared static components (Breadcrumbs, SiteFooter)
     pages/      HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/      hydrated islands: header/search, language/theme controls, analytics consent, tool directory and ten studios
+    react/      hydrated islands: header/search, language/theme controls, always-on analytics notice, tool directory and ten studios
     tools/      shared how-to, tips, FAQ, privacy and related-tools sections, plus the tool icon map
     ui/         brand mark and decorative art
   config/       site constants and resolved build-time analytics settings
@@ -110,7 +112,7 @@ The site deploys to GitHub Pages with a custom domain.
 
 ## Privacy
 
-All ten tools run in the browser. QR content, images, camera frames, text, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Download thumbnails only when you own them or have permission to use them. EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
+All ten tools run in the browser. QR content, images, camera frames, text, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Its rights notice appears beside the thumbnail results: download only thumbnails you own or have permission to use; EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Contributing
 

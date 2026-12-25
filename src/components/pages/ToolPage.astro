@@ -1,9 +1,6 @@
 ---
-import {
-  ChevronRight,
-  House,
-  ShieldCheck,
-} from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import Breadcrumbs from '@/components/astro/Breadcrumbs.astro';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
 import Base64Studio from '@/components/react/Base64Studio';
 import CropStudio from '@/components/react/CropStudio';
@@ -79,14 +76,7 @@ const jsonLd = [
   <main id="main-content" tabindex="-1">
     <section class="tool-hero">
       <div class="wrap">
-        <div class="breadcrumbs">
-          <a href={localizePath(locale, 'home')}>
-            <House size={13} strokeWidth={1.9} aria-hidden="true" />
-            {t(locale, 'nav.home')}
-          </a>
-          <ChevronRight className="crumb-sep" size={13} strokeWidth={1.9} aria-hidden="true" />
-          <span class="crumb-current" aria-current="page">{name}</span>
-        </div>
+        <Breadcrumbs locale={locale} current={name} />
         <div class="tool-head">
           <div class="tool-head-copy">
             <span class="kicker">

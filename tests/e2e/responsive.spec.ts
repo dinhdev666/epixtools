@@ -237,7 +237,7 @@ test.describe('Responsive layout', () => {
         heroTransition: seconds(hero.transitionDuration),
         buttonTransition: seconds(button.transitionDuration),
         scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
-        delayedEntrances: ['.hero-visual', '.qr-card', '.thumb-card', '.image-card'].map(
+        delayedEntrances: ['.hero-visual'].map(
           (selector) => {
             const style = getComputedStyle(document.querySelector(selector)!);
             return {
@@ -254,7 +254,7 @@ test.describe('Responsive layout', () => {
     expect(motion.heroTransition).toBeLessThan(0.001);
     expect(motion.buttonTransition).toBeLessThan(0.001);
     expect(motion.scrollBehavior).toBe('auto');
-    // Reduced motion must not stagger the hero cards in behind their original delays.
+    // Reduced motion must not hold the hero illustration behind its original 120 ms delay.
     for (const entrance of motion.delayedEntrances) {
       expect(entrance.delay, `${entrance.selector} delay`).toBeLessThan(0.001);
       expect(entrance.duration, `${entrance.selector} duration`).toBeLessThan(0.001);

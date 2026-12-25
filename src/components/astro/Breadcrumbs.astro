@@ -1,0 +1,22 @@
+---
+import { ChevronRight, House } from 'lucide-react';
+import { t } from '@/i18n';
+import type { LocaleCode } from '@/i18n/config';
+import { localizePath } from '@/lib/routes';
+
+interface Props {
+  locale: LocaleCode;
+  current: string;
+}
+
+const { locale, current } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label={t(locale, 'nav.breadcrumb')}>
+  <a class="crumb-home" href={localizePath(locale, 'home')}>
+    <House size={14} strokeWidth={2} aria-hidden="true" />
+    <span class="crumb-label">{t(locale, 'nav.home')}</span>
+  </a>
+  <ChevronRight className="crumb-sep" size={14} strokeWidth={2} aria-hidden="true" />
+  <span class="crumb-current" aria-current="page">{current}</span>
+</nav>

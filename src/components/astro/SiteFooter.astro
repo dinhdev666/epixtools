@@ -1,7 +1,6 @@
 ---
 import { Heart } from 'lucide-react';
 import Brand from '@/components/ui/Brand';
-import { ANALYTICS } from '@/config/analytics';
 import { DONATE_URL } from '@/config/site';
 import { getLocale } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
@@ -59,13 +58,6 @@ const dir = getLocale(locale).dir;
               {t(locale, 'nav.privacy')}
             </a>
           </li>
-          {ANALYTICS.enabled && (
-            <li>
-              <button class="footer-link footer-analytics-button" type="button" data-analytics-preferences>
-                {t(locale, 'consent.settings')}
-              </button>
-            </li>
-          )}
           <li>
             <a class="footer-link" href={localizePath(locale, 'terms')}>
               {t(locale, 'nav.terms')}
@@ -83,6 +75,5 @@ const dir = getLocale(locale).dir;
       <span>{t(locale, 'footer.rights', { year })}</span>
       <span>{t(locale, 'footer.staticNote')}</span>
     </div>
-    <p class="footer-disclaimer">{t(locale, 'footer.disclaimer')}</p>
   </div>
 </footer>

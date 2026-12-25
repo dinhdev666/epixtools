@@ -1,25 +1,19 @@
 ---
 import {
   AppWindow,
-  ArrowDown,
   ArrowRight,
   Check,
   CircleHelp,
-  Clapperboard,
   CloudOff,
   Download,
   EyeOff,
   FileImage,
-  ImageDown,
   Info,
   Languages,
   LayoutGrid,
-  MonitorPlay,
+  LockKeyhole,
   MousePointerClick,
-  Play,
   Plus,
-  QrCode,
-  ScanLine,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -28,16 +22,11 @@ import {
 } from 'lucide-react';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
 import SiteHeader from '@/components/react/SiteHeader';
-import { TOOL_ICONS } from '@/components/tools/toolIcons';
-import ThumbnailArt from '@/components/ui/ThumbnailArt.astro';
 import { LOCALES } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
 import { t } from '@/i18n';
 import { getShellMessages } from '@/i18n/subset';
-import { renderQrSvg } from '@/lib/qr/render';
 import { localizePath } from '@/lib/routes';
-import { toolMetaKey } from '@/lib/tools/catalog';
-import { TOOLS } from '@/lib/tools/registry';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 interface Props {
@@ -47,33 +36,12 @@ interface Props {
 const { locale } = Astro.props;
 const shellMessages = getShellMessages(locale);
 const site = Astro.site ?? new URL('https://epixtools.com');
-const newTools = TOOLS.filter((tool) => tool.isNew);
-const moreTools = TOOLS.filter((tool) => tool.tier === 'compact' && !tool.isNew);
-
-const heroQr = renderQrSvg({
-  content: 'https://epixtools.com',
-  shape: 'rounded',
-  errorCorrectionLevel: 'Q',
-  foreground: '#10241f',
-  background: '#ffffff',
-  label: t(locale, 'home.deckQrLabel'),
-}).svg;
-
-const cardQr = renderQrSvg({
-  content: 'https://epixtools.com',
-  shape: 'rounded',
-  errorCorrectionLevel: 'Q',
-  foreground: '#0c4a36',
-  background: '#ffffff',
-  label: t(locale, 'home.toolQrVisual'),
-}).svg;
 
 const homeFaqs = [
   ['home.faqFreeQ', 'home.faqFreeA'],
   ['home.faqUploadQ', 'home.faqUploadA'],
   ['home.faqSignupQ', 'home.faqSignupA'],
   ['home.faqDeviceQ', 'home.faqDeviceA'],
-  ['home.faqYoutubeQ', 'home.faqYoutubeA'],
 ] as const;
 
 const jsonLd = [
@@ -118,9 +86,9 @@ const jsonLd = [
           </h1>
           <p class="hero-description">{t(locale, 'home.heroDescription')}</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="#tools">
+            <a class="btn btn-primary btn-lg" href={localizePath(locale, 'tools')}>
+              <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
               {t(locale, 'home.heroPrimary')}
-              <ArrowDown size={17} strokeWidth={2} aria-hidden="true" />
             </a>
             <a class="btn btn-secondary btn-lg" href="#privacy">
               <ShieldCheck size={17} strokeWidth={1.9} aria-hidden="true" />
@@ -134,266 +102,42 @@ const jsonLd = [
           </ul>
         </div>
 
-        <div class="hero-visual">
-          <div class="hero-deck">
-            <div class="deck-card qr-card glass-strong">
-              <div class="qr-card-head">
-                <span class="live-dot" aria-hidden="true"></span>
-                {t(locale, 'home.deckQrLabel')}
-              </div>
-              <div class="qr-surface" set:html={heroQr} />
-              <p class="qr-caption">
-                <ScanLine size={14} strokeWidth={1.9} aria-hidden="true" />
-                {t(locale, 'home.deckQrCaption')}
-              </p>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-browser glass-strong">
+            <div class="hero-browser-bar">
+              <span class="hero-browser-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+              </span>
+              <span class="hero-address">
+                <LockKeyhole size={12} strokeWidth={2} />
+                epixtools.com
+              </span>
             </div>
-
-            <div class="deck-card thumb-card glass-strong">
-              <div class="thumb-frame">
-                <ThumbnailArt uid="home-hero-thumb" />
-                <span class="thumb-badge">
-                  <Play size={8} fill="currentColor" aria-hidden="true" />
-                  {t(locale, 'home.deckThumbCaption')}
-                </span>
-                <span class="thumb-play" aria-hidden="true">
-                  <Play size={14} fill="currentColor" strokeWidth={1.5} />
+            <div class="hero-browser-body">
+              <div class="hero-shield">
+                <span class="hero-shield-core">
+                  <ShieldCheck size={42} strokeWidth={1.6} />
                 </span>
               </div>
-              <p class="thumb-card-title">
-                <Clapperboard size={14} strokeWidth={1.8} aria-hidden="true" />
-                {t(locale, 'home.deckThumbTitle')}
-              </p>
+              <div class="hero-tile-grid">
+                <span class="hero-tile hero-tile-warm"><Sparkles size={21} strokeWidth={1.8} /></span>
+                <span class="hero-tile hero-tile-jade"><SlidersHorizontal size={21} strokeWidth={1.8} /></span>
+                <span class="hero-tile hero-tile-blue"><Languages size={21} strokeWidth={1.8} /></span>
+                <span class="hero-tile hero-tile-sand"><LayoutGrid size={21} strokeWidth={1.8} /></span>
+              </div>
             </div>
-
-            <div class="deck-card image-card glass-strong">
-              <div class="deck-card-head">
-                <span class="deck-icon" aria-hidden="true">
-                  <ImageDown size={16} strokeWidth={1.9} />
-                </span>
-                {t(locale, 'home.deckCompressTitle')}
-              </div>
-              <div class="compress-compare">
-                <div class="compare-col">
-                  <div class="compare-tile" aria-hidden="true"></div>
-                  <span class="compare-label">{t(locale, 'home.deckCompressBefore')}</span>
-                  <span class="size-bar" aria-hidden="true"><span></span></span>
-                </div>
-                <span class="compare-arrow" aria-hidden="true">
-                  <ArrowRight className="flip-rtl" size={14} strokeWidth={1.9} />
-                </span>
-                <div class="compare-col">
-                  <div class="compare-tile compare-tile-after" aria-hidden="true"></div>
-                  <span class="compare-label">{t(locale, 'home.deckCompressAfter')}</span>
-                  <span class="size-bar size-bar-after" aria-hidden="true"><span></span></span>
-                </div>
-              </div>
-              <p class="image-card-caption">{t(locale, 'home.deckCompressCaption')}</p>
+            <div class="hero-browser-foot">
+              <span class="hero-foot-dot"></span>
+              <span class="hero-foot-line"></span>
+              <span class="hero-foot-line hero-foot-line-short"></span>
             </div>
           </div>
-          <p class="deck-note">{t(locale, 'home.deckExampleNote')}</p>
+          <span class="hero-float hero-float-cloud"><CloudOff size={19} strokeWidth={1.9} /></span>
+          <span class="hero-float hero-float-zap"><Zap size={19} strokeWidth={1.9} /></span>
+          <span class="hero-float hero-float-check"><Check size={19} strokeWidth={2.2} /></span>
         </div>
-      </div>
-    </section>
-
-    <!-- Toolbox -->
-    <section id="tools" class="section tools-section" aria-labelledby="tools-title">
-      <div class="wrap">
-        <header class="tools-head">
-          <div>
-            <span class="kicker">
-              <Sparkles size={15} strokeWidth={1.9} aria-hidden="true" />
-              {t(locale, 'home.toolsKicker')}
-            </span>
-            <h2 id="tools-title" class="section-title">{t(locale, 'home.toolsTitle')}</h2>
-          </div>
-          <p class="section-lead">{t(locale, 'home.toolsIntro')}</p>
-        </header>
-
-        <div class="tools-grid">
-          <a class="tool-card tool-card-wide tool-card-qr glass" href={localizePath(locale, 'qr')}>
-            <div class="tool-content">
-              <span class="tool-icon" aria-hidden="true">
-                <QrCode size={23} strokeWidth={1.8} />
-              </span>
-              <h3 class="tool-title">{t(locale, 'tool.qr.name')}</h3>
-              <p class="tool-desc">{t(locale, 'tool.qr.cardDescription')}</p>
-              <div class="tool-meta">
-                <span class="meta-chip">{t(locale, 'home.toolQrMeta1')}</span>
-                <span class="meta-chip">{t(locale, 'home.toolQrMeta2')}</span>
-              </div>
-              <span class="tool-card-cta">
-                {t(locale, 'tool.qr.cta')}
-                <span class="cta-circle" aria-hidden="true">
-                  <ArrowRight className="flip-rtl" size={17} strokeWidth={1.9} />
-                </span>
-              </span>
-            </div>
-            <div class="tool-visual qr-showcase" aria-hidden="true">
-              <span class="qr-stage-orbit"></span>
-              <span class="qr-tile-back"></span>
-              <div class="qr-tile" set:html={cardQr} />
-              <span class="scan-badge">
-                <ScanLine size={14} strokeWidth={1.9} />
-                {t(locale, 'home.toolQrVisual')}
-              </span>
-            </div>
-          </a>
-
-          <a class="tool-card tool-card-compress glass" href={localizePath(locale, 'compress')}>
-            <div class="tool-visual compress-stage" aria-hidden="true">
-              <div class="compress-showcase">
-                <div class="showcase-photo showcase-photo-before">
-                  <ThumbnailArt uid="home-compress-before" />
-                  <span class="showcase-badge">{t(locale, 'home.deckCompressBefore')}</span>
-                </div>
-                <span class="showcase-arrow">
-                  <ArrowRight className="flip-rtl" size={16} strokeWidth={1.9} />
-                </span>
-                <div class="showcase-photo showcase-photo-after">
-                  <ThumbnailArt uid="home-compress-after" />
-                  <span class="showcase-badge showcase-badge-after">{t(locale, 'home.deckCompressAfter')}</span>
-                </div>
-              </div>
-            </div>
-            <div class="tool-content">
-              <span class="tool-icon" aria-hidden="true">
-                <ImageDown size={23} strokeWidth={1.8} />
-              </span>
-              <h3 class="tool-title">{t(locale, 'tool.compress.name')}</h3>
-              <p class="tool-desc">{t(locale, 'tool.compress.cardDescription')}</p>
-              <div class="tool-meta">
-                <span class="meta-chip">{t(locale, 'home.toolCompressMeta1')}</span>
-                <span class="meta-chip">{t(locale, 'home.toolCompressMeta2')}</span>
-              </div>
-              <span class="tool-card-cta">
-                {t(locale, 'tool.compress.cta')}
-                <span class="cta-circle" aria-hidden="true">
-                  <ArrowRight className="flip-rtl" size={17} strokeWidth={1.9} />
-                </span>
-              </span>
-            </div>
-          </a>
-
-          <a class="tool-card tool-card-youtube glass" href={localizePath(locale, 'youtube')}>
-            <div class="tool-visual youtube-stage" aria-hidden="true">
-              <div class="video-showcase">
-                <ThumbnailArt uid="home-youtube" />
-                <span class="thumb-badge">
-                  <MonitorPlay size={10} strokeWidth={1.8} />
-                  {t(locale, 'home.deckThumbCaption')}
-                </span>
-                <span class="thumb-play">
-                  <Play size={15} fill="currentColor" strokeWidth={1.5} />
-                </span>
-              </div>
-              <div class="quality-row">
-                <span class="quality-chip">{t(locale, 'youtube.qualityHd')}</span>
-                <span class="quality-chip">{t(locale, 'youtube.qualitySd')}</span>
-                <span class="quality-chip">{t(locale, 'youtube.qualityHq')}</span>
-                <span class="quality-chip">{t(locale, 'youtube.qualityMq')}</span>
-              </div>
-            </div>
-            <div class="tool-content">
-              <span class="tool-icon" aria-hidden="true">
-                <Clapperboard size={23} strokeWidth={1.8} />
-              </span>
-              <h3 class="tool-title">{t(locale, 'tool.youtube.name')}</h3>
-              <p class="tool-desc">{t(locale, 'tool.youtube.cardDescription')}</p>
-              <div class="tool-meta">
-                <span class="meta-chip">{t(locale, 'home.toolYoutubeMeta1')}</span>
-                <span class="meta-chip">{t(locale, 'home.toolYoutubeMeta2')}</span>
-              </div>
-              <span class="tool-card-cta">
-                {t(locale, 'tool.youtube.cta')}
-                <span class="cta-circle" aria-hidden="true">
-                  <ArrowRight className="flip-rtl" size={17} strokeWidth={1.9} />
-                </span>
-              </span>
-            </div>
-          </a>
-        </div>
-
-        {newTools.length > 0 && (
-          <div class="home-new-tools">
-            <header class="home-new-head">
-              <div>
-                <span class="kicker">
-                  <Sparkles size={15} strokeWidth={1.9} aria-hidden="true" />
-                  {t(locale, 'home.newToolsKicker')}
-                </span>
-                <h3 class="home-new-title">{t(locale, 'home.newToolsTitle')}</h3>
-                <p class="home-new-intro">{t(locale, 'home.newToolsIntro')}</p>
-              </div>
-              <a class="btn btn-secondary home-browse-all" href={localizePath(locale, 'tools')}>
-                <LayoutGrid size={17} strokeWidth={1.8} aria-hidden="true" />
-                {t(locale, 'home.browseAll')}
-              </a>
-            </header>
-            <div class="home-new-grid">
-              {newTools.map((tool) => {
-                const Icon = TOOL_ICONS[tool.icon];
-                return (
-                  <a
-                    class="tool-card new-tool-card glass"
-                    href={localizePath(locale, tool.id)}
-                    data-tool={tool.id}
-                  >
-                    <div class="new-tool-top">
-                      <span class="tool-icon" aria-hidden="true">
-                        <Icon size={22} strokeWidth={1.8} />
-                      </span>
-                      <span class="new-badge">{t(locale, 'tools.new')}</span>
-                    </div>
-                    <h4 class="tool-title">{t(locale, toolMetaKey(tool.id, 'name'))}</h4>
-                    <p class="tool-desc">{t(locale, toolMetaKey(tool.id, 'cardDescription'))}</p>
-                    <span class="tool-card-cta">
-                      {t(locale, toolMetaKey(tool.id, 'cta'))}
-                      <span class="cta-circle" aria-hidden="true">
-                        <ArrowRight className="flip-rtl" size={16} strokeWidth={1.9} />
-                      </span>
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {moreTools.length > 0 && (
-          <div class="home-more-tools">
-            <header class="home-new-head">
-              <div>
-                <h3 class="home-new-title">{t(locale, 'tool.moreTitle')}</h3>
-              </div>
-            </header>
-            <div class="home-more-grid">
-              {moreTools.map((tool) => {
-                const Icon = TOOL_ICONS[tool.icon];
-                return (
-                  <a
-                    class="tool-card new-tool-card glass"
-                    href={localizePath(locale, tool.id)}
-                    data-tool={tool.id}
-                  >
-                    <div class="new-tool-top">
-                      <span class="tool-icon" aria-hidden="true">
-                        <Icon size={22} strokeWidth={1.8} />
-                      </span>
-                    </div>
-                    <h4 class="tool-title">{t(locale, toolMetaKey(tool.id, 'name'))}</h4>
-                    <p class="tool-desc">{t(locale, toolMetaKey(tool.id, 'cardDescription'))}</p>
-                    <span class="tool-card-cta">
-                      {t(locale, toolMetaKey(tool.id, 'cta'))}
-                      <span class="cta-circle" aria-hidden="true">
-                        <ArrowRight className="flip-rtl" size={16} strokeWidth={1.9} />
-                      </span>
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </section>
 
@@ -408,10 +152,6 @@ const jsonLd = [
             </span>
             <h2 id="privacy-title" class="section-title">{t(locale, 'home.privacyTitle')}</h2>
             <p class="privacy-body">{t(locale, 'home.privacyBody')}</p>
-            <p class="privacy-youtube">
-              <Info size={16} strokeWidth={1.9} aria-hidden="true" />
-              <span>{t(locale, 'home.privacyYoutube')}</span>
-            </p>
             <ul class="privacy-points">
               <li class="privacy-point">
                 <span class="point-icon" aria-hidden="true"><CloudOff size={18} strokeWidth={1.9} /></span>
@@ -626,9 +366,9 @@ const jsonLd = [
               <LayoutGrid size={18} strokeWidth={1.9} aria-hidden="true" />
               {t(locale, 'home.closePrimary')}
             </a>
-            <a class="btn btn-secondary btn-lg" href={localizePath(locale, 'qr')}>
-              <QrCode size={17} strokeWidth={1.9} aria-hidden="true" />
-              {t(locale, 'home.closeSecondary')}
+            <a class="btn btn-secondary btn-lg" href="#privacy">
+              <ShieldCheck size={17} strokeWidth={1.9} aria-hidden="true" />
+              {t(locale, 'home.heroSecondary')}
             </a>
           </div>
         </div>

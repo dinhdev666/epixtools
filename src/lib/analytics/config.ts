@@ -27,9 +27,9 @@ function readBooleanFlag(value: string | undefined): boolean | undefined {
 }
 
 /**
- * Production builds load analytics only after explicit consent; development
- * builds stay opt-in via PUBLIC_ANALYTICS_ENABLED=true. An invalid container ID
- * always disables analytics rather than guessing at a destination.
+ * Production builds enable always-on Google Analytics; development builds stay
+ * off unless explicitly enabled via PUBLIC_ANALYTICS_ENABLED=true. An invalid
+ * container ID always disables analytics rather than guessing at a destination.
  */
 export function resolveAnalyticsConfig(env: AnalyticsEnvironment): AnalyticsConfig {
   const requested = readBooleanFlag(env.PUBLIC_ANALYTICS_ENABLED) ?? env.PROD === true;

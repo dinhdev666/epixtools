@@ -1,12 +1,14 @@
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
-export const ANALYTICS_CONSENT_KEY = 'epixtools-analytics-consent';
+export const ANALYTICS_NOTICE_KEY = 'epixtools-analytics-notice';
+export const LEGACY_CONSENT_KEY = 'epixtools-analytics-consent';
 export const EXPECTED_GTM_URL = 'https://www.googletagmanager.com/gtm.js?id=GTM-NH2ZN8H6';
 
 /**
- * Fresh visitors have no stored consent. Existing unrelated suites opt out via
- * playwright.config.ts so their pages are not covered by the first-visit banner.
+ * Analytics suites start as fresh visitors with no stored acknowledgement.
+ * Existing unrelated suites seed the acknowledged value in playwright.config.ts
+ * so only the notice is hidden; Google Analytics still loads in every suite.
  */
 export const EMPTY_STORAGE_STATE = { cookies: [], origins: [] };
 
@@ -50,12 +52,8 @@ export async function probeGoogle(
   return probe;
 }
 
-export function consentBanner(page: Page): Locator {
-  return page.locator('[data-analytics-consent-banner]');
-}
-
-export function footerPrivacySettings(page: Page): Locator {
-  return page.locator('.site-footer [data-analytics-preferences]');
+export function analyticsNotice(page: Page): Locator {
+  return page.locator('[data-analytics-notice]');
 }
 
 export function pageRuns(page: Page): Promise<number> {

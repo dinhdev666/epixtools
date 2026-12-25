@@ -1,14 +1,13 @@
 ---
 import {
   ArrowRight,
-  ChevronRight,
   Heart,
-  House,
   Info,
   Mail,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import Breadcrumbs from '@/components/astro/Breadcrumbs.astro';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
 import SiteHeader from '@/components/react/SiteHeader';
 import { CONTACT_EMAIL, DONATE_URL, SITE_URL } from '@/config/site';
@@ -82,14 +81,7 @@ const termsSections = [
   <main id="main-content" tabindex="-1">
     <section class="info-hero">
       <div class="wrap">
-        <div class="breadcrumbs">
-          <a href={localizePath(locale, 'home')}>
-            <House size={13} strokeWidth={1.9} aria-hidden="true" />
-            {t(locale, 'nav.home')}
-          </a>
-          <ChevronRight className="crumb-sep" size={13} strokeWidth={1.9} aria-hidden="true" />
-          <span class="crumb-current" aria-current="page">{pageTitle}</span>
-        </div>
+        <Breadcrumbs locale={locale} current={pageTitle} />
         <span class="kicker">
           {route === 'about' && <Sparkles size={15} strokeWidth={1.9} aria-hidden="true" />}
           {route === 'contact' && <Mail size={15} strokeWidth={1.9} aria-hidden="true" />}

@@ -143,6 +143,9 @@ test.describe('YouTube Thumbnail Downloader', () => {
     await expect(studio.locator('.youtube-notice')).toContainText(
       'Download only thumbnails you own or have permission to use.',
     );
+    await expect(studio.locator('.youtube-notice')).toContainText(
+      'EpixTools is not affiliated with YouTube.',
+    );
 
     await sd.click();
     await expect(sd).toHaveAttribute('aria-pressed', 'true');

@@ -2,7 +2,13 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { LOCALE_CODES } from '../../src/i18n/config';
 import de from '../../src/i18n/locales/de';
-import { EMPTY_STORAGE_STATE, consentBanner, footerPrivacySettings, probeGoogle } from './analytics-support';
+import {
+  ANALYTICS_NOTICE_KEY,
+  EMPTY_STORAGE_STATE,
+  EXPECTED_GTM_URL,
+  analyticsNotice,
+  probeGoogle,
+} from './analytics-support';
 import { expectLayoutFits, waitForIslandHydration } from './support';
 
 test.use({ storageState: EMPTY_STORAGE_STATE });
@@ -21,7 +27,7 @@ interface BannerGeometry {
 }
 
 async function bannerGeometry(page: Page): Promise<BannerGeometry> {
-  const banner = consentBanner(page);
+  const banner = analyticsNotice(page);
   await expect(banner).toBeVisible();
   const metrics = await banner.evaluate((element) => {
     const rect = element.getBoundingClientRect();
@@ -54,7 +60,7 @@ function expectContained(metrics: BannerGeometry, label: string): void {
     metrics.clientWidth + 1,
   );
   expect(metrics.docOverflow, `${label}: document overflow`).toBe(false);
-  expect(metrics.buttons.length, `${label}: three controls`).toBe(3);
+  expect(metrics.buttons.length, `${label}: one Agree control`).toBe(1);
   for (const [index, box] of metrics.buttons.entries()) {
     // 2.5rem is 40px; allow floating-point subpixel rounding from the entrance transform.
     expect(box.width, `${label}: button ${index} width`).toBeGreaterThanOrEqual(39.5);
@@ -66,8 +72,8 @@ function expectContained(metrics: BannerGeometry, label: string): void {
   }
 }
 
-test.describe('Analytics consent layout', () => {
-  test('every locale keeps the first-visit banner controls readable and contained at 390px and 320px', async ({
+test.describe('Always-on analytics notice layout', () => {
+  test('every locale keeps the first-visit notice and Agree control readable and contained at 390px and 320px', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -77,12 +83,13 @@ test.describe('Analytics consent layout', () => {
       for (const code of LOCALE_CODES) {
         const path = code === 'en' ? '/' : `/${code}/`;
         await page.goto(path, { waitUntil: 'load' });
-        await expect(page.locator('html')).toHaveAttribute('data-analytics-consent', 'undecided');
+        await expect(page.locator('html')).toHaveAttribute('data-analytics-banner', 'open');
         await expectLayoutFits(page);
         expectContained(await bannerGeometry(page), `${code} at ${width}px`);
       }
     }
-    expect(google.externalRequests).toEqual([]);
+    expect(google.externalRequests.length).toBeGreaterThan(0);
+    expect(google.externalRequests.every((url) => url === EXPECTED_GTM_URL)).toBe(true);
   });
 
   test('desktop and tablet widths keep the banner clear of RTL and verbose copy', async ({ page }) => {
@@ -92,55 +99,58 @@ test.describe('Analytics consent layout', () => {
       await page.setViewportSize({ width, height: 900 });
       for (const path of ['/', '/de/', '/ar/', '/vi/']) {
         await page.goto(path, { waitUntil: 'load' });
-        await expect(consentBanner(page)).toBeVisible();
+        await expect(analyticsNotice(page)).toBeVisible();
         await expectLayoutFits(page);
         expectContained(await bannerGeometry(page), `${path} at ${width}px`);
       }
     }
   });
 
-  test('reserves document space so footer privacy settings can scroll above the open banner', async ({
+  test('reserves document space so the footer bottom can scroll above the open notice', async ({
     page,
   }) => {
     await probeGoogle(page);
     await page.setViewportSize({ width: 320, height: 820 });
     await page.goto('/de/');
-    await expect(consentBanner(page)).toBeVisible();
+    await expect(analyticsNotice(page)).toBeVisible();
     await page.waitForTimeout(350);
     const spacing = await page.evaluate(() => {
       window.scrollTo({ top: document.documentElement.scrollHeight, left: 0, behavior: 'instant' });
-      const banner = document.querySelector<HTMLElement>('[data-analytics-consent-banner]')!;
-      const footerButton = document.querySelector<HTMLElement>('.site-footer [data-analytics-preferences]')!;
-      const disclaimer = document.querySelector<HTMLElement>('.footer-disclaimer')!;
-      const bannerRect = banner.getBoundingClientRect();
-      const buttonRect = footerButton.getBoundingClientRect();
-      const disclaimerRect = disclaimer.getBoundingClientRect();
+      const notice = document.querySelector<HTMLElement>('[data-analytics-notice]')!;
+      const footerEnd = document.querySelector<HTMLElement>('.site-footer .footer-bottom')!;
+      const privacyLink = document.querySelector<HTMLElement>('.site-footer a[href="/de/privacy/"]')!;
+      const noticeRect = notice.getBoundingClientRect();
+      const footerEndRect = footerEnd.getBoundingClientRect();
+      const privacyRect = privacyLink.getBoundingClientRect();
       return {
         reserved: Number.parseFloat(getComputedStyle(document.body).paddingBlockEnd),
-        bannerHeight: bannerRect.height,
-        bannerTop: bannerRect.top,
-        footerBottom: buttonRect.bottom,
-        disclaimerBottom: disclaimerRect.bottom,
+        noticeHeight: noticeRect.height,
+        noticeTop: noticeRect.top,
+        footerEndBottom: footerEndRect.bottom,
         viewportHeight: window.innerHeight,
-        footerVisible: buttonRect.top >= 0 && buttonRect.bottom <= window.innerHeight,
+        footerEndVisible: footerEndRect.top >= 0 && footerEndRect.bottom <= window.innerHeight,
+        privacyLinkVisible: privacyRect.top >= 0 && privacyRect.bottom <= window.innerHeight,
         rootOpen: document.documentElement.getAttribute('data-analytics-banner'),
       };
     });
     expect(spacing.rootOpen).toBe('open');
-    expect(spacing.reserved).toBeGreaterThanOrEqual(spacing.bannerHeight + 20);
-    expect(spacing.footerVisible).toBe(true);
-    expect(spacing.footerBottom).toBeLessThanOrEqual(spacing.bannerTop + 0.5);
-    expect(spacing.disclaimerBottom).toBeLessThanOrEqual(spacing.bannerTop + 0.5);
+    expect(spacing.reserved).toBeGreaterThanOrEqual(spacing.noticeHeight + 20);
+    expect(spacing.footerEndVisible).toBe(true);
+    expect(spacing.privacyLinkVisible).toBe(true);
+    expect(spacing.footerEndBottom).toBeLessThanOrEqual(spacing.noticeTop + 0.5);
 
-    // The reserved space disappears again when the visitor dismisses the banner.
-    await consentBanner(page).getByRole('button', { name: de['common.close'], exact: true }).click();
-    await expect(consentBanner(page)).toHaveCount(0);
-    await expect(footerPrivacySettings(page)).toBeVisible();
+    // The reserved space disappears again when the visitor acknowledges the notice.
+    await analyticsNotice(page)
+      .getByRole('button', { name: de['analyticsNotice.accept'], exact: true })
+      .click();
+    await expect(analyticsNotice(page)).toHaveCount(0);
+    await expect(page.locator('.site-footer a[href="/de/privacy/"]')).toBeVisible();
+    await expect(page.locator('.site-footer [data-analytics-preferences]')).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveAttribute('data-analytics-banner', 'open');
     expect(await page.evaluate(() => getComputedStyle(document.body).paddingBlockEnd)).toBe('0px');
   });
 
-  test('first-visit banner sits below header popovers and never blocks search or navigation', async ({
+  test('first-visit notice sits below header popovers and never blocks search or navigation', async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -154,7 +164,7 @@ test.describe('Analytics consent layout', () => {
       const where = `${width}x${height}`;
       await page.setViewportSize({ width, height });
       await page.goto('/', { waitUntil: 'load' });
-      await expect(consentBanner(page), `banner for ${where}`).toBeVisible();
+      await expect(analyticsNotice(page), `notice for ${where}`).toBeVisible();
       await waitForIslandHydration(page, '.header-search-button');
 
       // The lower results and footer sit where the banner paints on a first visit.
@@ -168,7 +178,7 @@ test.describe('Analytics consent layout', () => {
       await expect(page).toHaveURL(new RegExp(`${resultHref!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
 
       await page.goto('/', { waitUntil: 'load' });
-      await expect(consentBanner(page), `banner after search for ${where}`).toBeVisible();
+      await expect(analyticsNotice(page), `notice after search for ${where}`).toBeVisible();
       await waitForIslandHydration(page, '.lang-button');
       await page.locator('.lang-button').click();
       await expect(page.locator('.lang-panel')).toBeVisible();
@@ -176,7 +186,7 @@ test.describe('Analytics consent layout', () => {
       await expect(page).toHaveURL(/\/es\/$/);
 
       await page.goto('/', { waitUntil: 'load' });
-      await expect(consentBanner(page), `banner before appearance menu for ${where}`).toBeVisible();
+      await expect(analyticsNotice(page), `notice before appearance menu for ${where}`).toBeVisible();
       await waitForIslandHydration(page, '.theme-button');
       await page.locator('.theme-button').click();
       await expect(page.locator('.theme-menu')).toBeVisible();
@@ -187,15 +197,13 @@ test.describe('Analytics consent layout', () => {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
       await page.goto('/', { waitUntil: 'load' });
-      await expect(consentBanner(page), `banner before mobile menu for ${where}`).toBeVisible();
+      await expect(analyticsNotice(page), `notice before mobile menu for ${where}`).toBeVisible();
       await waitForIslandHydration(page, '.menu-toggle');
       await page.locator('.menu-toggle').click();
       await expect(page.locator('.mobile-panel')).toBeVisible();
       await page.locator('.mobile-link[href="/terms/"]').click({ timeout: 2500 });
       await expect(page).toHaveURL(/\/terms\/$/);
     }
-    expect(await page.evaluate(() => localStorage.getItem('epixtools-analytics-consent'))).not.toBe(
-      'granted',
-    );
+    expect(await page.evaluate((key) => localStorage.getItem(key), ANALYTICS_NOTICE_KEY)).toBeNull();
   });
 });

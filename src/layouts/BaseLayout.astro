@@ -3,7 +3,7 @@ import '@fontsource-variable/inter/wght.css';
 import '@/styles/global.css';
 import '@/styles/discovery.css';
 import '@/styles/analytics.css';
-import AnalyticsConsent from '@/components/react/AnalyticsConsent';
+import AnalyticsNotice from '@/components/react/AnalyticsNotice';
 import { ANALYTICS } from '@/config/analytics';
 import { getLocale } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
@@ -41,22 +41,18 @@ const defaultHref = absoluteUrl(
 const ogImage = absoluteUrl(site, '/og-image.png');
 const localeDef = getLocale(locale);
 const themeBoot = `(function(){var d=document.documentElement;var t='system';try{t=localStorage.getItem('epixtools-theme')||'system'}catch(e){}if(t!=='light'&&t!=='dark'&&t!=='system'){t='system'}var r=t==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;d.dataset.theme=r;d.style.colorScheme=r})();`;
+// Capture a shared directory search into memory and scrub `q` before hydration,
+// history listeners, or Google can observe the address. ToolDirectory reads it.
+const searchBoot = `(function(){try{var w=window,u=new URL(w.location.href),q=null,changed=false,keys=Array.from(u.searchParams.keys());for(var i=0;i<keys.length;i++){if(keys[i].toLowerCase()==='q'){if(q===null)q=u.searchParams.get(keys[i]);u.searchParams.delete(keys[i]);changed=true}}if(!changed)return;var s=u.searchParams.toString(),clean=u.pathname+(s?'?'+s:'')+u.hash;w.history.replaceState(w.history.state,'',clean);w.__epixtoolsInitialQuery=q===null?'':q}catch(e){}})();`;
 const ld = jsonLd
   ? JSON.stringify(jsonLd).replace(/</g, '\\u003c')
   : null;
 const analytics = ANALYTICS.enabled ? ANALYTICS : null;
-const consentCopy = analytics
+const noticeCopy = analytics
   ? {
-      title: t(locale, 'consent.title'),
-      body: t(locale, 'consent.body'),
-      statusOn: t(locale, 'consent.statusOn'),
-      statusOff: t(locale, 'consent.statusOff'),
-      statusError: t(locale, 'consent.statusError'),
-      accept: t(locale, 'consent.accept'),
-      decline: t(locale, 'consent.decline'),
-      revoke: t(locale, 'consent.revoke'),
-      retry: t(locale, 'consent.retry'),
-      close: t(locale, 'common.close'),
+      title: t(locale, 'analyticsNotice.title'),
+      body: t(locale, 'analyticsNotice.body'),
+      accept: t(locale, 'analyticsNotice.accept'),
     }
   : null;
 ---
@@ -100,6 +96,7 @@ const consentCopy = analytics
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline set:html={searchBoot} />
     <script is:inline set:html={themeBoot} />
     {ld && <script is:inline type="application/ld+json" set:html={ld} />}
   </head>
@@ -107,8 +104,8 @@ const consentCopy = analytics
     <div class="ambient" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">{t(locale, 'common.skipToContent')}</a>
     <slot />
-    {analytics && consentCopy && (
-      <AnalyticsConsent client:load containerId={analytics.containerId} copy={consentCopy} />
+    {analytics && noticeCopy && (
+      <AnalyticsNotice client:load containerId={analytics.containerId} copy={noticeCopy} />
     )}
   </body>
 </html>
