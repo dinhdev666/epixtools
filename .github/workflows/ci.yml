@@ -58,6 +58,13 @@ jobs:
             pnpm exec commitlint --from "$from" --to "$to" --verbose
           fi
 
+      - name: Validate pull request title
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint --verbose
+
   quality:
     name: Lint, types, tests and build
     runs-on: ubuntu-latest
