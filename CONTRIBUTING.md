@@ -158,6 +158,20 @@ Check the last commit:
 pnpm check:commits
 ```
 
+### Merge commits and pull request titles
+
+Merge commits follow the same format. Commitlint's default exceptions for
+messages starting with `Merge ...` are disabled in this repository, and CI
+checks pull request titles as well as branch commits. The repository uses the
+pull request title as the default merge commit title, so title every pull
+request in Conventional Commits form.
+
+To write a merge commit manually, use a conventional subject such as:
+
+```text
+chore(merge): merge pull request #123 from fix/example
+```
+
 ## Pull requests
 
 - Keep each change focused; describe the user-visible effect and testing performed.

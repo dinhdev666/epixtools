@@ -1,6 +1,9 @@
 /** @type {import('@commitlint/types').UserConfig} */
 module.exports = {
   extends: ['@commitlint/config-conventional'],
+  // GitHub and Git create "Merge ..." subjects that commitlint ignores by default.
+  // Validate them instead so merge commits follow the same Conventional Commits rules.
+  defaultIgnores: false,
   rules: {
     'header-max-length': [2, 'always', 100],
     'body-max-line-length': [1, 'always', 120],
