@@ -23,7 +23,7 @@ src/
   components/
     astro/     shared static components (Breadcrumbs, SiteFooter)
     pages/     HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the ten tool studios
+    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the fifteen tool studios
     tools/     ToolInfo shared sections and the toolIcons map
     ui/        Brand mark, ThumbnailArt
   config/      site constants and resolved build-time analytics settings
@@ -32,19 +32,24 @@ src/
   lib/         engines and helpers
     analytics/ config, notice acknowledgement storage, GTM URL sanitization and browser loader
     base64/    UTF-8/byte conversion, validation and safe filenames
+    color/     opaque HEX/RGB/HSL parsing, conversion and CSS formatting
     compress/  validation, format helpers, names, resize, zip and canvas pipeline
+    convert/   raster format conversion, quality clamping and safe output names
     crop/      crop rectangle math, canvas crop and filenames
     dpi/       screen/PPI/calibration math
+    exif/      bounded JPEG/TIFF EXIF and GPS reader plus local metadata-stripping pipeline
     favicon/   square draw geometry, ICO builder, canvas rendering and ZIP
     image/     shared raster validation, decoding, drawing and encoding
+    json/      strict bounded JSON scanner and lexeme-preserving formatter/minifier
     md5/       incremental MD5 and chunked file hashing
+    password/  Web Crypto rejection sampling, password/passphrase generation and entropy estimates
     qr/        payload, colors/contrast, SVG renderer and canvas PNG export
     qrscan/    payload/Wi-Fi parsing, geometry, jsQR image/frame decoding and camera helpers
     resize/    dimension math, canvas resize and filenames
     search/    normalization, scoring, filters, index builder and browser fetch cache
     tools/     tool registry and translation-key helpers
     youtube/   link parser, thumbnail URLs, probe thresholds and direct CDN fetch
-    routes.ts, theme.ts, toolContent.ts, download.ts
+    routes.ts, theme.ts, toolContent.ts, download.ts, clipboard.ts
   pages/       root routes, [locale] routes and static tool-index JSON
   styles/      Tailwind entry, tokens, glass utilities, analytics/discovery, per-tool and RTL rules
 ```
@@ -108,6 +113,8 @@ Tokens live in `src/styles/global.css` under `:root` (light) and `[data-theme='d
 - QR scanning validates JPG/PNG/WebP inputs up to 25 MiB, paints transparent pixels white and decodes locally with `jsqr`. Only parsed `http:`/`https:` URLs get a link action; other schemes stay inert text. Camera access starts only on explicit click, and tracks stop on match, stop, reset, source switch or unmount.
 - Favicon generation decodes JPG/PNG/WebP inputs up to 25 MiB through the shared image pipeline, builds real local PNG/ICO/ZIP blobs, and accepts `contain` (transparent padding) or `cover` (center crop).
 - Base64 conversion stays local with strict alphabet/padding checks, a 25 MiB file cap, fatal UTF-8 validation for text decoding and sanitized download filenames.
+- Image conversion and EXIF cleanup reuse the 25 MiB raster pipeline; EXIF/TIFF offsets and counts are bounds-checked, GPS stays inert text, and clean copies exist only as real locally re-encoded canvas Blobs.
+- Password generation requires Web Crypto `crypto.getRandomValues` with rejection sampling, never falls back to `Math.random`, and keeps secrets in memory only. JSON formatting/minification preserves numeric and string lexemes via token reprinting rather than a lossy `JSON.parse` round-trip, and pretty output aborts beyond 4,000,000 characters.
 - Image decoding uses `createImageBitmap` with an `<img>` fallback; output names strip control characters and path separators, and duplicate names are deduplicated before zipping.
 - Thumbnail input goes through a host allowlist and an 11-character ID check before any URL is built. Downloads only touch `i.ytimg.com`.
 - Analytics container IDs are normalized and validated as `GTM-[A-Z0-9]{4,20}` before URL construction. GTM loads automatically in enabled builds; the notice acknowledgement only hides the notice and never controls loading. `PUBLIC_ANALYTICS_ENABLED=false` is the build-time off switch. GTM publish access is powerful third-party code execution: protect the Google account, review container changes, and never add tags that read tool inputs.

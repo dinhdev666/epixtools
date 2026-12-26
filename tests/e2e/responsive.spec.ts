@@ -22,6 +22,11 @@ const PAGES = [
   '/tools/qr-code-scanner/',
   '/tools/favicon-generator/',
   '/tools/base64-encoder/',
+  '/tools/image-converter/',
+  '/tools/password-generator/',
+  '/tools/json-formatter/',
+  '/tools/exif-viewer/',
+  '/tools/color-converter/',
   '/ar/',
   '/ar/tools/',
   '/ar/about/',
@@ -62,6 +67,11 @@ const PAGES = [
   '/ko/tools/youtube-thumbnail/',
   '/yue/tools/compress-image/',
   '/jv/tools/md5-hash/',
+  '/ar/tools/password-generator/',
+  '/ur/tools/json-formatter/',
+  '/vi/tools/color-converter/',
+  '/ta/tools/exif-viewer/',
+  '/fa/tools/image-converter/',
 ];
 for (const width of [1440, 1024, 768, 390]) {
   for (const path of PAGES) MATRIX.push({ width, path });
@@ -124,10 +134,10 @@ async function expectHeaderContained(page: Page, width: number): Promise<void> {
 }
 
 test.describe('Responsive layout', () => {
-  test('home, directory, ten tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
+  test('home, directory, fifteen tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
     page,
   }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(360_000);
     for (const { width, path } of MATRIX) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path, { waitUntil: 'load' });
@@ -150,6 +160,11 @@ test.describe('Responsive layout', () => {
         '/tools/qr-code-scanner/',
         '/tools/favicon-generator/',
         '/tools/base64-encoder/',
+        '/tools/image-converter/',
+        '/tools/password-generator/',
+        '/tools/json-formatter/',
+        '/tools/exif-viewer/',
+        '/tools/color-converter/',
         '/about/',
         '/vi/tools/',
         '/ar/about/',
@@ -167,6 +182,11 @@ test.describe('Responsive layout', () => {
         '/ta/tools/qr-code-scanner/',
         '/ta/tools/favicon-generator/',
         '/ta/tools/base64-encoder/',
+        '/ar/tools/password-generator/',
+        '/ur/tools/json-formatter/',
+        '/vi/tools/color-converter/',
+        '/ta/tools/exif-viewer/',
+        '/fa/tools/image-converter/',
         '/fr/tools/resize-image/',
         '/sw/',
         '/ha/',

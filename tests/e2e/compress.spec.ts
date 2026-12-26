@@ -14,6 +14,7 @@ test.describe('Image Compressor', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/tools/compress-image/');
     await expect(studioFor(page)).toBeVisible();
+    await waitForIslandHydration(page, '.compressor-studio');
   });
 
   test('starts with an empty dropzone and skips bad files without blocking good ones', async ({

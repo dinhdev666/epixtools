@@ -29,6 +29,11 @@ describe('localized routes', () => {
     expect(localizePath('en', 'qrscan')).toBe('/tools/qr-code-scanner/');
     expect(localizePath('en', 'favicon')).toBe('/tools/favicon-generator/');
     expect(localizePath('en', 'base64')).toBe('/tools/base64-encoder/');
+    expect(localizePath('en', 'convert')).toBe('/tools/image-converter/');
+    expect(localizePath('en', 'password')).toBe('/tools/password-generator/');
+    expect(localizePath('en', 'json')).toBe('/tools/json-formatter/');
+    expect(localizePath('en', 'exif')).toBe('/tools/exif-viewer/');
+    expect(localizePath('en', 'color')).toBe('/tools/color-converter/');
   });
 
   it('prefixes every other locale', () => {
@@ -52,6 +57,11 @@ describe('localized routes', () => {
     expect(localizePath('vi', 'qrscan')).toBe('/vi/tools/qr-code-scanner/');
     expect(localizePath('ja', 'favicon')).toBe('/ja/tools/favicon-generator/');
     expect(localizePath('de', 'base64')).toBe('/de/tools/base64-encoder/');
+    expect(localizePath('vi', 'convert')).toBe('/vi/tools/image-converter/');
+    expect(localizePath('ar', 'password')).toBe('/ar/tools/password-generator/');
+    expect(localizePath('ja', 'json')).toBe('/ja/tools/json-formatter/');
+    expect(localizePath('fa', 'exif')).toBe('/fa/tools/exif-viewer/');
+    expect(localizePath('ko', 'color')).toBe('/ko/tools/color-converter/');
   });
 
   it('handles dynamic tool slugs safely', () => {
@@ -64,7 +74,7 @@ describe('localized routes', () => {
     expect(localizeToolPath('de', 'unknown' as never)).toBeNull();
   });
 
-  it('exposes exactly ten tools and sixteen routes', () => {
+  it('exposes exactly fifteen tools and twenty-one routes', () => {
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
       'compress-image',
@@ -76,6 +86,11 @@ describe('localized routes', () => {
       'qr-code-scanner',
       'favicon-generator',
       'base64-encoder',
+      'image-converter',
+      'password-generator',
+      'json-formatter',
+      'exif-viewer',
+      'color-converter',
     ]);
     expect(PAGE_ROUTE_KEYS).toEqual(['home', 'tools', 'about', 'privacy', 'terms', 'contact']);
     expect(ROUTE_KEYS).toEqual([
@@ -95,6 +110,11 @@ describe('localized routes', () => {
       'qrscan',
       'favicon',
       'base64',
+      'convert',
+      'password',
+      'json',
+      'exif',
+      'color',
     ]);
     expect(getToolRoute('qr-code')).toBe('qr');
     expect(getToolRoute('compress-image')).toBe('compress');
@@ -106,6 +126,11 @@ describe('localized routes', () => {
     expect(getToolRoute('qr-code-scanner')).toBe('qrscan');
     expect(getToolRoute('favicon-generator')).toBe('favicon');
     expect(getToolRoute('base64-encoder')).toBe('base64');
+    expect(getToolRoute('image-converter')).toBe('convert');
+    expect(getToolRoute('password-generator')).toBe('password');
+    expect(getToolRoute('json-formatter')).toBe('json');
+    expect(getToolRoute('exif-viewer')).toBe('exif');
+    expect(getToolRoute('color-converter')).toBe('color');
   });
 });
 

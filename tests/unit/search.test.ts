@@ -224,7 +224,7 @@ describe('localized index builder', () => {
   it('builds one fully localized entry per registered tool in registry order', () => {
     const index = buildToolSearchIndex('en');
     expect(index.map((item) => item.id)).toEqual([...TOOL_IDS]);
-    expect(index).toHaveLength(10);
+    expect(index).toHaveLength(15);
     const compress = index.find((item) => item.id === 'compress')!;
     expect(compress).toMatchObject({
       slug: 'compress-image',
@@ -250,7 +250,7 @@ describe('localized index builder', () => {
       title: 'QR Code Scanner',
       category: 'images',
       icon: 'scan',
-      isNew: true,
+      isNew: false,
     });
     const favicon = index.find((item) => item.id === 'favicon')!;
     expect(favicon).toMatchObject({
@@ -259,7 +259,7 @@ describe('localized index builder', () => {
       title: 'Favicon Generator',
       category: 'images',
       icon: 'favicon',
-      isNew: true,
+      isNew: false,
     });
     const base64 = index.find((item) => item.id === 'base64')!;
     expect(base64).toMatchObject({
@@ -268,6 +268,51 @@ describe('localized index builder', () => {
       title: 'Base64 Encoder & Decoder',
       category: 'developer',
       icon: 'base64',
+      isNew: false,
+    });
+    const convert = index.find((item) => item.id === 'convert')!;
+    expect(convert).toMatchObject({
+      slug: 'image-converter',
+      path: '/tools/image-converter/',
+      title: 'Image Converter',
+      category: 'images',
+      icon: 'convert',
+      isNew: true,
+    });
+    const password = index.find((item) => item.id === 'password')!;
+    expect(password).toMatchObject({
+      slug: 'password-generator',
+      path: '/tools/password-generator/',
+      title: 'Password Generator',
+      category: 'generators',
+      icon: 'password',
+      isNew: true,
+    });
+    const json = index.find((item) => item.id === 'json')!;
+    expect(json).toMatchObject({
+      slug: 'json-formatter',
+      path: '/tools/json-formatter/',
+      title: 'JSON Formatter & Validator',
+      category: 'developer',
+      icon: 'json',
+      isNew: true,
+    });
+    const exif = index.find((item) => item.id === 'exif')!;
+    expect(exif).toMatchObject({
+      slug: 'exif-viewer',
+      path: '/tools/exif-viewer/',
+      title: 'EXIF Viewer & Remover',
+      category: 'images',
+      icon: 'exif',
+      isNew: true,
+    });
+    const color = index.find((item) => item.id === 'color')!;
+    expect(color).toMatchObject({
+      slug: 'color-converter',
+      path: '/tools/color-converter/',
+      title: 'Color Converter',
+      category: 'developer',
+      icon: 'color',
       isNew: true,
     });
   });

@@ -30,6 +30,11 @@ const ALL_ENGLISH_PATHS = [
   '/tools/qr-code-scanner/',
   '/tools/favicon-generator/',
   '/tools/base64-encoder/',
+  '/tools/image-converter/',
+  '/tools/password-generator/',
+  '/tools/json-formatter/',
+  '/tools/exif-viewer/',
+  '/tools/color-converter/',
 ];
 
 function english(key: string): string {

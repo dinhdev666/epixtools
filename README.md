@@ -15,6 +15,11 @@ Live site: [epixtools.com](https://epixtools.com)
 | **Image Resizer** | Width/height resizing with ratio lock, percentage presets, quality controls and safe output limits. |
 | **Favicon Generator** | Turns a JPG/PNG/WebP image into six PNG sizes (16–512 px), a multi-size `favicon.ico`, an HTML snippet, and a ZIP pack. Supports transparent fit or center-crop fill. |
 | **Base64 Encoder & Decoder** | UTF-8 text and local file encoding/decoding, standard and URL-safe Base64 input, copy fallback, and real text/binary downloads up to 25 MiB. |
+| **Image Converter** | Converts JPG, PNG, and WebP images to another raster format locally. Keeps dimensions and transparency where supported, offers JPEG/WebP quality 40–100, and downloads the real re-encoded file. |
+| **Password & Passphrase Generator** | Creates random passwords (8–128 characters) or eight-word passphrases with Web Crypto randomness and rejection sampling. Shows an entropy estimate, copy fallback, and never stores or transmits the secret. |
+| **JSON Formatter & Validator** | Formats with 2/4 spaces, minifies, or validates strict JSON up to 2,000,000 characters and 512 nesting levels, with a 4,000,000-character pretty-output cap. Reports line/column errors, preserves numeric/string lexemes exactly, and offers copy or `.json` download. |
+| **EXIF Viewer & Remover** | Reads JPEG camera, lens, exposure, date, software, and GPS fields locally, then redraws and re-encodes JPG/PNG/WebP in the same format to remove EXIF/GPS metadata. |
+| **Color Converter** | Converts opaque HEX, RGB, and HSL values with a live swatch and native color picker. Rejects alpha syntax and provides per-format copy buttons. |
 | **MD5 Hash Generator** | Text and local-file MD5 checksums with incremental file reading and copy feedback. |
 | **Screen DPI Checker** | Browser-reported pixel ratio/resolution plus optional bank-card or diagonal PPI estimation. |
 | **YouTube Thumbnail Downloader** | Extracts a video ID from most public YouTube URL forms, probes public `i.ytimg.com` thumbnails, and downloads the best available size as JPG. No video or audio download. |
@@ -81,13 +86,13 @@ src/
   components/
     astro/      shared static components (Breadcrumbs, SiteFooter)
     pages/      HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/      hydrated islands: header/search, language/theme controls, always-on analytics notice, tool directory and ten studios
+    react/      hydrated islands: header/search, language/theme controls, always-on analytics notice, tool directory and fifteen studios
     tools/      shared how-to, tips, FAQ, privacy and related-tools sections, plus the tool icon map
     ui/         brand mark and decorative art
   config/       site constants and resolved build-time analytics settings
   i18n/         locale config, English source catalog, 29 translated catalogs, translator and shell-message helpers
   layouts/      BaseLayout: metadata, canonical, hreflang, theme boot, fonts
-  lib/          engines and helpers: analytics/, qr/, qrscan/, compress/, image/, favicon/, base64/, md5/, crop/, resize/, dpi/, youtube/, search/, tools/, routes, theme, toolContent, download
+    lib/          engines and helpers: analytics/, qr/, qrscan/, compress/, image/, favicon/, base64/, convert/, password/, json/, exif/, color/, md5/, crop/, resize/, dpi/, youtube/, search/, tools/, routes, theme, toolContent, download, clipboard
   pages/        English root routes, localized routes and static tool-index JSON
   styles/       Tailwind entry, tokens, glass utilities, analytics/discovery and per-tool CSS
 public/         CNAME, favicon and app icons, manifest, robots.txt, OG image
@@ -112,7 +117,7 @@ The site deploys to GitHub Pages with a custom domain.
 
 ## Privacy
 
-All ten tools run in the browser. QR content, images, camera frames, text, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Its rights notice appears beside the thumbnail results: download only thumbnails you own or have permission to use; EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
+All fifteen tools run in the browser. QR content, images, camera frames, text, generated passwords, JSON, EXIF/GPS fields, colors, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Its rights notice appears beside the thumbnail results: download only thumbnails you own or have permission to use; EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Contributing
 
