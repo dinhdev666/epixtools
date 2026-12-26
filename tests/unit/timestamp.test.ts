@@ -13,6 +13,8 @@ import {
   buildMonthGrid,
   dateToWallClock,
   daysInMonth,
+  isMonthInRange,
+  referenceDateForMonth,
   wallClockToDate,
 } from '@/lib/timestamp/calendar';
 
@@ -103,6 +105,22 @@ describe('timestamp formatting', () => {
     expect(weekdayName(1_700_000_000_000, 'en-US', 'Asia/Ho_Chi_Minh')).toBe('Wednesday');
     expect(weekdayName(1_700_000_000_000, 'de-DE', 'UTC')).toBe('Dienstag');
   });
+
+  it('formats BCE and extreme JavaScript dates with era-aware years', () => {
+    expect(formatIsoUtc(-62_167_219_200_000)).toBe('0000-01-01T00:00:00.000Z');
+    expect(zonedDateTimeParts(-62_167_219_200_000, 'UTC')).toEqual({
+      year: 0,
+      month: 1,
+      day: 1,
+      hour: 0,
+      minute: 0,
+      second: 0,
+    });
+    expect(formatZonedDateTime(-62_167_219_200_000, 'UTC')).toBe('0000-01-01 00:00:00');
+    expect(formatZonedDateTime(-8_640_000_000_000_000, 'UTC')).toBe('-271821-04-20 00:00:00');
+    expect(formatZonedDateTime(8_640_000_000_000_000, 'UTC')).toBe('275760-09-13 00:00:00');
+    expect(formatZonedDateTime(Date.UTC(2024, 0, 1), 'UTC')).toBe('2024-01-01 00:00:00');
+  });
 });
 
 describe('custom calendar helpers', () => {
@@ -119,13 +137,31 @@ describe('custom calendar helpers', () => {
   it('builds a 42-cell month grid aligned to Sunday or Monday', () => {
     const sundayFirst = buildMonthGrid(2024, 0, 0);
     expect(sundayFirst).toHaveLength(42);
-    expect(sundayFirst[0]).toEqual({ year: 2023, monthIndex: 11, day: 31, inCurrentMonth: false });
-    expect(sundayFirst[1]).toEqual({ year: 2024, monthIndex: 0, day: 1, inCurrentMonth: true });
+    expect(sundayFirst[0]).toEqual({
+      year: 2023,
+      monthIndex: 11,
+      day: 31,
+      inCurrentMonth: false,
+      inRange: true,
+    });
+    expect(sundayFirst[1]).toEqual({
+      year: 2024,
+      monthIndex: 0,
+      day: 1,
+      inCurrentMonth: true,
+      inRange: true,
+    });
     expect(sundayFirst.filter((cell) => cell.inCurrentMonth)).toHaveLength(31);
     expect(sundayFirst.at(-1)?.inCurrentMonth).toBe(false);
 
     const mondayFirst = buildMonthGrid(2024, 0, 1);
-    expect(mondayFirst[0]).toEqual({ year: 2024, monthIndex: 0, day: 1, inCurrentMonth: true });
+    expect(mondayFirst[0]).toEqual({
+      year: 2024,
+      monthIndex: 0,
+      day: 1,
+      inCurrentMonth: true,
+      inRange: true,
+    });
     expect(mondayFirst).toHaveLength(42);
     for (let index = 1; index < mondayFirst.length; index += 1) {
       const previous = wallClockToDate(
@@ -143,6 +179,7 @@ describe('custom calendar helpers', () => {
       monthIndex: 10,
       day: 27,
       inCurrentMonth: false,
+      inRange: true,
     });
   });
 
@@ -165,5 +202,31 @@ describe('custom calendar helpers', () => {
       'utc',
     );
     expect(epoch.getTime()).toBe(0);
+  });
+
+  it('clamps month grids and reference dates at the JavaScript Date boundaries', () => {
+    expect(isMonthInRange(-271821, 2)).toBe(false);
+    expect(isMonthInRange(-271821, 3)).toBe(true);
+    expect(isMonthInRange(275760, 8)).toBe(true);
+    expect(isMonthInRange(275760, 9)).toBe(false);
+
+    const minGrid = buildMonthGrid(-271821, 3, 0);
+    expect(minGrid).toHaveLength(42);
+    expect(minGrid.every((cell) => Number.isFinite(cell.year) && Number.isFinite(cell.day))).toBe(true);
+    expect(minGrid.find((cell) => cell.monthIndex === 3 && cell.day === 19)?.inRange).toBe(false);
+    expect(minGrid.find((cell) => cell.monthIndex === 3 && cell.day === 20)?.inRange).toBe(true);
+
+    const maxGrid = buildMonthGrid(275760, 8, 0);
+    expect(maxGrid).toHaveLength(42);
+    expect(maxGrid.every((cell) => Number.isFinite(cell.year) && Number.isFinite(cell.day))).toBe(true);
+    expect(maxGrid.find((cell) => cell.monthIndex === 8 && cell.day === 13)?.inRange).toBe(true);
+    expect(maxGrid.find((cell) => cell.monthIndex === 8 && cell.day === 14)?.inRange).toBe(false);
+
+    const minReference = referenceDateForMonth(-271821, 3);
+    const maxReference = referenceDateForMonth(275760, 8);
+    expect(minReference.getTime()).toBeGreaterThanOrEqual(-8_640_000_000_000_000);
+    expect(maxReference.getTime()).toBeLessThanOrEqual(8_640_000_000_000_000);
+    expect(Number.isNaN(minReference.getTime())).toBe(false);
+    expect(Number.isNaN(maxReference.getTime())).toBe(false);
   });
 });

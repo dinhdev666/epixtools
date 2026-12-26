@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "النصان متطابقان في وضع المقارنة المختار.",
   "diff.addedCount": "{count} مضاف",
   "diff.removedCount": "{count} محذوف",
+  "diff.unchangedCount": "{count} من غير تغيير",
   "diff.copy": "انسخ التقرير",
   "diff.copied": "التقرير اتنسخ",
   "diff.copyError": "معرفناش ننسخ لوحدنا. حدّد التقرير وانسخه بإيدك.",

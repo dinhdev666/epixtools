@@ -4,7 +4,11 @@ import type { Messages } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import ColorPicker from '@/components/ui/ColorPicker';
 import { hasAlphaColor, hexToRgb, parseColor, rgbToHex } from '@/lib/color/color';
-import { evaluateContrast, suggestAccessibleColor } from '@/lib/contrast/contrast';
+import {
+  evaluateContrast,
+  suggestAccessibleColor,
+  truncateContrastRatio,
+} from '@/lib/contrast/contrast';
 import '@/styles/tool-kit.css';
 
 interface ContrastStudioProps {
@@ -38,7 +42,7 @@ export default function ContrastStudio({ locale, messages }: ContrastStudioProps
   const foregroundHex = rgbToHex(foreground);
   const backgroundHex = rgbToHex(background);
   const evaluation = evaluateContrast(foreground, background);
-  const ratioText = ratioFormatter.format(evaluation.ratio);
+  const ratioText = ratioFormatter.format(truncateContrastRatio(evaluation.ratio));
   const suggestion = evaluation.normal.aa
     ? null
     : suggestAccessibleColor(foreground, background, TARGET_RATIO);

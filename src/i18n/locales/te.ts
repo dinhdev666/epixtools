@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "ఎంచుకున్న పోలిక విధానంలో రెండు టెక్స్ట్లు ఒకేలా ఉన్నాయి.",
   "diff.addedCount": "{count} జోడించబడింది",
   "diff.removedCount": "{count} తొలగించబడింది",
+  "diff.unchangedCount": "{count} మార్పు లేదు",
   "diff.copy": "నివేదికను కాపీ చేయండి",
   "diff.copied": "నివేదిక కాపీ అయింది",
   "diff.copyError": "ఆటోమేటిక్గా కాపీ చేయలేకపోయాము. నివేదికను ఎంచుకుని మాన్యువల్గా కాపీ చేయండి.",

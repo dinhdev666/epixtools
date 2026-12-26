@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Both texts identical for di comparison mode you pick.",
   "diff.addedCount": "{count} added",
   "diff.removedCount": "{count} removed",
+  "diff.unchangedCount": "{count} no change",
   "diff.copy": "Copy report",
   "diff.copied": "Report don copy",
   "diff.copyError": "We no fit copy am automatically. Select di report and copy am by yourself.",

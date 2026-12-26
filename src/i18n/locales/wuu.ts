@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "来勒拣好个比较模式下，两段文本完全一样。",
   "diff.addedCount": "{count} 处新增",
   "diff.removedCount": "{count} 处删脱",
+  "diff.unchangedCount": "{count} 个呒没变",
   "diff.copy": "复制报告",
   "diff.copied": "报告复制好勒",
   "diff.copyError": "自动复制勿成功。麻烦侬选中报告，自家手动复制。",

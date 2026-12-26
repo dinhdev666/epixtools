@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "선택한 비교 모드에서 두 텍스트가 동일해요.",
   "diff.addedCount": "{count}개 추가됨",
   "diff.removedCount": "{count}개 삭제됨",
+  "diff.unchangedCount": "{count}개 변경 없음",
   "diff.copy": "보고서 복사",
   "diff.copied": "보고서 복사됨",
   "diff.copyError": "자동으로 복사하지 못했어요. 보고서를 선택해 직접 복사해 주세요.",

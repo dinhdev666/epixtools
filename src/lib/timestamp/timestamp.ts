@@ -64,6 +64,7 @@ export function zonedDateTimeParts(epochMs: number, timeZone?: string): ZonedDat
   const date = assertValidEpoch(epochMs);
   const formatter = new Intl.DateTimeFormat('en-US', {
     ...(timeZone ? { timeZone } : {}),
+    era: 'short',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -73,11 +74,15 @@ export function zonedDateTimeParts(epochMs: number, timeZone?: string): ZonedDat
     hourCycle: 'h23',
   });
   const values: Record<string, number> = {};
+  let era = '';
   for (const part of formatter.formatToParts(date)) {
-    if (part.type !== 'literal') values[part.type] = Number(part.value);
+    if (part.type === 'era') era = part.value;
+    else if (part.type !== 'literal') values[part.type] = Number(part.value);
   }
+  const eraYear = values.year ?? 0;
+  const year = /^B/i.test(era) ? 1 - eraYear : eraYear;
   return {
-    year: values.year ?? 0,
+    year,
     month: values.month ?? 0,
     day: values.day ?? 0,
     hour: values.hour ?? 0,
@@ -88,9 +93,13 @@ export function zonedDateTimeParts(epochMs: number, timeZone?: string): ZonedDat
 
 const pad = (value: number, length = 2) => String(value).padStart(length, '0');
 
+function formatYear(year: number): string {
+  return year < 0 ? `-${pad(-year, 4)}` : pad(year, 4);
+}
+
 export function formatZonedDateTime(epochMs: number, timeZone?: string): string {
   const parts = zonedDateTimeParts(epochMs, timeZone);
-  return `${pad(parts.year, 4)}-${pad(parts.month)}-${pad(parts.day)} ${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)}`;
+  return `${formatYear(parts.year)}-${pad(parts.month)}-${pad(parts.day)} ${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)}`;
 }
 
 export function weekdayName(epochMs: number, locale = 'en-US', timeZone?: string): string {

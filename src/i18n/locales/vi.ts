@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Hai văn bản giống hệt nhau trong chế độ so sánh đã chọn.",
   "diff.addedCount": "{count} phần thêm",
   "diff.removedCount": "{count} phần xóa",
+  "diff.unchangedCount": "{count} không đổi",
   "diff.copy": "Sao chép báo cáo",
   "diff.copied": "Đã sao chép báo cáo",
   "diff.copyError": "Không thể tự động sao chép. Hãy chọn báo cáo và sao chép thủ công.",

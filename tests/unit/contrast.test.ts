@@ -4,6 +4,7 @@ import {
   evaluateContrast,
   relativeLuminance,
   suggestAccessibleColor,
+  truncateContrastRatio,
 } from '@/lib/contrast/contrast';
 
 const rgb = (r: number, g: number, b: number) => ({ r, g, b });
@@ -55,6 +56,17 @@ describe('WCAG contrast math', () => {
     expect(() => relativeLuminance(rgb(256, 0, 0))).toThrow(RangeError);
     expect(() => contrastRatio(rgb(0, 0, 0), rgb(0, 0, -1))).toThrow(RangeError);
     expect(() => contrastRatio(rgb(0.5, 0, 0), white)).toThrow(RangeError);
+  });
+
+  it('truncates displayed ratios so a failing value never rounds up to a threshold', () => {
+    const nearThreshold = contrastRatio(rgb(0, 111, 251), white);
+    expect(nearThreshold).toBeLessThan(4.5);
+    expect(nearThreshold).toBeGreaterThan(4.49);
+    expect(truncateContrastRatio(nearThreshold)).toBe(4.49);
+    expect(truncateContrastRatio(4.5)).toBe(4.5);
+    expect(truncateContrastRatio(21)).toBe(21);
+    expect(truncateContrastRatio(3.999)).toBe(3.99);
+    expect(truncateContrastRatio(4.5422)).toBe(4.54);
   });
 });
 

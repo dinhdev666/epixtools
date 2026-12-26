@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "چنی ہوئی موازنہ بنیاد وچ دونویں تحریراں بالکل اکو جیہیاں نیں۔",
   "diff.addedCount": "{count} شامل کیتے",
   "diff.removedCount": "{count} ہٹائے",
+  "diff.unchangedCount": "{count} بغیر تبدیلی",
   "diff.copy": "رپورٹ کاپی کرو",
   "diff.copied": "رپورٹ کاپی ہو گئی",
   "diff.copyError": "آپے کاپی نئیں ہو سکیا۔ رپورٹ چنو تے ہتھ نال کاپی کرو۔",

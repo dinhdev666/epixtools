@@ -243,6 +243,9 @@ export default function DiffStudio({ locale, messages }: DiffStudioProps) {
                 <span className="diff-stat is-removed">
                   − {t('diff.removedCount', { count: numbers.format(result.stats.deletions) })}
                 </span>
+                <span className="diff-stat is-unchanged">
+                  = {t('diff.unchangedCount', { count: numbers.format(result.stats.unchanged) })}
+                </span>
               </div>
               {identical ? (
                 <div className="kit-valid-card diff-identical">

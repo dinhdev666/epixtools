@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "منتخب موازنہ موڈ میں دونوں تحریریں یکساں ہیں۔",
   "diff.addedCount": "شامل: {count}",
   "diff.removedCount": "حذف: {count}",
+  "diff.unchangedCount": "{count} بغیر تبدیلی",
   "diff.copy": "رپورٹ کاپی کریں",
   "diff.copied": "رپورٹ کاپی ہو گئی",
   "diff.copyError": "خود بخود کاپی نہیں ہو سکا۔ رپورٹ منتخب کریں اور دستی طور پر کاپی کریں۔",

@@ -37,7 +37,7 @@ test.describe('Color Contrast Checker', () => {
     );
 
     await studio.locator('#contrast-foreground').fill('#777777');
-    await expect(studio.locator('.contrast-ratio')).toHaveText('4.48:1');
+    await expect(studio.locator('.contrast-ratio')).toHaveText('4.47:1');
     await expect(gradeGroup(studio, 0).locator('.contrast-badge.is-fail')).toHaveCount(2);
     await expect(gradeGroup(studio, 1).locator('.contrast-badge.is-pass')).toHaveCount(1);
     await expect(gradeGroup(studio, 1).locator('.contrast-badge.is-fail')).toHaveCount(1);
@@ -87,6 +87,11 @@ test.describe('Color Contrast Checker', () => {
     await expect(gradeGroup(studio, 0).locator('.contrast-badge.is-pass')).toHaveCount(1);
     await expect(gradeGroup(studio, 1).locator('.contrast-badge.is-pass')).toHaveCount(2);
 
+    await foreground.fill('#006FFB');
+    await background.fill('#FFFFFF');
+    await expect(studio.locator('.contrast-ratio')).toHaveText('4.49:1');
+    await expect(gradeGroup(studio, 0).locator('.contrast-badge.is-fail')).toHaveCount(2);
+
     await foreground.fill('rgba(0, 0, 0, 0.5)');
     await expect(studio.getByRole('alert')).toContainText('Transparency is not supported.');
     await expect(studio.locator('.contrast-ratio')).toHaveCount(0);
@@ -106,7 +111,7 @@ test.describe('Color Contrast Checker', () => {
     await dialog.getByLabel('Hex color').fill('#FF0000');
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(studio.locator('#contrast-foreground')).toHaveValue('#FF0000');
-    await expect(studio.locator('.contrast-ratio')).toHaveText('4.00:1');
+    await expect(studio.locator('.contrast-ratio')).toHaveText('3.99:1');
 
     await studio.locator('#contrast-background-picker').click();
     await dialog.getByLabel('Hex color').fill('#000000');

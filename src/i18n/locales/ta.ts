@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "தேர்ந்தெடுத்த ஒப்பீட்டு முறையில் இரு உரைகளும் ஒரே மாதிரியாக உள்ளன.",
   "diff.addedCount": "{count} சேர்க்கை",
   "diff.removedCount": "{count} நீக்கம்",
+  "diff.unchangedCount": "{count} மாற்றமில்லை",
   "diff.copy": "அறிக்கையை நகலெடு",
   "diff.copied": "அறிக்கை நகலெடுக்கப்பட்டது",
   "diff.copyError": "தானாக நகலெடுக்க முடியவில்லை. அறிக்கையைத் தேர்ந்தெடுத்து கைமுறையாக நகலெடுக்கவும்.",

@@ -13,6 +13,8 @@ import {
   addMonths,
   buildMonthGrid,
   dateToWallClock,
+  isMonthInRange,
+  referenceDateForMonth,
   wallClockToDate,
 } from '@/lib/timestamp/calendar';
 import type { CalendarCell, CalendarMode, WallClock } from '@/lib/timestamp/calendar';
@@ -57,6 +59,27 @@ function textForClock(clock: WallClock): Record<TimeField, string> {
   return { hour: pad(clock.hour), minute: pad(clock.minute), second: pad(clock.second) };
 }
 
+function formatTriggerDate(date: Date, locale: string, mode: CalendarMode): string {
+  const zone = mode === 'utc' ? { timeZone: 'UTC' } : {};
+  if (dateToWallClock(date, mode).year <= 0) {
+    return new Intl.DateTimeFormat(locale, {
+      ...zone,
+      era: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).format(date);
+  }
+  return new Intl.DateTimeFormat(locale, {
+    ...zone,
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+  }).format(date);
+}
+
 export default function DateTimePicker({
   locale,
   messages,
@@ -70,30 +93,6 @@ export default function DateTimePicker({
   const t = useMemo(() => createTranslator(messages), [messages]);
   const idPrefix = useId();
   const firstDay = useMemo(() => localeFirstDay(locale), [locale]);
-  const triggerFormatter = useMemo(
-    () =>
-      new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeStyle: 'medium',
-        ...(mode === 'utc' ? { timeZone: 'UTC' } : {}),
-      }),
-    [locale, mode],
-  );
-  const monthFormatter = useMemo(
-    () => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }),
-    [locale],
-  );
-  const dayFormatter = useMemo(
-    () =>
-      new Intl.DateTimeFormat(locale, {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        timeZone: 'UTC',
-      }),
-    [locale],
-  );
   const weekdayLabels = useMemo(() => {
     const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
     return Array.from({ length: 7 }, (_, index) => {
@@ -113,11 +112,27 @@ export default function DateTimePicker({
     () => buildMonthGrid(view.year, view.monthIndex, firstDay),
     [view.year, view.monthIndex, firstDay],
   );
-  const monthReference = wallClockToDate(
-    { year: view.year, monthIndex: view.monthIndex, day: 15, hour: 12, minute: 0, second: 0 },
-    'utc',
-  );
+  const monthFormatter = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+    ...(view.year <= 0 ? { era: 'short' } : {}),
+  });
+  const dayFormatter = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+    ...(view.year <= 1 ? { era: 'short' } : {}),
+  });
+  const monthReference = referenceDateForMonth(view.year, view.monthIndex);
   const monthLabel = monthFormatter.format(monthReference);
+  const previousMonth = addMonths(view.year, view.monthIndex, -1);
+  const nextMonth = addMonths(view.year, view.monthIndex, 1);
+  const previousYear = addMonths(view.year, view.monthIndex, -12);
+  const nextYear = addMonths(view.year, view.monthIndex, 12);
+  const triggerText = value ? formatTriggerDate(value, locale, mode) : placeholder;
 
   function openPicker() {
     if (disabled) return;
@@ -128,9 +143,12 @@ export default function DateTimePicker({
     setOpen(true);
   }
 
-  function emit(next: WallClock) {
+  function emit(next: WallClock): boolean {
+    const date = wallClockToDate(next, mode);
+    if (Number.isNaN(date.getTime())) return false;
     setDraft(next);
-    onChange(wallClockToDate(next, mode));
+    onChange(date);
+    return true;
   }
 
   function selectCell(cell: CalendarCell) {
@@ -139,7 +157,10 @@ export default function DateTimePicker({
   }
 
   function navigate(monthDelta: number) {
-    setView((previous) => addMonths(previous.year, previous.monthIndex, monthDelta));
+    setView((previous) => {
+      const next = addMonths(previous.year, previous.monthIndex, monthDelta);
+      return isMonthInRange(next.year, next.monthIndex) ? next : previous;
+    });
   }
 
   function handleTimeChange(field: TimeField, raw: string) {
@@ -148,7 +169,8 @@ export default function DateTimePicker({
     if (digits === '') return;
     const valueNumber = Number(digits);
     if (Number.isInteger(valueNumber) && valueNumber >= 0 && valueNumber <= maxForField(field)) {
-      emit({ ...draft, [field]: valueNumber });
+      const accepted = emit({ ...draft, [field]: valueNumber });
+      if (!accepted) setTimeText((previous) => ({ ...previous, [field]: pad(draft[field]) }));
     }
   }
 
@@ -193,7 +215,7 @@ export default function DateTimePicker({
         onClick={openPicker}
       >
         <CalendarClock size={17} strokeWidth={1.9} aria-hidden="true" />
-        <span>{value ? triggerFormatter.format(value) : placeholder}</span>
+        <span>{triggerText}</span>
       </button>
       <PickerModal
         open={open}
@@ -218,6 +240,7 @@ export default function DateTimePicker({
             type="button"
             className="calendar-nav-button"
             aria-label={t('picker.previousYear')}
+            disabled={!isMonthInRange(previousYear.year, previousYear.monthIndex)}
             onClick={() => navigate(-12)}
           >
             <ChevronsLeft className="flip-rtl" size={18} strokeWidth={1.9} aria-hidden="true" />
@@ -226,6 +249,7 @@ export default function DateTimePicker({
             type="button"
             className="calendar-nav-button"
             aria-label={t('picker.previousMonth')}
+            disabled={!isMonthInRange(previousMonth.year, previousMonth.monthIndex)}
             onClick={() => navigate(-1)}
           >
             <ChevronLeft className="flip-rtl" size={18} strokeWidth={1.9} aria-hidden="true" />
@@ -237,6 +261,7 @@ export default function DateTimePicker({
             type="button"
             className="calendar-nav-button"
             aria-label={t('picker.nextMonth')}
+            disabled={!isMonthInRange(nextMonth.year, nextMonth.monthIndex)}
             onClick={() => navigate(1)}
           >
             <ChevronRight className="flip-rtl" size={18} strokeWidth={1.9} aria-hidden="true" />
@@ -245,6 +270,7 @@ export default function DateTimePicker({
             type="button"
             className="calendar-nav-button"
             aria-label={t('picker.nextYear')}
+            disabled={!isMonthInRange(nextYear.year, nextYear.monthIndex)}
             onClick={() => navigate(12)}
           >
             <ChevronsRight className="flip-rtl" size={18} strokeWidth={1.9} aria-hidden="true" />
@@ -262,20 +288,27 @@ export default function DateTimePicker({
               cell.year === draft.year && cell.monthIndex === draft.monthIndex && cell.day === draft.day;
             const isToday =
               cell.year === today.year && cell.monthIndex === today.monthIndex && cell.day === today.day;
-            const reference = wallClockToDate(
-              { year: cell.year, monthIndex: cell.monthIndex, day: cell.day, hour: 12, minute: 0, second: 0 },
-              'utc',
-            );
+            const reference = cell.inRange
+              ? wallClockToDate(
+                  { year: cell.year, monthIndex: cell.monthIndex, day: cell.day, hour: 0, minute: 0, second: 0 },
+                  'utc',
+                )
+              : null;
             return (
               <button
                 key={`${cell.year}-${cell.monthIndex}-${cell.day}`}
                 type="button"
                 className={`calendar-day${cell.inCurrentMonth ? '' : ' is-outside'}${
                   selected ? ' is-selected' : ''
-                }${isToday ? ' is-today' : ''}`}
-                aria-label={dayFormatter.format(reference)}
+                }${isToday ? ' is-today' : ''}${cell.inRange ? '' : ' is-out-of-range'}`}
+                aria-label={
+                  reference
+                    ? dayFormatter.format(reference)
+                    : `${cell.year}-${pad(cell.monthIndex + 1)}-${pad(cell.day)}`
+                }
                 aria-pressed={selected}
                 aria-current={isToday ? 'date' : undefined}
+                disabled={!cell.inRange}
                 onClick={() => selectCell(cell)}
               >
                 {cell.day}

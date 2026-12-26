@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "নির্বাচিত তুলনার ধরনে দুটি লেখা হুবহু একই।",
   "diff.addedCount": "{count}টি যোগ হয়েছে",
   "diff.removedCount": "{count}টি বাদ পড়েছে",
+  "diff.unchangedCount": "{count} অপরিবর্তিত",
   "diff.copy": "রিপোর্ট কপি করুন",
   "diff.copied": "রিপোর্ট কপি হয়েছে",
   "diff.copyError": "স্বয়ংক্রিয়ভাবে কপি করা গেল না। রিপোর্টটি নির্বাচন করে নিজে কপি করুন।",

@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "चुने गए तुलना मोड में दोनों टेक्स्ट बिल्कुल समान हैं।",
   "diff.addedCount": "{count} जोड़े गए",
   "diff.removedCount": "{count} हटाए गए",
+  "diff.unchangedCount": "{count} अपरिवर्तित",
   "diff.copy": "रिपोर्ट कॉपी करें",
   "diff.copied": "रिपोर्ट कॉपी हो गई",
   "diff.copyError": "अपने आप कॉपी नहीं हो सका। रिपोर्ट चुनकर उसे मैन्युअली कॉपी करें।",

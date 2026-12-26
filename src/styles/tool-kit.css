@@ -1225,6 +1225,11 @@
   color: var(--danger);
 }
 
+.diff-stat.is-unchanged {
+  background: var(--glass-inset);
+  color: var(--ink-soft);
+}
+
 .diff-identical {
   inline-size: 100%;
 }

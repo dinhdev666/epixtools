@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Тексты идентичны в выбранном режиме сравнения.",
   "diff.addedCount": "Добавлено: {count}",
   "diff.removedCount": "Удалено: {count}",
+  "diff.unchangedCount": "{count} без изменений",
   "diff.copy": "Копировать отчёт",
   "diff.copied": "Отчёт скопирован",
   "diff.copyError": "Не удалось скопировать автоматически. Выделите отчёт и скопируйте его вручную.",

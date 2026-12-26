@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Rubutun biyun sun yi daidai ɗaya a yanayin kwatancen da aka zaɓa.",
   "diff.addedCount": "An ƙara {count}",
   "diff.removedCount": "An cire {count}",
+  "diff.unchangedCount": "{count} ba a canzawa",
   "diff.copy": "Kwafi rahoton",
   "diff.copied": "An kwafi rahoton",
   "diff.copyError": "An kasa kwafawa kai tsaye. Zaɓi rahoton ka kwafe shi da hannu.",

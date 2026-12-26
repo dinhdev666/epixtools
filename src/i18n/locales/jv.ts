@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Loro-lorone teks padha ing mode perbandingan sing dipilih.",
   "diff.addedCount": "{count} ditambahake",
   "diff.removedCount": "{count} dibusak",
+  "diff.unchangedCount": "{count} ora owah",
   "diff.copy": "Salin laporan",
   "diff.copied": "Laporan wis disalin",
   "diff.copyError": "Ora bisa nyalin otomatis. Pilih laporane banjur salinen kanthi manual.",

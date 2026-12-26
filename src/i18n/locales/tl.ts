@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Magkapareho ang dalawang teksto sa napiling mode ng paghahambing.",
   "diff.addedCount": "{count} idinagdag",
   "diff.removedCount": "{count} tinanggal",
+  "diff.unchangedCount": "{count} walang pagbabago",
   "diff.copy": "Kopyahin ang ulat",
   "diff.copied": "Nakopya ang ulat",
   "diff.copyError": "Hindi nakopya nang awtomatiko. Piliin ang ulat at kopyahin nang manwal.",

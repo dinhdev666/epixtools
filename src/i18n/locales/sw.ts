@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Maandishi yote mawili yanafanana katika hali ya ulinganishaji iliyochaguliwa.",
   "diff.addedCount": "{count} yameongezwa",
   "diff.removedCount": "{count} yameondolewa",
+  "diff.unchangedCount": "{count} hazijabadilika",
   "diff.copy": "Nakili ripoti",
   "diff.copied": "Ripoti imenakiliwa",
   "diff.copyError": "Imeshindikana kunakili kiotomatiki. Chagua ripoti na uinakili mwenyewe.",

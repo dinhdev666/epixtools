@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Seçilen karşılaştırma modunda iki metin de aynı.",
   "diff.addedCount": "{count} eklendi",
   "diff.removedCount": "{count} silindi",
+  "diff.unchangedCount": "{count} değişmedi",
   "diff.copy": "Raporu kopyala",
   "diff.copied": "Rapor kopyalandı",
   "diff.copyError": "Otomatik kopyalanamadı. Raporu seçip elle kopyala.",

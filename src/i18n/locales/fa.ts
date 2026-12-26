@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "هر دو متن در حالت مقایسه انتخاب‌شده یکسان هستند.",
   "diff.addedCount": "{count} افزوده",
   "diff.removedCount": "{count} حذف‌شده",
+  "diff.unchangedCount": "{count} بدون تغییر",
   "diff.copy": "کپی گزارش",
   "diff.copied": "گزارش کپی شد",
   "diff.copyError": "کپی خودکار ممکن نشد. گزارش را انتخاب کنید و دستی کپی کنید.",

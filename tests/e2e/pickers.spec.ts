@@ -125,6 +125,13 @@ test.describe('Custom SelectControl', () => {
     await expect(trigger).toHaveText('Hyphen (-)');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
+    await studio.getByRole('button', { name: 'Generate', exact: true }).click();
+    const secret = await studio.locator('.kit-secret-value').innerText();
+    await trigger.click();
+    await studio.getByRole('option', { name: 'Hyphen (-)', exact: true }).click();
+    await expect(studio.locator('.kit-secret-value')).toHaveText(secret);
+    await expect(trigger).toBeFocused();
+
     await trigger.focus();
     await page.keyboard.press('ArrowDown');
     const listbox = studio.getByRole('listbox');

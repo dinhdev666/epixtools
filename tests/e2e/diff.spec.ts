@@ -45,6 +45,7 @@ test.describe('Text Diff Checker', () => {
     await compare.click();
     await expect(studio.locator('.diff-stat.is-added')).toHaveText('+ 2 added');
     await expect(studio.locator('.diff-stat.is-removed')).toHaveText('− 1 removed');
+    await expect(studio.locator('.diff-stat.is-unchanged')).toHaveText('= 2 unchanged');
     await expect(studio.locator('.diff-line.is-equal')).toHaveCount(2);
     await expect(studio.locator('.diff-line.is-delete')).toContainText('beta');
     await expect(studio.locator('.diff-line.is-insert')).toHaveCount(2);
@@ -85,6 +86,7 @@ test.describe('Text Diff Checker', () => {
     await expect(studio.locator('.diff-inline ins')).toHaveText('dog');
     await expect(studio.locator('.diff-stat.is-added')).toHaveText('+ 1 added');
     await expect(studio.locator('.diff-stat.is-removed')).toHaveText('− 1 removed');
+    await expect(studio.locator('.diff-stat.is-unchanged')).toHaveText('= 5 unchanged');
     await expect(studio.locator('.diff-inline')).toContainText('The ');
     await expect(studio.locator('.diff-inline')).toContainText(' sat.');
 

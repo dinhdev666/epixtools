@@ -1,3 +1,5 @@
+import { MAX_DATE_MS } from './timestamp';
+
 export type CalendarMode = 'local' | 'utc';
 
 export interface WallClock {
@@ -15,7 +17,12 @@ export interface CalendarCell {
   monthIndex: number;
   day: number;
   inCurrentMonth: boolean;
+  /** False when the cell lies before or after JavaScript's representable Date range. */
+  inRange: boolean;
 }
+
+const DAY_MS = 86_400_000;
+const MIN_DATE_MS = -MAX_DATE_MS;
 
 function isLeapYear(year: number): boolean {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
@@ -28,30 +35,74 @@ export function daysInMonth(year: number, monthIndex: number): number {
   return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month]!;
 }
 
-function utcDate(year: number, monthIndex: number, day: number): Date {
-  const date = new Date(0);
-  date.setUTCHours(0, 0, 0, 0);
-  date.setUTCFullYear(year, monthIndex, day);
-  return date;
+/** Proleptic Gregorian days since 1970-01-01, safe for BCE and far-future years. */
+function daysFromCivil(year: number, monthIndex: number, day: number): number {
+  let y = year;
+  const m = monthIndex + 1;
+  y -= m <= 2 ? 1 : 0;
+  const era = Math.floor(y / 400);
+  const yoe = y - era * 400;
+  const mp = m + (m > 2 ? -3 : 9);
+  const doy = Math.floor((153 * mp + 2) / 5) + day - 1;
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  return era * 146097 + doe - 719468;
+}
+
+function civilFromDays(days: number): { year: number; monthIndex: number; day: number } {
+  const z = days + 719468;
+  const era = Math.floor(z / 146097);
+  const doe = z - era * 146097;
+  const yoe = Math.floor(
+    (doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365,
+  );
+  let year = yoe + era * 400;
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+  const mp = Math.floor((5 * doy + 2) / 153);
+  const day = doy - Math.floor((153 * mp + 2) / 5) + 1;
+  const month = mp + (mp < 10 ? 3 : -9);
+  year += month <= 2 ? 1 : 0;
+  return { year, monthIndex: month - 1, day };
 }
 
 /** Build six weeks of cells starting on `firstDay` (0 = Sunday … 6 = Saturday). */
 export function buildMonthGrid(year: number, monthIndex: number, firstDay: number): CalendarCell[] {
-  const startOfMonth = utcDate(year, monthIndex, 1);
-  const weekday = startOfMonth.getUTCDay();
+  const firstDayNumber = daysFromCivil(year, monthIndex, 1);
+  const weekday = ((firstDayNumber + 4) % 7 + 7) % 7;
   const normalizedFirst = ((firstDay % 7) + 7) % 7;
   const offset = (weekday - normalizedFirst + 7) % 7;
   const cells: CalendarCell[] = [];
   for (let index = 0; index < 42; index += 1) {
-    const day = new Date(startOfMonth.getTime() + (index - offset) * 86_400_000);
+    const dayNumber = firstDayNumber + index - offset;
+    const civil = civilFromDays(dayNumber);
+    const ms = dayNumber * DAY_MS;
     cells.push({
-      year: day.getUTCFullYear(),
-      monthIndex: day.getUTCMonth(),
-      day: day.getUTCDate(),
-      inCurrentMonth: day.getUTCFullYear() === year && day.getUTCMonth() === monthIndex,
+      year: civil.year,
+      monthIndex: civil.monthIndex,
+      day: civil.day,
+      inCurrentMonth: civil.year === year && civil.monthIndex === monthIndex,
+      inRange: Number.isSafeInteger(ms) && ms >= MIN_DATE_MS && ms <= MAX_DATE_MS,
     });
   }
   return cells;
+}
+
+export function isMonthInRange(year: number, monthIndex: number): boolean {
+  const firstDayNumber = daysFromCivil(year, monthIndex, 1);
+  const lastDayNumber = daysFromCivil(year, monthIndex + 1, 1) - 1;
+  return firstDayNumber * DAY_MS <= MAX_DATE_MS && lastDayNumber * DAY_MS >= MIN_DATE_MS;
+}
+
+/** A valid Date inside the requested month, clamped to the JS Date range at the extremes. */
+export function referenceDateForMonth(year: number, monthIndex: number): Date {
+  const last = daysInMonth(year, monthIndex);
+  const preferred = [15, 1, last, 20, 10, 5, 25, 2];
+  for (const day of preferred) {
+    if (day < 1 || day > last) continue;
+    const ms = daysFromCivil(year, monthIndex, day) * DAY_MS;
+    if (ms >= MIN_DATE_MS && ms <= MAX_DATE_MS) return new Date(ms);
+  }
+  const firstMs = daysFromCivil(year, monthIndex, 1) * DAY_MS;
+  return new Date(Math.min(MAX_DATE_MS, Math.max(MIN_DATE_MS, firstMs)));
 }
 
 export function addMonths(

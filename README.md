@@ -24,7 +24,7 @@ Live site: [epixtools.com](https://epixtools.com)
 | **UUID Generator** | Generates 1–250 UUID v4 (random) or UUID v7 (time-ordered) values with Web Crypto. Supports uppercase formatting, copy-all, and `.txt` download without storing identifiers. |
 | **Unix Timestamp Converter** | Converts seconds or milliseconds (with Auto detection) to ISO 8601 UTC, UTC/local date-time, weekday, Unix seconds, and milliseconds. Includes current time and a custom calendar/time picker with local or UTC mode. |
 | **SHA-256 & SHA-512 Hash Generator** | Generates Web Crypto SHA-256 (64 hex characters) or SHA-512 (128 characters) checksums from UTF-8 text or any local file up to 25 MiB, with copy feedback. |
-| **Text Diff Checker** | Compares two texts by lines or word tokens with a bounded LCS diff. Highlights additions/deletions, supports swap/clear, and copies or downloads a plain-text report. |
+| **Text Diff Checker** | Compares two texts by lines or word tokens with a bounded LCS diff. Shows added, removed, and unchanged counts, highlights additions/deletions, supports swap/clear, and copies or downloads a plain-text report. |
 | **MD5 Hash Generator** | Text and local-file MD5 checksums with incremental file reading and copy feedback. |
 | **Screen DPI Checker** | Browser-reported pixel ratio/resolution plus optional bank-card or diagonal PPI estimation. |
 | **YouTube Thumbnail Downloader** | Extracts a video ID from most public YouTube URL forms, probes public `i.ytimg.com` thumbnails, and downloads the best available size as JPG. No video or audio download. |

@@ -1417,6 +1417,7 @@ const en = {
   'diff.identicalBody': 'Both texts are identical in the selected comparison mode.',
   'diff.addedCount': '{count} added',
   'diff.removedCount': '{count} removed',
+  'diff.unchangedCount': '{count} unchanged',
   'diff.copy': 'Copy report',
   'diff.copied': 'Report copied',
   'diff.copyError': 'Couldn’t copy automatically. Select the report and copy it manually.',

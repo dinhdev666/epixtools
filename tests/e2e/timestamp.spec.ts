@@ -149,6 +149,53 @@ test.describe('Unix Timestamp Converter', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
   });
+
+  test('handles BCE, minimum, and maximum dates without crashing the custom picker', async ({ page }) => {
+    const studio = await openStudio(page);
+    const input = studio.locator('#timestamp-input');
+    const units = studio.getByRole('group', { name: 'Timestamp unit' });
+    const convert = studio.getByRole('button', { name: 'Convert timestamp', exact: true });
+    await units.getByRole('button', { name: 'Seconds', exact: true }).click();
+
+    await input.fill('-62167219200');
+    await convert.click();
+    await expect(resultRow(studio, 'ISO 8601 (UTC)')).toHaveText('0000-01-01T00:00:00.000Z');
+    await expect(resultRow(studio, 'UTC date and time')).toHaveText('0000-01-01 00:00:00');
+    await studio.getByRole('button', { name: 'UTC date and time', exact: true }).click();
+    await studio.getByRole('button', { name: 'Pick date & time', exact: true }).click();
+    let dialog = page.getByRole('dialog', { name: 'Choose date and time' });
+    await expect(dialog.locator('.calendar-month')).toHaveText('January 1 BC');
+    await expect(dialog.locator('.calendar-day.is-selected')).toHaveText('1');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+
+    await input.fill('-8640000000000');
+    await convert.click();
+    await expect(resultRow(studio, 'ISO 8601 (UTC)')).toHaveText('-271821-04-20T00:00:00.000Z');
+    await expect(resultRow(studio, 'UTC date and time')).toHaveText('-271821-04-20 00:00:00');
+    await studio.getByRole('button', { name: 'Pick date & time', exact: true }).click();
+    dialog = page.getByRole('dialog', { name: 'Choose date and time' });
+    await expect(dialog.locator('.calendar-month')).toHaveText('April 271822 BC');
+    await expect(dialog.getByRole('button', { name: 'Previous month', exact: true })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Previous year', exact: true })).toBeDisabled();
+    await expect(dialog.locator('.calendar-day[aria-label="-271821-04-19"]')).toBeDisabled();
+    await expect(dialog.locator('.calendar-day.is-selected')).toHaveText('20');
+    await page.keyboard.press('Escape');
+
+    await input.fill('8640000000000');
+    await convert.click();
+    await expect(resultRow(studio, 'ISO 8601 (UTC)')).toHaveText('+275760-09-13T00:00:00.000Z');
+    await expect(resultRow(studio, 'UTC date and time')).toHaveText('275760-09-13 00:00:00');
+    await studio.getByRole('button', { name: 'Pick date & time', exact: true }).click();
+    dialog = page.getByRole('dialog', { name: 'Choose date and time' });
+    await expect(dialog.locator('.calendar-month')).toHaveText('September 275760');
+    await expect(dialog.getByRole('button', { name: 'Next month', exact: true })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Next year', exact: true })).toBeDisabled();
+    await expect(dialog.locator('.calendar-day.is-selected')).toHaveText('13');
+    await expect(dialog.locator('.calendar-day[aria-label="275760-09-14"]')).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
 });
 
 test.describe('Timestamp copy', () => {

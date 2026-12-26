@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "選択した比較モードでは、2つのテキストは同一です。",
   "diff.addedCount": "{count}件追加",
   "diff.removedCount": "{count}件削除",
+  "diff.unchangedCount": "{count} 件変更なし",
   "diff.copy": "レポートをコピー",
   "diff.copied": "レポートをコピーしました",
   "diff.copyError": "自動でコピーできませんでした。レポートを選択して手動でコピーしてください。",

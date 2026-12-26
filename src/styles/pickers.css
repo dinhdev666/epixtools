@@ -87,6 +87,11 @@
   color: var(--ink);
 }
 
+.calendar-nav-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.32;
+}
+
 .picker-close:focus-visible,
 .calendar-nav-button:focus-visible,
 .picker-trigger:focus-visible,
@@ -426,6 +431,14 @@
 .calendar-day.is-outside {
   color: var(--muted);
   opacity: 0.55;
+}
+
+.calendar-day:disabled,
+.calendar-day.is-out-of-range {
+  cursor: not-allowed;
+  opacity: 0.24;
+  background: transparent;
+  color: var(--muted);
 }
 
 .calendar-day.is-today {

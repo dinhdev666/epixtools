@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Kedua teks identik dalam mode perbandingan yang dipilih.",
   "diff.addedCount": "{count} ditambahkan",
   "diff.removedCount": "{count} dihapus",
+  "diff.unchangedCount": "{count} tidak berubah",
   "diff.copy": "Salin laporan",
   "diff.copied": "Laporan disalin",
   "diff.copyError": "Tidak dapat menyalin otomatis. Pilih laporan dan salin secara manual.",

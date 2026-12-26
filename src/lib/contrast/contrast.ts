@@ -46,6 +46,12 @@ export function evaluateContrast(foreground: Rgb, background: Rgb): ContrastEval
   };
 }
 
+/** Truncate to two decimals for display so failing ratios never round up to a threshold. */
+export function truncateContrastRatio(ratio: number): number {
+  if (!Number.isFinite(ratio) || ratio <= 0) return 0;
+  return Math.floor((ratio + 1e-9) * 100) / 100;
+}
+
 function mixRgb(from: Rgb, to: Rgb, amount: number): Rgb {
   return {
     r: Math.round(from.r + (to.r - from.r) * amount),

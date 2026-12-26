@@ -1361,6 +1361,7 @@ const catalog = {
   "diff.identicalBody": "Os dois textos são idênticos no modo de comparação selecionado.",
   "diff.addedCount": "Adicionados: {count}",
   "diff.removedCount": "Removidos: {count}",
+  "diff.unchangedCount": "{count} inalterados",
   "diff.copy": "Copiar relatório",
   "diff.copied": "Relatório copiado",
   "diff.copyError": "Não foi possível copiar automaticamente. Selecione o relatório e copie manualmente.",
