@@ -14,6 +14,11 @@ const TOOLS = [
   { slug: 'qr-code-scanner', key: 'qrscan' },
   { slug: 'favicon-generator', key: 'favicon' },
   { slug: 'base64-encoder', key: 'base64' },
+  { slug: 'image-converter', key: 'convert' },
+  { slug: 'password-generator', key: 'password' },
+  { slug: 'json-formatter', key: 'json' },
+  { slug: 'exif-viewer', key: 'exif' },
+  { slug: 'color-converter', key: 'color' },
 ] as const;
 
 const ROUTES = [
@@ -53,7 +58,7 @@ function decodeEntities(value: string): string {
 }
 
 test.describe('Static delivery', () => {
-  test('all 480 localized pages return correct language, direction, metadata and alternates', async ({
+  test('all 630 localized pages return correct language, direction, metadata and alternates', async ({
     request,
   }) => {
     test.setTimeout(300_000);
@@ -98,8 +103,8 @@ test.describe('Static delivery', () => {
       }
     }
     expect(LOCALE_CODES).toHaveLength(30);
-    expect(ROUTES).toHaveLength(16);
-    expect(checked).toBe(480);
+    expect(ROUTES).toHaveLength(21);
+    expect(checked).toBe(630);
   });
 
   test('sitemap lists every canonical URL and robots points at it', async ({ request }) => {
@@ -111,8 +116,8 @@ test.describe('Static delivery', () => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(sitemap.status()).toBe(200);
     const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toHaveLength(480);
-    expect(new Set(urls).size).toBe(480);
+    expect(urls).toHaveLength(630);
+    expect(new Set(urls).size).toBe(630);
     expect(urls.some((url) => url?.includes('/tool-index/') ?? false)).toBe(false);
     for (const locale of LOCALE_CODES) {
       for (const route of ROUTES) {
@@ -176,6 +181,11 @@ test.describe('Static delivery', () => {
       '/tools/qr-code-scanner/',
       '/tools/favicon-generator/',
       '/tools/base64-encoder/',
+      '/tools/image-converter/',
+      '/tools/password-generator/',
+      '/tools/json-formatter/',
+      '/tools/exif-viewer/',
+      '/tools/color-converter/',
     ]);
     for (const shortcut of manifest.shortcuts) {
       expect((await request.get(shortcut.url)).status(), shortcut.url).toBe(200);

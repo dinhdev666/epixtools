@@ -19,7 +19,7 @@ import { categoryKey, tagKey, toolMetaKey } from '@/lib/tools/catalog';
 const CATALOG = en as Record<string, string>;
 
 describe('tool registry', () => {
-  it('lists ten tools in deliberate launch order', () => {
+  it('lists fifteen tools in deliberate launch order', () => {
     expect([...TOOL_IDS]).toEqual([
       'qr',
       'compress',
@@ -31,6 +31,11 @@ describe('tool registry', () => {
       'qrscan',
       'favicon',
       'base64',
+      'convert',
+      'password',
+      'json',
+      'exif',
+      'color',
     ]);
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
@@ -43,8 +48,13 @@ describe('tool registry', () => {
       'qr-code-scanner',
       'favicon-generator',
       'base64-encoder',
+      'image-converter',
+      'password-generator',
+      'json-formatter',
+      'exif-viewer',
+      'color-converter',
     ]);
-    expect(TOOLS).toHaveLength(10);
+    expect(TOOLS).toHaveLength(15);
     expect(TOOLS.map((tool) => tool.id)).toEqual([...TOOL_IDS]);
   });
 
@@ -76,16 +86,18 @@ describe('tool registry', () => {
     }
   });
 
-  it('curates three featured bento tools and seven compact tools for home', () => {
+  it('curates three featured bento tools and twelve compact tools for home', () => {
     expect(TOOLS.filter((tool) => tool.tier === 'bento').map((tool) => tool.id)).toEqual([
       'qr',
       'compress',
       'youtube',
     ]);
     expect(TOOLS.filter((tool) => tool.isNew).map((tool) => tool.id)).toEqual([
-      'qrscan',
-      'favicon',
-      'base64',
+      'convert',
+      'password',
+      'json',
+      'exif',
+      'color',
     ]);
     expect(TOOLS.filter((tool) => tool.tier === 'compact').map((tool) => tool.id)).toEqual([
       'md5',
@@ -95,6 +107,11 @@ describe('tool registry', () => {
       'qrscan',
       'favicon',
       'base64',
+      'convert',
+      'password',
+      'json',
+      'exif',
+      'color',
     ]);
   });
 

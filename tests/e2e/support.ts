@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect } from '@playwright/test';
-import type { Download, Page } from '@playwright/test';
+import type { Download, Locator, Page } from '@playwright/test';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 
@@ -90,6 +90,19 @@ export async function waitForIslandHydration(page: Page, selector: string): Prom
     const element = document.querySelector(target);
     return element !== null && Object.keys(element).some((key) => key.startsWith('__react'));
   }, selector);
+}
+
+/** Set a controlled input through React's native value tracker. */
+export async function setNativeInputValue(
+  locator: Locator,
+  value: string | number,
+): Promise<void> {
+  await locator.evaluate((element, next) => {
+    const input = element as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, String(next));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, value);
 }
 
 export interface LayoutOffender {

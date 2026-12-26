@@ -1,7 +1,7 @@
 {
   "name": "EpixTools — Small tools. Zero uploads.",
   "short_name": "EpixTools",
-  "description": "Free private-by-design tools that run in your browser: QR codes and scanning, image editing, favicons, Base64, MD5 hashing, screen density checks, and YouTube thumbnails.",
+  "description": "Free private-by-design tools that run in your browser: QR codes, image editing and conversion, EXIF cleanup, password and color utilities, JSON formatting, Base64, MD5, screen density checks, and YouTube thumbnails.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
@@ -95,6 +95,36 @@
       "name": "Base64 Encoder & Decoder",
       "short_name": "Base64",
       "url": "/tools/base64-encoder/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Image Converter",
+      "short_name": "Convert Image",
+      "url": "/tools/image-converter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Password Generator",
+      "short_name": "Passwords",
+      "url": "/tools/password-generator/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "JSON Formatter & Validator",
+      "short_name": "Format JSON",
+      "url": "/tools/json-formatter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "EXIF Viewer & Remover",
+      "short_name": "Remove EXIF",
+      "url": "/tools/exif-viewer/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Color Converter",
+      "short_name": "Color Convert",
+      "url": "/tools/color-converter/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

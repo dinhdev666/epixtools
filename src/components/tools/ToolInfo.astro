@@ -1,6 +1,7 @@
 ---
 import {
   Archive,
+  ArrowRightLeft,
   ArrowUpRight,
   Braces,
   CircleCheck,
@@ -9,11 +10,13 @@ import {
   Crop,
   Download,
   Eye,
+  FileJson,
   Hash,
   ImagePlus,
   ImageUp,
   Lightbulb,
   Link2,
+  KeyRound,
   Monitor,
   Palette,
   Plus,
@@ -56,6 +59,11 @@ const STEP_ICONS = {
   qrscan: [ImageUp, ScanLine, Copy],
   favicon: [ImagePlus, SlidersHorizontal, Archive],
   base64: [Type, Braces, Download],
+  convert: [ImagePlus, ArrowRightLeft, Download],
+  password: [KeyRound, SlidersHorizontal, Copy],
+  json: [Type, FileJson, Download],
+  exif: [ImageUp, Eye, Download],
+  color: [Palette, SlidersHorizontal, Copy],
 } as const;
 
 const faqCount = TOOL_FAQ_COUNTS[route];
