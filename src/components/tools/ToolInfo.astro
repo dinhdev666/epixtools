@@ -4,8 +4,11 @@ import {
   ArrowRightLeft,
   ArrowUpRight,
   BadgeCheck,
+  Blend,
   Braces,
+  Cake,
   CalendarClock,
+  CaseSensitive,
   CircleCheck,
   CircleHelp,
   Clock,
@@ -20,6 +23,8 @@ import {
   Hash,
   ImagePlus,
   ImageUp,
+  KeySquare,
+  LetterText,
   Lightbulb,
   Link2,
   KeyRound,
@@ -30,6 +35,9 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   ScanLine,
+  RotateCw,
+  SwatchBook,
+  Table2,
   Type,
 } from 'lucide-react';
 import type { LocaleCode } from '@/i18n/config';
@@ -75,6 +83,16 @@ const STEP_ICONS = {
   timestamp: [CalendarClock, Clock, Copy],
   sha: [Type, Fingerprint, Download],
   diff: [Type, GitCompareArrows, Download],
+  url: [Link2, ArrowRightLeft, Copy],
+  case: [Type, CaseSensitive, Copy],
+  counter: [Type, LetterText, Copy],
+  age: [CalendarClock, Cake, Copy],
+  unit: [Ruler, ArrowRightLeft, Copy],
+  jwt: [KeySquare, Eye, Copy],
+  csv: [Type, Table2, Download],
+  rotate: [ImageUp, RotateCw, Download],
+  palette: [ImageUp, SwatchBook, Copy],
+  gradient: [Blend, SlidersHorizontal, Copy],
 } as const;
 
 const faqCount = TOOL_FAQ_COUNTS[route];

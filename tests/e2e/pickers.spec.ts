@@ -139,6 +139,8 @@ test.describe('Custom SelectControl', () => {
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(listbox.getByRole('option')).toHaveCount(4);
     await page.keyboard.press('ArrowDown');
+    const activeOption = studio.locator('.select-option.is-active');
+    await expect(activeOption).toContainText('Dot (.)');
     const activeId = await trigger.getAttribute('aria-activedescendant');
     expect(activeId).toBeTruthy();
     await expect(studio.locator(`[id="${activeId}"]`)).toContainText('Dot (.)');

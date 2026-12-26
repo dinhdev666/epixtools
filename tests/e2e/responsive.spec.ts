@@ -32,6 +32,16 @@ const PAGES = [
   '/tools/unix-timestamp-converter/',
   '/tools/sha-hash-generator/',
   '/tools/text-diff/',
+  '/tools/url-encoder/',
+  '/tools/text-case-converter/',
+  '/tools/word-counter/',
+  '/tools/age-calculator/',
+  '/tools/unit-converter/',
+  '/tools/jwt-decoder/',
+  '/tools/csv-json-converter/',
+  '/tools/rotate-image/',
+  '/tools/image-palette/',
+  '/tools/css-gradient-generator/',
   '/ar/',
   '/ar/tools/',
   '/ar/about/',
@@ -82,6 +92,16 @@ const PAGES = [
   '/vi/tools/unix-timestamp-converter/',
   '/ta/tools/sha-hash-generator/',
   '/fa/tools/text-diff/',
+  '/ar/tools/url-encoder/',
+  '/vi/tools/text-case-converter/',
+  '/ur/tools/word-counter/',
+  '/ar/tools/age-calculator/',
+  '/vi/tools/unit-converter/',
+  '/fa/tools/jwt-decoder/',
+  '/ur/tools/csv-json-converter/',
+  '/ar/tools/rotate-image/',
+  '/vi/tools/image-palette/',
+  '/fa/tools/css-gradient-generator/',
 ];
 for (const width of [1440, 1024, 768, 390]) {
   for (const path of PAGES) MATRIX.push({ width, path });
@@ -144,10 +164,10 @@ async function expectHeaderContained(page: Page, width: number): Promise<void> {
 }
 
 test.describe('Responsive layout', () => {
-  test('home, directory, twenty tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
+  test('home, directory, thirty tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
     page,
   }) => {
-    test.setTimeout(420_000);
+    test.setTimeout(600_000);
     for (const { width, path } of MATRIX) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path, { waitUntil: 'load' });
@@ -160,7 +180,7 @@ test.describe('Responsive layout', () => {
   test('narrow phones (360 and 320 px) keep the header, long translations, and hero copy in view', async ({
     page,
   }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     for (const width of [360, 320]) {
       await page.setViewportSize({ width, height: 820 });
       for (const path of [
@@ -180,6 +200,16 @@ test.describe('Responsive layout', () => {
         '/tools/unix-timestamp-converter/',
         '/tools/sha-hash-generator/',
         '/tools/text-diff/',
+        '/tools/url-encoder/',
+        '/tools/text-case-converter/',
+        '/tools/word-counter/',
+        '/tools/age-calculator/',
+        '/tools/unit-converter/',
+        '/tools/jwt-decoder/',
+        '/tools/csv-json-converter/',
+        '/tools/rotate-image/',
+        '/tools/image-palette/',
+        '/tools/css-gradient-generator/',
         '/about/',
         '/vi/tools/',
         '/ar/about/',
@@ -207,6 +237,16 @@ test.describe('Responsive layout', () => {
         '/vi/tools/unix-timestamp-converter/',
         '/ta/tools/sha-hash-generator/',
         '/fa/tools/text-diff/',
+        '/ar/tools/url-encoder/',
+        '/vi/tools/text-case-converter/',
+        '/ur/tools/word-counter/',
+        '/ar/tools/age-calculator/',
+        '/vi/tools/unit-converter/',
+        '/fa/tools/jwt-decoder/',
+        '/ur/tools/csv-json-converter/',
+        '/ar/tools/rotate-image/',
+        '/vi/tools/image-palette/',
+        '/fa/tools/css-gradient-generator/',
         '/fr/tools/resize-image/',
         '/sw/',
         '/ha/',
@@ -587,6 +627,7 @@ test.describe('Responsive layout', () => {
         const last = page.locator('.tag-filter').last();
         await last.click();
         await expect(last).toHaveAttribute('aria-pressed', 'true');
+        await last.evaluate((element) => element.scrollIntoView({ block: 'center' }));
         await expect(last).toBeInViewport({ ratio: 1 });
       }
     }

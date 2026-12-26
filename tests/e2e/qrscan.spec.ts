@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import type { QRCodeToBufferOptions } from 'qrcode';
 import { buildWifiPayload } from '../../src/lib/qr/payload';
 import { EXPECTED_GTM_URL } from './analytics-support';
-import { expectLayoutFits, fixture } from './support';
+import { expectLayoutFits, fixture, waitForIslandHydration } from './support';
 
 const studioFor = (page: Page): Locator =>
   page.getByRole('region', { name: 'QR Code Scanner' });
@@ -508,6 +508,7 @@ test.describe('QR Code Scanner', () => {
     });
     await page.goto('/tools/qr-code-scanner/');
     const studio = studioFor(page);
+    await waitForIslandHydration(page, '.qrscan-studio');
 
     await cameraTab(studio).click();
     const start = studio.locator('.qrscan-camera-start');

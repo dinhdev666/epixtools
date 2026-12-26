@@ -19,7 +19,7 @@ import { categoryKey, tagKey, toolMetaKey } from '@/lib/tools/catalog';
 const CATALOG = en as Record<string, string>;
 
 describe('tool registry', () => {
-  it('lists twenty tools in deliberate launch order', () => {
+  it('lists thirty tools in deliberate launch order', () => {
     expect([...TOOL_IDS]).toEqual([
       'qr',
       'compress',
@@ -41,6 +41,16 @@ describe('tool registry', () => {
       'timestamp',
       'sha',
       'diff',
+      'url',
+      'case',
+      'counter',
+      'age',
+      'unit',
+      'jwt',
+      'csv',
+      'rotate',
+      'palette',
+      'gradient',
     ]);
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
@@ -63,8 +73,18 @@ describe('tool registry', () => {
       'unix-timestamp-converter',
       'sha-hash-generator',
       'text-diff',
+      'url-encoder',
+      'text-case-converter',
+      'word-counter',
+      'age-calculator',
+      'unit-converter',
+      'jwt-decoder',
+      'csv-json-converter',
+      'rotate-image',
+      'image-palette',
+      'css-gradient-generator',
     ]);
-    expect(TOOLS).toHaveLength(20);
+    expect(TOOLS).toHaveLength(30);
     expect(TOOLS.map((tool) => tool.id)).toEqual([...TOOL_IDS]);
   });
 
@@ -96,18 +116,23 @@ describe('tool registry', () => {
     }
   });
 
-  it('curates three featured bento tools and seventeen compact tools for home', () => {
+  it('curates three featured bento tools and twenty-seven compact tools for home', () => {
     expect(TOOLS.filter((tool) => tool.tier === 'bento').map((tool) => tool.id)).toEqual([
       'qr',
       'compress',
       'youtube',
     ]);
     expect(TOOLS.filter((tool) => tool.isNew).map((tool) => tool.id)).toEqual([
-      'contrast',
-      'uuid',
-      'timestamp',
-      'sha',
-      'diff',
+      'url',
+      'case',
+      'counter',
+      'age',
+      'unit',
+      'jwt',
+      'csv',
+      'rotate',
+      'palette',
+      'gradient',
     ]);
     expect(TOOLS.filter((tool) => tool.tier === 'compact').map((tool) => tool.id)).toEqual([
       'md5',
@@ -127,6 +152,16 @@ describe('tool registry', () => {
       'timestamp',
       'sha',
       'diff',
+      'url',
+      'case',
+      'counter',
+      'age',
+      'unit',
+      'jwt',
+      'csv',
+      'rotate',
+      'palette',
+      'gradient',
     ]);
   });
 

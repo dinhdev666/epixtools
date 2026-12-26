@@ -23,7 +23,7 @@ src/
   components/
     astro/     shared static components (Breadcrumbs, SiteFooter)
     pages/     HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the twenty tool studios
+    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the thirty tool studios
     tools/     ToolInfo shared sections and the toolIcons map
     ui/        Brand mark, ThumbnailArt, portal PickerModal, ColorPicker, DateTimePicker and SelectControl
   config/      site constants and resolved build-time analytics settings
@@ -31,22 +31,32 @@ src/
   layouts/     BaseLayout (metadata, theme boot, ambient ground, fonts)
   lib/         engines and helpers
     analytics/ config, notice acknowledgement storage, GTM URL sanitization and browser loader
+    age/       strict calendar dates, UTC ordinals, age/date differences and clamped shifting
     base64/    UTF-8/byte conversion, validation and safe filenames
+    case/      Unicode-aware eight-style text case conversion
     color/     opaque HEX/RGB/HSL parsing, conversion and CSS formatting
     compress/  validation, format helpers, names, resize, zip and canvas pipeline
     convert/   raster format conversion, quality clamping and safe output names
     contrast/  WCAG relative luminance, ratios, AA/AAA grades and accessible color suggestions
+    counter/   grapheme/word/sentence/line statistics and reading time
     crop/      crop rectangle math, canvas crop and filenames
+    csv/       RFC 4180 CSV parsing/serialization and CSV/JSON conversion bounds
     dpi/       screen/PPI/calibration math
     exif/      bounded JPEG/TIFF EXIF and GPS reader plus local metadata-stripping pipeline
     diff/      bounded LCS line/word text diff, merged display operations and plain-text reports
     favicon/   square draw geometry, ICO builder, canvas rendering and ZIP
+    gradient/  CSS gradient validation, stop helpers, presets and CSS generation
     image/     shared raster validation, decoding, drawing and encoding
     json/      strict bounded JSON scanner and lexeme-preserving formatter/minifier
+    jwt/       Base64URL JWT header/payload decoding and numeric time claims
     md5/       incremental MD5 and chunked file hashing
+    palette/   deterministic median-cut palette extraction and RGBA sampling
     password/  Web Crypto rejection sampling, password/passphrase generation and entropy estimates
+    rotate/    rotation/flip geometry, filenames and canvas re-encoding
     sha/       Web Crypto SHA-256/SHA-512 text and 25 MiB file hashing
     timestamp/ decimal Unix parsing, Intl date formatting and pure calendar/wall-clock helpers
+    unit/      exact conversion factors for seven categories and temperature formulas
+    url/       percent encoding/decoding with length and malformed-escape errors
     uuid/      Web Crypto UUID v4/v7 generation, bulk lists and timestamp decoding
     qr/        payload, colors/contrast, SVG renderer and canvas PNG export
     qrscan/    payload/Wi-Fi parsing, geometry, jsQR image/frame decoding and camera helpers
