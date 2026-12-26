@@ -30,7 +30,7 @@ test.describe('JSON Formatter & Validator', () => {
       'aria-pressed',
       'true',
     );
-    await expect(studio.locator('#json-indent')).toHaveValue('2');
+    await expect(studio.locator('#json-indent')).toHaveText('2 spaces');
     await expect(studio.getByRole('button', { name: 'Format JSON', exact: true })).toBeEnabled();
     await expect(studio.locator('.kit-notice')).toContainText(
       'Formatting and validation happen entirely in your browser.',
@@ -69,7 +69,8 @@ test.describe('JSON Formatter & Validator', () => {
 
     await modes.getByRole('button', { name: 'Format', exact: true }).click();
     await expect(output).toHaveCount(0);
-    await studio.locator('#json-indent').selectOption('4');
+    await studio.locator('#json-indent').click();
+    await studio.getByRole('option', { name: '4 spaces', exact: true }).click();
     await studio.getByRole('button', { name: 'Format JSON', exact: true }).click();
     await expect(output).toHaveValue(
       '{\n    "b": 1,\n    "a": [\n        true,\n        null\n    ]\n}',

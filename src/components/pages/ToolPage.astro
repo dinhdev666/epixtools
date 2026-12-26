@@ -4,8 +4,10 @@ import Breadcrumbs from '@/components/astro/Breadcrumbs.astro';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
 import Base64Studio from '@/components/react/Base64Studio';
 import ColorStudio from '@/components/react/ColorStudio';
+import ContrastStudio from '@/components/react/ContrastStudio';
 import ConvertStudio from '@/components/react/ConvertStudio';
 import CropStudio from '@/components/react/CropStudio';
+import DiffStudio from '@/components/react/DiffStudio';
 import ExifStudio from '@/components/react/ExifStudio';
 import FaviconStudio from '@/components/react/FaviconStudio';
 import ImageCompressor from '@/components/react/ImageCompressor';
@@ -16,7 +18,10 @@ import QrStudio from '@/components/react/QrStudio';
 import QrScanStudio from '@/components/react/QrScanStudio';
 import ResizeStudio from '@/components/react/ResizeStudio';
 import ScreenDpiStudio from '@/components/react/ScreenDpiStudio';
+import ShaStudio from '@/components/react/ShaStudio';
 import ThumbnailStudio from '@/components/react/ThumbnailStudio';
+import TimestampStudio from '@/components/react/TimestampStudio';
+import UuidStudio from '@/components/react/UuidStudio';
 import SiteHeader from '@/components/react/SiteHeader';
 import { TOOL_ICONS } from '@/components/tools/toolIcons';
 import ToolInfo from '@/components/tools/ToolInfo.astro';
@@ -126,6 +131,11 @@ const jsonLd = [
         {route === 'json' && <JsonStudio client:load locale={locale} messages={messages} />}
         {route === 'exif' && <ExifStudio client:load locale={locale} messages={messages} />}
         {route === 'color' && <ColorStudio client:load locale={locale} messages={messages} />}
+        {route === 'contrast' && <ContrastStudio client:load locale={locale} messages={messages} />}
+        {route === 'uuid' && <UuidStudio client:load locale={locale} messages={messages} />}
+        {route === 'timestamp' && <TimestampStudio client:load locale={locale} messages={messages} />}
+        {route === 'sha' && <ShaStudio client:load locale={locale} messages={messages} />}
+        {route === 'diff' && <DiffStudio client:load locale={locale} messages={messages} />}
       </div>
     </div>
 

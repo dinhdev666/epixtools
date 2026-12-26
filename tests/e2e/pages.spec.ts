@@ -35,6 +35,11 @@ const ALL_ENGLISH_PATHS = [
   '/tools/json-formatter/',
   '/tools/exif-viewer/',
   '/tools/color-converter/',
+  '/tools/color-contrast-checker/',
+  '/tools/uuid-generator/',
+  '/tools/unix-timestamp-converter/',
+  '/tools/sha-hash-generator/',
+  '/tools/text-diff/',
 ];
 
 function english(key: string): string {

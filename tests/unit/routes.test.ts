@@ -34,6 +34,11 @@ describe('localized routes', () => {
     expect(localizePath('en', 'json')).toBe('/tools/json-formatter/');
     expect(localizePath('en', 'exif')).toBe('/tools/exif-viewer/');
     expect(localizePath('en', 'color')).toBe('/tools/color-converter/');
+    expect(localizePath('en', 'contrast')).toBe('/tools/color-contrast-checker/');
+    expect(localizePath('en', 'uuid')).toBe('/tools/uuid-generator/');
+    expect(localizePath('en', 'timestamp')).toBe('/tools/unix-timestamp-converter/');
+    expect(localizePath('en', 'sha')).toBe('/tools/sha-hash-generator/');
+    expect(localizePath('en', 'diff')).toBe('/tools/text-diff/');
   });
 
   it('prefixes every other locale', () => {
@@ -62,6 +67,11 @@ describe('localized routes', () => {
     expect(localizePath('ja', 'json')).toBe('/ja/tools/json-formatter/');
     expect(localizePath('fa', 'exif')).toBe('/fa/tools/exif-viewer/');
     expect(localizePath('ko', 'color')).toBe('/ko/tools/color-converter/');
+    expect(localizePath('vi', 'contrast')).toBe('/vi/tools/color-contrast-checker/');
+    expect(localizePath('ar', 'uuid')).toBe('/ar/tools/uuid-generator/');
+    expect(localizePath('ja', 'timestamp')).toBe('/ja/tools/unix-timestamp-converter/');
+    expect(localizePath('fa', 'sha')).toBe('/fa/tools/sha-hash-generator/');
+    expect(localizePath('de', 'diff')).toBe('/de/tools/text-diff/');
   });
 
   it('handles dynamic tool slugs safely', () => {
@@ -74,7 +84,7 @@ describe('localized routes', () => {
     expect(localizeToolPath('de', 'unknown' as never)).toBeNull();
   });
 
-  it('exposes exactly fifteen tools and twenty-one routes', () => {
+  it('exposes exactly twenty tools and twenty-six routes', () => {
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
       'compress-image',
@@ -91,6 +101,11 @@ describe('localized routes', () => {
       'json-formatter',
       'exif-viewer',
       'color-converter',
+      'color-contrast-checker',
+      'uuid-generator',
+      'unix-timestamp-converter',
+      'sha-hash-generator',
+      'text-diff',
     ]);
     expect(PAGE_ROUTE_KEYS).toEqual(['home', 'tools', 'about', 'privacy', 'terms', 'contact']);
     expect(ROUTE_KEYS).toEqual([
@@ -115,6 +130,11 @@ describe('localized routes', () => {
       'json',
       'exif',
       'color',
+      'contrast',
+      'uuid',
+      'timestamp',
+      'sha',
+      'diff',
     ]);
     expect(getToolRoute('qr-code')).toBe('qr');
     expect(getToolRoute('compress-image')).toBe('compress');
@@ -131,6 +151,11 @@ describe('localized routes', () => {
     expect(getToolRoute('json-formatter')).toBe('json');
     expect(getToolRoute('exif-viewer')).toBe('exif');
     expect(getToolRoute('color-converter')).toBe('color');
+    expect(getToolRoute('color-contrast-checker')).toBe('contrast');
+    expect(getToolRoute('uuid-generator')).toBe('uuid');
+    expect(getToolRoute('unix-timestamp-converter')).toBe('timestamp');
+    expect(getToolRoute('sha-hash-generator')).toBe('sha');
+    expect(getToolRoute('text-diff')).toBe('diff');
   });
 });
 

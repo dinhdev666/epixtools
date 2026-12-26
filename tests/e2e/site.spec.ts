@@ -19,6 +19,11 @@ const TOOLS = [
   { slug: 'json-formatter', key: 'json' },
   { slug: 'exif-viewer', key: 'exif' },
   { slug: 'color-converter', key: 'color' },
+  { slug: 'color-contrast-checker', key: 'contrast' },
+  { slug: 'uuid-generator', key: 'uuid' },
+  { slug: 'unix-timestamp-converter', key: 'timestamp' },
+  { slug: 'sha-hash-generator', key: 'sha' },
+  { slug: 'text-diff', key: 'diff' },
 ] as const;
 
 const ROUTES = [
@@ -58,7 +63,7 @@ function decodeEntities(value: string): string {
 }
 
 test.describe('Static delivery', () => {
-  test('all 630 localized pages return correct language, direction, metadata and alternates', async ({
+  test('all 780 localized pages return correct language, direction, metadata and alternates', async ({
     request,
   }) => {
     test.setTimeout(300_000);
@@ -103,8 +108,8 @@ test.describe('Static delivery', () => {
       }
     }
     expect(LOCALE_CODES).toHaveLength(30);
-    expect(ROUTES).toHaveLength(21);
-    expect(checked).toBe(630);
+    expect(ROUTES).toHaveLength(26);
+    expect(checked).toBe(780);
   });
 
   test('sitemap lists every canonical URL and robots points at it', async ({ request }) => {
@@ -116,8 +121,8 @@ test.describe('Static delivery', () => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(sitemap.status()).toBe(200);
     const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toHaveLength(630);
-    expect(new Set(urls).size).toBe(630);
+    expect(urls).toHaveLength(780);
+    expect(new Set(urls).size).toBe(780);
     expect(urls.some((url) => url?.includes('/tool-index/') ?? false)).toBe(false);
     for (const locale of LOCALE_CODES) {
       for (const route of ROUTES) {
@@ -186,6 +191,11 @@ test.describe('Static delivery', () => {
       '/tools/json-formatter/',
       '/tools/exif-viewer/',
       '/tools/color-converter/',
+      '/tools/color-contrast-checker/',
+      '/tools/uuid-generator/',
+      '/tools/unix-timestamp-converter/',
+      '/tools/sha-hash-generator/',
+      '/tools/text-diff/',
     ]);
     for (const shortcut of manifest.shortcuts) {
       expect((await request.get(shortcut.url)).status(), shortcut.url).toBe(200);

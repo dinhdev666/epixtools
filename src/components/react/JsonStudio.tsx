@@ -15,6 +15,7 @@ import { writeClipboard } from '@/lib/clipboard';
 import { downloadBlob } from '@/lib/download';
 import { JsonFormatError, formatJson } from '@/lib/json/format';
 import type { JsonIndent, JsonMode, JsonResult } from '@/lib/json/format';
+import SelectControl from '@/components/ui/SelectControl';
 import '@/styles/tool-kit.css';
 
 interface JsonStudioProps {
@@ -223,15 +224,15 @@ export default function JsonStudio({ locale, messages }: JsonStudioProps) {
               <label className="field-label" htmlFor="json-indent">
                 {t('json.indentLabel')}
               </label>
-              <select
+              <SelectControl
                 id="json-indent"
-                className="field-select kit-select"
-                value={indent}
-                onChange={(event) => handleIndent(Number(event.currentTarget.value) as JsonIndent)}
-              >
-                <option value={2}>{t('json.indentTwo')}</option>
-                <option value={4}>{t('json.indentFour')}</option>
-              </select>
+                value={String(indent)}
+                options={[
+                  { value: '2', label: t('json.indentTwo') },
+                  { value: '4', label: t('json.indentFour') },
+                ]}
+                onChange={(value) => handleIndent(Number(value) as JsonIndent)}
+              />
             </div>
           )}
 

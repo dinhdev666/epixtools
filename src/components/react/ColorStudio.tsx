@@ -4,6 +4,7 @@ import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
 import { hasAlphaColor, parseColor } from '@/lib/color/color';
+import ColorPicker from '@/components/ui/ColorPicker';
 import '@/styles/tool-kit.css';
 
 interface ColorStudioProps {
@@ -118,13 +119,13 @@ export default function ColorStudio({ messages }: ColorStudioProps) {
                 aria-describedby="color-input-hint"
                 onChange={(event) => handleInput(event.currentTarget.value)}
               />
-              <input
+              <ColorPicker
                 id="color-picker"
                 className="kit-color-picker"
-                type="color"
                 value={pickerValue}
-                aria-label={t('color.pickerLabel')}
-                onChange={(event) => handlePicker(event.currentTarget.value)}
+                label={t('color.pickerLabel')}
+                messages={messages}
+                onChange={handlePicker}
               />
             </div>
             <p id="color-input-hint" className="field-hint kit-hint">

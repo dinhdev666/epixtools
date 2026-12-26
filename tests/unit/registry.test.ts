@@ -19,7 +19,7 @@ import { categoryKey, tagKey, toolMetaKey } from '@/lib/tools/catalog';
 const CATALOG = en as Record<string, string>;
 
 describe('tool registry', () => {
-  it('lists fifteen tools in deliberate launch order', () => {
+  it('lists twenty tools in deliberate launch order', () => {
     expect([...TOOL_IDS]).toEqual([
       'qr',
       'compress',
@@ -36,6 +36,11 @@ describe('tool registry', () => {
       'json',
       'exif',
       'color',
+      'contrast',
+      'uuid',
+      'timestamp',
+      'sha',
+      'diff',
     ]);
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
@@ -53,8 +58,13 @@ describe('tool registry', () => {
       'json-formatter',
       'exif-viewer',
       'color-converter',
+      'color-contrast-checker',
+      'uuid-generator',
+      'unix-timestamp-converter',
+      'sha-hash-generator',
+      'text-diff',
     ]);
-    expect(TOOLS).toHaveLength(15);
+    expect(TOOLS).toHaveLength(20);
     expect(TOOLS.map((tool) => tool.id)).toEqual([...TOOL_IDS]);
   });
 
@@ -86,18 +96,18 @@ describe('tool registry', () => {
     }
   });
 
-  it('curates three featured bento tools and twelve compact tools for home', () => {
+  it('curates three featured bento tools and seventeen compact tools for home', () => {
     expect(TOOLS.filter((tool) => tool.tier === 'bento').map((tool) => tool.id)).toEqual([
       'qr',
       'compress',
       'youtube',
     ]);
     expect(TOOLS.filter((tool) => tool.isNew).map((tool) => tool.id)).toEqual([
-      'convert',
-      'password',
-      'json',
-      'exif',
-      'color',
+      'contrast',
+      'uuid',
+      'timestamp',
+      'sha',
+      'diff',
     ]);
     expect(TOOLS.filter((tool) => tool.tier === 'compact').map((tool) => tool.id)).toEqual([
       'md5',
@@ -112,6 +122,11 @@ describe('tool registry', () => {
       'json',
       'exif',
       'color',
+      'contrast',
+      'uuid',
+      'timestamp',
+      'sha',
+      'diff',
     ]);
   });
 

@@ -1,7 +1,7 @@
 {
   "name": "EpixTools — Small tools. Zero uploads.",
   "short_name": "EpixTools",
-  "description": "Free private-by-design tools that run in your browser: QR codes, image editing and conversion, EXIF cleanup, password and color utilities, JSON formatting, Base64, MD5, screen density checks, and YouTube thumbnails.",
+  "description": "Free private-by-design tools that run in your browser: QR codes, image editing and conversion, EXIF cleanup, password and color utilities, contrast checks, UUIDs, timestamps, SHA hashes, text diff, JSON formatting, Base64, MD5, screen density checks, and YouTube thumbnails.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
@@ -125,6 +125,36 @@
       "name": "Color Converter",
       "short_name": "Color Convert",
       "url": "/tools/color-converter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Color Contrast Checker",
+      "short_name": "Check Contrast",
+      "url": "/tools/color-contrast-checker/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "UUID Generator",
+      "short_name": "Generate UUIDs",
+      "url": "/tools/uuid-generator/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Unix Timestamp Converter",
+      "short_name": "Convert Timestamp",
+      "url": "/tools/unix-timestamp-converter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "SHA-256 & SHA-512 Hash Generator",
+      "short_name": "SHA Hash",
+      "url": "/tools/sha-hash-generator/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Text Diff Checker",
+      "short_name": "Compare Text",
+      "url": "/tools/text-diff/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

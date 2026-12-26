@@ -18,6 +18,11 @@ export const TOOL_FAQ_COUNTS: Record<ToolRouteKey, number> = {
   json: 3,
   exif: 3,
   color: 3,
+  contrast: 3,
+  uuid: 3,
+  timestamp: 3,
+  sha: 3,
+  diff: 3,
 };
 
 export const TOOL_TIP_COUNTS: Record<ToolRouteKey, number> = {
@@ -36,6 +41,11 @@ export const TOOL_TIP_COUNTS: Record<ToolRouteKey, number> = {
   json: 4,
   exif: 4,
   color: 4,
+  contrast: 4,
+  uuid: 4,
+  timestamp: 4,
+  sha: 4,
+  diff: 4,
 };
 
 export function toolKey(route: ToolRouteKey, suffix: ToolMetaSuffix): TranslationKey {

@@ -133,7 +133,7 @@ test.describe('Password & Passphrase Generator', () => {
     await modes.getByRole('button', { name: 'Passphrase', exact: true }).click();
     await expect(studio.locator('#password-length')).toHaveCount(0);
     await expect(studio.locator('#password-word-count')).toHaveValue('8');
-    await expect(studio.locator('#password-separator')).toHaveValue('-');
+    await expect(studio.locator('#password-separator')).toHaveText('Hyphen (-)');
     await expect(studio.getByRole('heading', { name: 'Generated passphrase' })).toBeVisible();
 
     await studio.getByRole('button', { name: 'Generate', exact: true }).click();
@@ -143,7 +143,8 @@ test.describe('Password & Passphrase Generator', () => {
 
     await setNativeInputValue(studio.locator('#password-word-count'), 4);
     await expect(studio.locator('.kit-range-value')).toHaveText('4 words');
-    await studio.locator('#password-separator').selectOption('.');
+    await studio.locator('#password-separator').click();
+    await studio.getByRole('option', { name: 'Dot (.)', exact: true }).click();
     await studio.getByRole('checkbox', { name: 'Capitalize each word', exact: true }).check();
     await studio.getByRole('checkbox', { name: 'Append a random digit', exact: true }).check();
     await expect(secretField).toHaveCount(0);
