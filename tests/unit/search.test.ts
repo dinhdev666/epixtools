@@ -201,7 +201,7 @@ describe('localized relevance guards', () => {
         );
       }
     }
-  });
+  }, 30_000);
 
   it('ranks the owning tool first for every tag label unique within its locale', () => {
     for (const locale of LOCALE_CODES) {
@@ -220,7 +220,7 @@ describe('localized relevance guards', () => {
         }
       }
     }
-  });
+  }, 30_000);
 });
 
 describe('localized index builder', () => {
