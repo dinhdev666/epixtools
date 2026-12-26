@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { EXPECTED_GTM_URL } from './analytics-support';
-import { fixture } from './support';
+import { fixture, waitForIslandHydration } from './support';
 
 const studioFor = (page: Page): Locator => page.getByRole('region', { name: 'MD5 Hash Generator' });
 
@@ -195,6 +195,7 @@ test.describe('MD5 Hash Generator', () => {
       await page.goto('/tools/md5-hash/');
 
       const studio = studioFor(page);
+      await waitForIslandHydration(page, '.md5-action');
       await studio.locator('#md5-text').fill('uncopyable');
       await studio.locator('.md5-action').click();
 

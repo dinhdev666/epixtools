@@ -39,6 +39,16 @@ describe('localized routes', () => {
     expect(localizePath('en', 'timestamp')).toBe('/tools/unix-timestamp-converter/');
     expect(localizePath('en', 'sha')).toBe('/tools/sha-hash-generator/');
     expect(localizePath('en', 'diff')).toBe('/tools/text-diff/');
+    expect(localizePath('en', 'url')).toBe('/tools/url-encoder/');
+    expect(localizePath('en', 'case')).toBe('/tools/text-case-converter/');
+    expect(localizePath('en', 'counter')).toBe('/tools/word-counter/');
+    expect(localizePath('en', 'age')).toBe('/tools/age-calculator/');
+    expect(localizePath('en', 'unit')).toBe('/tools/unit-converter/');
+    expect(localizePath('en', 'jwt')).toBe('/tools/jwt-decoder/');
+    expect(localizePath('en', 'csv')).toBe('/tools/csv-json-converter/');
+    expect(localizePath('en', 'rotate')).toBe('/tools/rotate-image/');
+    expect(localizePath('en', 'palette')).toBe('/tools/image-palette/');
+    expect(localizePath('en', 'gradient')).toBe('/tools/css-gradient-generator/');
   });
 
   it('prefixes every other locale', () => {
@@ -84,7 +94,7 @@ describe('localized routes', () => {
     expect(localizeToolPath('de', 'unknown' as never)).toBeNull();
   });
 
-  it('exposes exactly twenty tools and twenty-six routes', () => {
+  it('exposes exactly thirty tools and thirty-six routes', () => {
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
       'compress-image',
@@ -106,6 +116,16 @@ describe('localized routes', () => {
       'unix-timestamp-converter',
       'sha-hash-generator',
       'text-diff',
+      'url-encoder',
+      'text-case-converter',
+      'word-counter',
+      'age-calculator',
+      'unit-converter',
+      'jwt-decoder',
+      'csv-json-converter',
+      'rotate-image',
+      'image-palette',
+      'css-gradient-generator',
     ]);
     expect(PAGE_ROUTE_KEYS).toEqual(['home', 'tools', 'about', 'privacy', 'terms', 'contact']);
     expect(ROUTE_KEYS).toEqual([
@@ -135,6 +155,16 @@ describe('localized routes', () => {
       'timestamp',
       'sha',
       'diff',
+      'url',
+      'case',
+      'counter',
+      'age',
+      'unit',
+      'jwt',
+      'csv',
+      'rotate',
+      'palette',
+      'gradient',
     ]);
     expect(getToolRoute('qr-code')).toBe('qr');
     expect(getToolRoute('compress-image')).toBe('compress');
@@ -156,6 +186,16 @@ describe('localized routes', () => {
     expect(getToolRoute('unix-timestamp-converter')).toBe('timestamp');
     expect(getToolRoute('sha-hash-generator')).toBe('sha');
     expect(getToolRoute('text-diff')).toBe('diff');
+    expect(getToolRoute('url-encoder')).toBe('url');
+    expect(getToolRoute('text-case-converter')).toBe('case');
+    expect(getToolRoute('word-counter')).toBe('counter');
+    expect(getToolRoute('age-calculator')).toBe('age');
+    expect(getToolRoute('unit-converter')).toBe('unit');
+    expect(getToolRoute('jwt-decoder')).toBe('jwt');
+    expect(getToolRoute('csv-json-converter')).toBe('csv');
+    expect(getToolRoute('rotate-image')).toBe('rotate');
+    expect(getToolRoute('image-palette')).toBe('palette');
+    expect(getToolRoute('css-gradient-generator')).toBe('gradient');
   });
 });
 

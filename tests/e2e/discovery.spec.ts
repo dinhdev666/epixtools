@@ -44,7 +44,7 @@ test.describe('Quick search and tool discovery', () => {
     expect(suggestionsId).toBeTruthy();
     await expect(page.locator(`[id="${suggestionsId}"]`)).toHaveAttribute('role', 'listbox');
     await expect(page.locator('.search-result')).toHaveCount(6);
-    await expect(page.locator('.search-dialog-count')).toHaveText('Results: 20');
+    await expect(page.locator('.search-dialog-count')).toHaveText('Results: 30');
     await expect(page.locator('.search-result').first()).toContainText('QR Code Generator');
 
     // Arrow keys move the active descendant through the suggestion list.
@@ -142,13 +142,13 @@ test.describe('Quick search and tool discovery', () => {
     await expect(dialog.locator(`[id="${retryId}"]`)).toHaveAttribute('role', 'listbox');
   });
 
-  test('tools directory lists all twenty tools and searches titles, descriptions, categories, tags and typos', async ({
+  test('tools directory lists all thirty tools and searches titles, descriptions, categories, tags and typos', async ({
     page,
   }) => {
     await gotoDirectory(page, '/tools/');
     const input = page.locator('.directory-search-input');
-    await expect(page.locator('.directory-card')).toHaveCount(20);
-    await expect(page.locator('.directory-count')).toHaveText('Matching tools: 20');
+    await expect(page.locator('.directory-card')).toHaveCount(30);
+    await expect(page.locator('.directory-count')).toHaveText('Matching tools: 30');
 
     await input.fill('compres');
     await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
@@ -176,7 +176,7 @@ test.describe('Quick search and tool discovery', () => {
     await expect(page.locator('.directory-empty-title')).toHaveText('No tools match those filters yet.');
     await expect(page.locator('.directory-count')).toHaveText('Matching tools: 0');
     await page.locator('.directory-empty').getByRole('button', { name: 'Clear filters', exact: true }).click();
-    await expect(page.locator('.directory-card')).toHaveCount(20);
+    await expect(page.locator('.directory-card')).toHaveCount(30);
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
   });
@@ -184,7 +184,7 @@ test.describe('Quick search and tool discovery', () => {
   test('category and tag filters combine, mirror to the URL, and clear together', async ({ page }) => {
     await gotoDirectory(page, '/tools/');
     await page.locator('.category-filter').filter({ hasText: /^Images$/ }).click();
-    await expect(page.locator('.directory-card')).toHaveCount(7);
+    await expect(page.locator('.directory-card')).toHaveCount(9);
     expect(await page.locator('.directory-card .directory-title').allTextContents()).toEqual([
       'Image Compressor',
       'Image Cropper',
@@ -193,6 +193,8 @@ test.describe('Quick search and tool discovery', () => {
       'Favicon Generator',
       'Image Converter',
       'EXIF Viewer & Remover',
+      'Rotate & Flip Image',
+      'Image Color Palette Extractor',
     ]);
     await expect(page).toHaveURL(/\/tools\/\?category=images$/);
 
@@ -208,7 +210,7 @@ test.describe('Quick search and tool discovery', () => {
     await expect(input(page)).toHaveValue('');
 
     await page.locator('.directory-clear').click();
-    await expect(page.locator('.directory-card')).toHaveCount(20);
+    await expect(page.locator('.directory-card')).toHaveCount(30);
     await expect(page).toHaveURL(/\/tools\/$/);
     await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('All categories');
   });
@@ -226,7 +228,7 @@ test.describe('Quick search and tool discovery', () => {
     await expect(page.locator('.tag-filter[aria-pressed="true"]')).toHaveText('Hash');
 
     await gotoDirectory(page, '/tools/?category=not-a-category&q=%20%20');
-    await expect(page.locator('.directory-card')).toHaveCount(20);
+    await expect(page.locator('.directory-card')).toHaveCount(30);
     await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('All categories');
     await expect(page).toHaveURL(/\/tools\/$/);
   });
@@ -236,7 +238,7 @@ test.describe('Quick search and tool discovery', () => {
   }) => {
     await gotoDirectory(page, '/vi/tools/');
     const input = page.locator('.directory-search-input');
-    await expect(page.locator('.directory-card')).toHaveCount(20);
+    await expect(page.locator('.directory-card')).toHaveCount(30);
     await input.fill('cat anh');
     await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
       vi['tool.crop.name'],
@@ -268,7 +270,7 @@ test.describe('Quick search and tool discovery', () => {
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/json');
     const payload = (await response.json()) as Array<Record<string, unknown>>;
-    expect(payload).toHaveLength(20);
+    expect(payload).toHaveLength(30);
     expect(payload.map((item) => item.id)).toEqual([
       'qr',
       'compress',
@@ -290,6 +292,16 @@ test.describe('Quick search and tool discovery', () => {
       'timestamp',
       'sha',
       'diff',
+      'url',
+      'case',
+      'counter',
+      'age',
+      'unit',
+      'jwt',
+      'csv',
+      'rotate',
+      'palette',
+      'gradient',
     ]);
     expect(JSON.stringify(payload)).not.toMatch(/github|Pages/i);
     const viIndex = await request.get('/tool-index/vi.json');

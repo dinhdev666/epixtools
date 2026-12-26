@@ -24,6 +24,16 @@ const TOOLS = [
   { slug: 'unix-timestamp-converter', key: 'timestamp' },
   { slug: 'sha-hash-generator', key: 'sha' },
   { slug: 'text-diff', key: 'diff' },
+  { slug: 'url-encoder', key: 'url' },
+  { slug: 'text-case-converter', key: 'case' },
+  { slug: 'word-counter', key: 'counter' },
+  { slug: 'age-calculator', key: 'age' },
+  { slug: 'unit-converter', key: 'unit' },
+  { slug: 'jwt-decoder', key: 'jwt' },
+  { slug: 'csv-json-converter', key: 'csv' },
+  { slug: 'rotate-image', key: 'rotate' },
+  { slug: 'image-palette', key: 'palette' },
+  { slug: 'css-gradient-generator', key: 'gradient' },
 ] as const;
 
 const ROUTES = [
@@ -63,10 +73,10 @@ function decodeEntities(value: string): string {
 }
 
 test.describe('Static delivery', () => {
-  test('all 780 localized pages return correct language, direction, metadata and alternates', async ({
+  test('all 1080 localized pages return correct language, direction, metadata and alternates', async ({
     request,
   }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(480_000);
     let checked = 0;
     for (const locale of LOCALE_CODES) {
       const messages = catalogs[locale];
@@ -108,8 +118,8 @@ test.describe('Static delivery', () => {
       }
     }
     expect(LOCALE_CODES).toHaveLength(30);
-    expect(ROUTES).toHaveLength(26);
-    expect(checked).toBe(780);
+    expect(ROUTES).toHaveLength(36);
+    expect(checked).toBe(1080);
   });
 
   test('sitemap lists every canonical URL and robots points at it', async ({ request }) => {
@@ -121,8 +131,8 @@ test.describe('Static delivery', () => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(sitemap.status()).toBe(200);
     const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toHaveLength(780);
-    expect(new Set(urls).size).toBe(780);
+    expect(urls).toHaveLength(1080);
+    expect(new Set(urls).size).toBe(1080);
     expect(urls.some((url) => url?.includes('/tool-index/') ?? false)).toBe(false);
     for (const locale of LOCALE_CODES) {
       for (const route of ROUTES) {
@@ -196,6 +206,16 @@ test.describe('Static delivery', () => {
       '/tools/unix-timestamp-converter/',
       '/tools/sha-hash-generator/',
       '/tools/text-diff/',
+      '/tools/url-encoder/',
+      '/tools/text-case-converter/',
+      '/tools/word-counter/',
+      '/tools/age-calculator/',
+      '/tools/unit-converter/',
+      '/tools/jwt-decoder/',
+      '/tools/csv-json-converter/',
+      '/tools/rotate-image/',
+      '/tools/image-palette/',
+      '/tools/css-gradient-generator/',
     ]);
     for (const shortcut of manifest.shortcuts) {
       expect((await request.get(shortcut.url)).status(), shortcut.url).toBe(200);

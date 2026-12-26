@@ -1,0 +1,206 @@
+/* Additions for the Rotate & Flip Image and Image Color Palette Extractor studios. */
+
+.rotate-studio .rotate-flip-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.rotate-studio .rotate-flip {
+  inline-size: 100%;
+  min-block-size: 2.85rem;
+  padding-inline: 0.85rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rotate-studio .rotate-flip[aria-pressed='true'] {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent-soft);
+}
+
+.rotate-studio .rotate-flip[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.rotate-studio .rotate-download {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rotate-studio .rotate-action-error,
+.rotate-studio .rotate-file-error {
+  margin: 0;
+}
+
+.rotate-studio button:focus-visible,
+.palette-studio button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.palette-studio .palette-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+}
+
+.palette-studio .palette-card {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background: var(--glass);
+}
+
+.palette-studio .palette-swatch {
+  display: block;
+  flex: none;
+  inline-size: 100%;
+  block-size: 6.5rem;
+  border-block-end: 1px solid var(--line-soft);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.palette-studio .palette-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-inline-size: 0;
+  padding: 0.8rem;
+}
+
+.palette-studio .palette-values {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-inline-size: 0;
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  unicode-bidi: isolate;
+}
+
+.palette-studio .palette-value {
+  overflow-wrap: anywhere;
+}
+
+.palette-studio .palette-hex {
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: 0.015em;
+}
+
+.palette-studio .palette-share {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.palette-studio .palette-copy,
+.palette-studio .palette-copy-css {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.palette-studio .palette-copy {
+  align-self: flex-start;
+  min-block-size: 2.35rem;
+  margin-block-start: auto;
+}
+
+.palette-studio .palette-copy.is-copied,
+.palette-studio .palette-copy.is-copied:hover:not(:disabled),
+.palette-studio .palette-copy-css.is-copied,
+.palette-studio .palette-copy-css.is-copied:hover:not(:disabled) {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--button-fg);
+}
+
+.palette-studio .palette-css-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.palette-studio .palette-css-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.75rem;
+  min-inline-size: 0;
+}
+
+.palette-studio .palette-css-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 630;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.palette-studio .palette-css-copy {
+  min-block-size: 2.6rem;
+}
+
+.palette-studio .palette-css {
+  margin: 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.85rem 0.95rem;
+  overflow: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.palette-studio .palette-copy-error,
+.palette-studio .palette-file-error,
+.palette-studio .palette-action-error {
+  margin: 0;
+}
+
+.palette-studio .palette-copied {
+  color: var(--success);
+  font-weight: 560;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-studio .btn,
+  .palette-studio .btn {
+    transition: none;
+  }
+
+  .rotate-studio .btn:hover,
+  .palette-studio .btn:hover {
+    transform: none;
+  }
+}

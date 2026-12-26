@@ -1,0 +1,490 @@
+/* Extra styles for the JWT, CSV and gradient studios. Scoped to each studio shell. */
+
+/* JWT Decoder */
+
+.jwt-studio .jwt-textarea {
+  min-block-size: 12rem;
+}
+
+.jwt-studio .jwt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.jwt-studio .jwt-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.jwt-studio .jwt-section-head .kit-section-title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.jwt-studio .jwt-copy {
+  min-block-size: 2.35rem;
+  padding-inline: 0.8rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.jwt-studio .jwt-copy.is-copied,
+.jwt-studio .jwt-copy.is-copied:hover:not(:disabled) {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.jwt-studio .jwt-json,
+.jwt-studio .jwt-signature {
+  margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  unicode-bidi: isolate;
+}
+
+.jwt-studio .jwt-json {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.jwt-studio .jwt-signature {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.jwt-studio .jwt-claims {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  min-inline-size: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-inset);
+  overflow: hidden;
+}
+
+.jwt-studio .jwt-claim-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  min-inline-size: 0;
+  padding: 0.68rem 0.8rem;
+}
+
+.jwt-studio .jwt-claim-row + .jwt-claim-row {
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.jwt-studio .jwt-claim-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 570;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.jwt-studio .jwt-claim-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--ink);
+  font-size: 0.87rem;
+  font-weight: 560;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.jwt-studio .jwt-claim-value code {
+  min-inline-size: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.jwt-studio .jwt-claim-value.is-missing {
+  color: var(--muted);
+  font-weight: 520;
+}
+
+.jwt-studio .jwt-claim-times {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-inline-size: 0;
+  font-weight: 520;
+}
+
+.jwt-studio .jwt-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.45rem;
+  min-inline-size: 0;
+}
+
+.jwt-studio .jwt-time-zone {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 570;
+}
+
+.jwt-studio .jwt-time-value {
+  min-inline-size: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.81rem;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.jwt-studio .jwt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.58rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 630;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.jwt-studio .jwt-badge.is-success {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.jwt-studio .jwt-badge.is-danger {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.jwt-studio .jwt-badge.is-warning {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* CSV ↔ JSON Converter */
+
+.csv-studio .csv-textarea {
+  min-block-size: 12rem;
+}
+
+.csv-studio .csv-header-check {
+  align-self: flex-start;
+  inline-size: 100%;
+}
+
+.csv-studio .csv-file-field {
+  gap: 0;
+}
+
+.csv-studio .csv-dropzone {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.8rem;
+  min-block-size: 7.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1.15rem;
+  text-align: start;
+}
+
+.csv-studio .csv-dropzone.has-file {
+  border-style: solid;
+  border-color: var(--line-strong);
+}
+
+.csv-studio .csv-dropzone .kit-dropzone-icon {
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 0.9rem;
+}
+
+.csv-studio .csv-dropzone .kit-dropzone-copy {
+  flex: 1 1 auto;
+  align-items: flex-start;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.csv-studio .csv-dropzone-title {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.csv-studio .csv-output {
+  min-block-size: 15rem;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.csv-studio .csv-copy.is-copied,
+.csv-studio .csv-copy.is-copied:hover:not(:disabled) {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+  box-shadow: none;
+}
+
+/* CSS Gradient Generator */
+
+.gradient-studio .gradient-kind-switch {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-angle-field {
+  gap: 0;
+}
+
+.gradient-studio .gradient-angle-field .field-label {
+  margin-block-end: 0.4rem;
+}
+
+.gradient-studio .gradient-angle:disabled {
+  cursor: not-allowed;
+}
+
+.gradient-studio .gradient-stops-fieldset,
+.gradient-studio .gradient-presets-fieldset {
+  gap: 0;
+}
+
+.gradient-studio .gradient-stops {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-stop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  padding: 0.78rem 0.82rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.05rem;
+  background: var(--glass-strong);
+}
+
+.gradient-studio .gradient-stop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-stop-name {
+  min-inline-size: 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 640;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.gradient-studio .gradient-remove-stop {
+  flex: none;
+  min-block-size: 2.35rem;
+  min-inline-size: 2.35rem;
+  padding: 0.4rem;
+  border-radius: 0.8rem;
+}
+
+.gradient-studio .gradient-stop-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-stop-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-stop-color-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 570;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.gradient-studio .gradient-color-picker {
+  flex: none;
+  inline-size: 2.9rem;
+  block-size: 2.6rem;
+  padding: 0.2rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.85rem;
+  background: var(--field);
+}
+
+.gradient-studio .gradient-stop-hex {
+  min-inline-size: 0;
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 560;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.gradient-studio .gradient-position {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-position .field-label {
+  margin-block-end: 0.3rem;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.gradient-studio .gradient-add-stop {
+  inline-size: 100%;
+  min-block-size: 2.85rem;
+  margin-block-start: 0.7rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.gradient-studio .gradient-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.2rem), 1fr));
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-preset {
+  min-block-size: 2.5rem;
+  padding-inline: 0.6rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.gradient-studio .gradient-preset[aria-pressed='true'] {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.gradient-studio .gradient-reset {
+  inline-size: 100%;
+  min-block-size: 2.85rem;
+  margin-block-start: 0.65rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.gradient-studio .gradient-preview {
+  inline-size: 100%;
+  min-block-size: clamp(13rem, 34vw, 19rem);
+  border: 1px solid var(--line-soft);
+  border-radius: 1.15rem;
+  background-color: var(--glass-strong);
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 0 0 1px var(--glass-highlight),
+    0 18px 36px -28px rgba(8, 35, 28, 0.5);
+}
+
+.gradient-studio .gradient-css-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.gradient-studio .gradient-css {
+  margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.83rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+.gradient-studio .gradient-copy {
+  inline-size: 100%;
+  min-block-size: 2.85rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.gradient-studio .gradient-copy.is-copied,
+.gradient-studio .gradient-copy.is-copied:hover:not(:disabled) {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+  box-shadow: none;
+}
+
+@media (min-width: 560px) {
+  .jwt-studio .jwt-claim-row {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jwt-studio .jwt-copy,
+  .csv-studio .csv-copy,
+  .csv-studio .csv-dropzone,
+  .gradient-studio .gradient-copy,
+  .gradient-studio .gradient-preset {
+    transition: none;
+  }
+}

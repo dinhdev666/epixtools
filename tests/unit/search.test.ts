@@ -227,7 +227,7 @@ describe('localized index builder', () => {
   it('builds one fully localized entry per registered tool in registry order', () => {
     const index = buildToolSearchIndex('en');
     expect(index.map((item) => item.id)).toEqual([...TOOL_IDS]);
-    expect(index).toHaveLength(20);
+    expect(index).toHaveLength(30);
     const compress = index.find((item) => item.id === 'compress')!;
     expect(compress).toMatchObject({
       slug: 'compress-image',
@@ -325,7 +325,7 @@ describe('localized index builder', () => {
       title: 'Color Contrast Checker',
       category: 'developer',
       icon: 'contrast',
-      isNew: true,
+      isNew: false,
     });
     const uuid = index.find((item) => item.id === 'uuid')!;
     expect(uuid).toMatchObject({
@@ -334,7 +334,7 @@ describe('localized index builder', () => {
       title: 'UUID Generator',
       category: 'generators',
       icon: 'uuid',
-      isNew: true,
+      isNew: false,
     });
     const timestamp = index.find((item) => item.id === 'timestamp')!;
     expect(timestamp).toMatchObject({
@@ -343,7 +343,7 @@ describe('localized index builder', () => {
       title: 'Unix Timestamp Converter',
       category: 'developer',
       icon: 'timestamp',
-      isNew: true,
+      isNew: false,
     });
     const sha = index.find((item) => item.id === 'sha')!;
     expect(sha).toMatchObject({
@@ -352,7 +352,7 @@ describe('localized index builder', () => {
       title: 'SHA-256 & SHA-512 Hash Generator',
       category: 'developer',
       icon: 'sha',
-      isNew: true,
+      isNew: false,
     });
     const diff = index.find((item) => item.id === 'diff')!;
     expect(diff).toMatchObject({
@@ -361,7 +361,7 @@ describe('localized index builder', () => {
       title: 'Text Diff Checker',
       category: 'developer',
       icon: 'diff',
-      isNew: true,
+      isNew: false,
     });
   });
 });

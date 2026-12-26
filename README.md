@@ -25,6 +25,16 @@ Live site: [epixtools.com](https://epixtools.com)
 | **Unix Timestamp Converter** | Converts seconds or milliseconds (with Auto detection) to ISO 8601 UTC, UTC/local date-time, weekday, Unix seconds, and milliseconds. Includes current time and a custom calendar/time picker with local or UTC mode. |
 | **SHA-256 & SHA-512 Hash Generator** | Generates Web Crypto SHA-256 (64 hex characters) or SHA-512 (128 characters) checksums from UTF-8 text or any local file up to 25 MiB, with copy feedback. |
 | **Text Diff Checker** | Compares two texts by lines or word tokens with a bounded LCS diff. Shows added, removed, and unchanged counts, highlights additions/deletions, supports swap/clear, and copies or downloads a plain-text report. |
+| **URL Encoder & Decoder** | Percent-encodes and decodes query components or full URLs locally, including UTF-8 text, spaces, and reserved characters, with specific malformed-escape errors. |
+| **Text Case Converter** | Converts Unicode text between UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, and kebab-case as you type. |
+| **Word & Character Counter** | Counts grapheme characters, characters without spaces, words, sentences, paragraphs, lines, and estimated reading time with locale-aware `Intl.Segmenter` rules. |
+| **Age & Date Duration Calculator** | Calculates exact age, the calendar duration between two dates, or adds/subtracts years, months, and days with month-end and leap-year clamping. |
+| **Unit Converter** | Converts length, mass, temperature, area, volume, speed, and data units, distinguishing decimal KB/MB/GB/TB from binary KiB/MiB/GiB/TiB. |
+| **JWT Decoder** | Decodes a JWT header, payload, signature segment, and registered claims locally, with readable time claims and an explicit no-signature-verification notice. |
+| **CSV ↔ JSON Converter** | Converts CSV to JSON and a JSON array of objects to CSV with RFC 4180 quoting, delimiter choice, safe headers, copy, and real `.json`/`.csv` downloads. |
+| **Rotate & Flip Image** | Rotates JPG/PNG/WebP images by 0°, 90°, 180°, or 270°, flips horizontally/vertically, chooses output format and quality, and downloads a real re-encoded file. |
+| **Image Color Palette Extractor** | Extracts 2–8 dominant colors from an image with deterministic median-cut sampling and returns HEX, RGB, HSL, share, and copyable CSS variables. |
+| **CSS Gradient Generator** | Builds linear, radial, and conic gradients with 2–6 editable stops, custom color pickers, angle/position controls, presets, live preview, and copyable CSS. |
 | **MD5 Hash Generator** | Text and local-file MD5 checksums with incremental file reading and copy feedback. |
 | **Screen DPI Checker** | Browser-reported pixel ratio/resolution plus optional bank-card or diagonal PPI estimation. |
 | **YouTube Thumbnail Downloader** | Extracts a video ID from most public YouTube URL forms, probes public `i.ytimg.com` thumbnails, and downloads the best available size as JPG. No video or audio download. |
@@ -91,7 +101,7 @@ src/
   components/
     astro/      shared static components (Breadcrumbs, SiteFooter)
     pages/      HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/      hydrated islands: header/search, language/theme controls, always-on analytics notice, tool directory and twenty studios
+    react/      hydrated islands: header/search, language/theme controls, always-on analytics notice, tool directory and thirty studios
     tools/      shared how-to, tips, FAQ, privacy and related-tools sections, plus the tool icon map
     ui/         brand mark, decorative art, custom color/date-time pickers and select control
   config/       site constants and resolved build-time analytics settings
@@ -122,7 +132,7 @@ The site deploys to GitHub Pages with a custom domain.
 
 ## Privacy
 
-All twenty tools run in the browser. QR content, images, camera frames, text, generated passwords, UUIDs, timestamps, SHA hashes, text-diff inputs, JSON, EXIF/GPS fields, colors, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Its rights notice appears beside the thumbnail results: download only thumbnails you own or have permission to use; EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
+All thirty tools run in the browser. QR content, images, camera frames, text, URLs, CSV/JSON data, JWT tokens, dates, unit values, generated palettes and gradients, generated passwords, UUIDs, timestamps, SHA hashes, text-diff inputs, JSON, EXIF/GPS fields, colors, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Its rights notice appears beside the thumbnail results: download only thumbnails you own or have permission to use; EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Contributing
 

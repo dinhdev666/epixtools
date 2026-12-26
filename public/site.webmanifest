@@ -1,7 +1,7 @@
 {
   "name": "EpixTools — Small tools. Zero uploads.",
   "short_name": "EpixTools",
-  "description": "Free private-by-design tools that run in your browser: QR codes, image editing and conversion, EXIF cleanup, password and color utilities, contrast checks, UUIDs, timestamps, SHA hashes, text diff, JSON formatting, Base64, MD5, screen density checks, and YouTube thumbnails.",
+  "description": "Free private-by-design tools that run in your browser: QR codes, image editing, conversion, rotation and palette extraction, EXIF cleanup, password and color utilities, contrast checks, UUIDs, timestamps, hashes, text diff, JSON formatting, Base64, URL encoding, text case and counting, age and date math, unit conversion, JWT decoding, CSV/JSON conversion, CSS gradients, MD5, screen density, and YouTube thumbnails.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
@@ -155,6 +155,66 @@
       "name": "Text Diff Checker",
       "short_name": "Compare Text",
       "url": "/tools/text-diff/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "URL Encoder & Decoder",
+      "short_name": "Encode URL",
+      "url": "/tools/url-encoder/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Text Case Converter",
+      "short_name": "Text Case",
+      "url": "/tools/text-case-converter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Word & Character Counter",
+      "short_name": "Word Counter",
+      "url": "/tools/word-counter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Age & Date Duration Calculator",
+      "short_name": "Age Calculator",
+      "url": "/tools/age-calculator/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Unit Converter",
+      "short_name": "Units",
+      "url": "/tools/unit-converter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "JWT Decoder",
+      "short_name": "Decode JWT",
+      "url": "/tools/jwt-decoder/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "CSV ↔ JSON Converter",
+      "short_name": "CSV / JSON",
+      "url": "/tools/csv-json-converter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Rotate & Flip Image",
+      "short_name": "Rotate Image",
+      "url": "/tools/rotate-image/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Image Color Palette Extractor",
+      "short_name": "Image Palette",
+      "url": "/tools/image-palette/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "CSS Gradient Generator",
+      "short_name": "CSS Gradient",
+      "url": "/tools/css-gradient-generator/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

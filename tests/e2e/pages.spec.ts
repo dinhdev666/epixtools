@@ -40,6 +40,16 @@ const ALL_ENGLISH_PATHS = [
   '/tools/unix-timestamp-converter/',
   '/tools/sha-hash-generator/',
   '/tools/text-diff/',
+  '/tools/url-encoder/',
+  '/tools/text-case-converter/',
+  '/tools/word-counter/',
+  '/tools/age-calculator/',
+  '/tools/unit-converter/',
+  '/tools/jwt-decoder/',
+  '/tools/csv-json-converter/',
+  '/tools/rotate-image/',
+  '/tools/image-palette/',
+  '/tools/css-gradient-generator/',
 ];
 
 function english(key: string): string {
