@@ -80,7 +80,8 @@ test.describe('QR Code Generator', () => {
     await studio.getByRole('button', { name: 'Hide password' }).click();
     await expect(password).toHaveAttribute('type', 'password');
 
-    await studio.locator('#qr-wifi-security').selectOption('WEP');
+    await studio.locator('#qr-wifi-security').click();
+    await studio.getByRole('option', { name: 'WEP', exact: true }).click();
     await studio.getByLabel('Hidden network').check();
     await expect(password).toBeVisible();
 
@@ -88,7 +89,8 @@ test.describe('QR Code Generator', () => {
     const expected = String.raw`WIFI:T:WEP;S:Cafe\;Guest;P:p@ss\:word\\1\,ok;H:true;;`;
     expect(decodeQrFromPng(download.bytes)).toBe(expected);
 
-    await studio.locator('#qr-wifi-security').selectOption('nopass');
+    await studio.locator('#qr-wifi-security').click();
+    await studio.getByRole('option', { name: 'Open (no password)', exact: true }).click();
     await expect(password).toHaveCount(0);
     const openDownload = await clickAndDownload(page, () => pngButton.click());
     expect(decodeQrFromPng(openDownload.bytes)).toBe(
@@ -108,8 +110,9 @@ test.describe('QR Code Generator', () => {
     await expect(preview).toHaveAttribute('width', '512');
     await expect(preview).toHaveAttribute('height', '512');
     await expect(preview.locator('circle').first()).toBeVisible();
-    await expect(studio.locator('#qr-color-foreground')).toHaveValue('#0b3b5c');
-    await expect(studio.locator('#qr-color-background')).toHaveValue('#ecf6ff');
+    const colorFields = studio.locator('.color-field');
+    await expect(colorFields.nth(0).locator('.color-hex')).toHaveText('#0b3b5c');
+    await expect(colorFields.nth(1).locator('.color-hex')).toHaveText('#ecf6ff');
 
     const download = await clickAndDownload(page, () =>
       studio.getByRole('button', { name: 'Download PNG', exact: true }).click(),
@@ -123,8 +126,14 @@ test.describe('QR Code Generator', () => {
   test('low contrast warns without blocking, and a palette restores contrast', async ({ page }) => {
     const studio = page.getByRole('region', { name: 'QR code builder' });
     await studio.locator('#qr-content').fill('https://epixtools.com');
-    const foreground = studio.locator('#qr-color-foreground');
-    await foreground.fill('#c9c9c9');
+    const foregroundHex = studio.locator('.color-field').nth(0).locator('.color-hex');
+    await studio.locator('#qr-color-foreground').click();
+    const picker = page.getByRole('dialog', { name: 'Choose a color' });
+    await expect(picker).toBeVisible();
+    await picker.getByLabel('Hex color').fill('#C9C9C9');
+    await page.keyboard.press('Escape');
+    await expect(picker).toHaveCount(0);
+    await expect(foregroundHex).toHaveText('#c9c9c9');
 
     const warning = studio.locator('.status-chip');
     await expect(warning).toContainText('Low contrast');
@@ -135,7 +144,7 @@ test.describe('QR Code Generator', () => {
 
     await studio.getByRole('button', { name: 'Forest', exact: true }).click();
     await expect(warning).toContainText('Good contrast');
-    await expect(foreground).toHaveValue('#0c4a36');
+    await expect(foregroundHex).toHaveText('#0c4a36');
     await expect(studio.locator('.palette-button[aria-pressed="true"]')).toContainText('Forest');
   });
 

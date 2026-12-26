@@ -16,8 +16,14 @@ function outputValue(studio: Locator, label: 'HEX' | 'RGB' | 'HSL'): Locator {
   return studio.locator('.kit-output-row').filter({ hasText: label }).locator('.kit-format-value');
 }
 
+async function triggerSwatchColor(studio: Locator): Promise<string> {
+  return studio
+    .locator('#color-picker .picker-swatch')
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+}
+
 test.describe('Color Converter', () => {
-  test('starts with the coral sample, live swatch, native picker, and accessible outputs', async ({
+  test('starts with the coral sample, live swatch, custom picker, and accessible outputs', async ({
     page,
   }) => {
     const studio = await openStudio(page);
@@ -30,8 +36,12 @@ test.describe('Color Converter', () => {
     expect(
       await swatch.evaluate((element) => getComputedStyle(element).backgroundColor),
     ).toBe('rgb(231, 111, 81)');
-    await expect(studio.locator('#color-picker')).toHaveValue('#e76f51');
-    await expect(studio.locator('#color-picker')).toHaveAccessibleName('Pick a color visually');
+    const trigger = studio.locator('#color-picker');
+    await expect(trigger).toHaveAccessibleName('Pick a color visually');
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect.poll(() => triggerSwatchColor(studio)).toBe('rgb(231, 111, 81)');
+    await expect(studio.locator('input[type="color"]')).toHaveCount(0);
     await expect(studio.locator('.kit-notice')).toContainText(
       'Color conversion happens entirely in this browser.',
     );
@@ -47,7 +57,7 @@ test.describe('Color Converter', () => {
     await expect(outputValue(studio, 'HEX')).toHaveText('#0080FF');
     await expect(outputValue(studio, 'RGB')).toHaveText('rgb(0, 128, 255)');
     await expect(outputValue(studio, 'HSL')).toHaveText('hsl(210, 100%, 50%)');
-    await expect(studio.locator('#color-picker')).toHaveValue('#0080ff');
+    await expect.poll(() => triggerSwatchColor(studio)).toBe('rgb(0, 128, 255)');
 
     await input.fill('hsl(120 100% 25%)');
     await expect(outputValue(studio, 'HEX')).toHaveText('#008000');
@@ -57,13 +67,21 @@ test.describe('Color Converter', () => {
     await input.fill('#0f8');
     await expect(outputValue(studio, 'RGB')).toHaveText('rgb(0, 255, 136)');
     await expect(outputValue(studio, 'HEX')).toHaveText('#00FF88');
-    await expect(studio.locator('#color-picker')).toHaveValue('#00ff88');
+    await expect.poll(() => triggerSwatchColor(studio)).toBe('rgb(0, 255, 136)');
 
-    await studio.locator('#color-picker').fill('#00ff00');
+    await studio.locator('#color-picker').click();
+    await expect(studio.locator('#color-picker')).toHaveAttribute('aria-expanded', 'true');
+    const dialog = page.getByRole('dialog', { name: 'Choose a color' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel('Hex color').fill('#00FF00');
     await expect(input).toHaveValue('#00FF00');
     await expect(outputValue(studio, 'RGB')).toHaveText('rgb(0, 255, 0)');
     await expect(outputValue(studio, 'HSL')).toHaveText('hsl(120, 100%, 50%)');
     await expect(studio.getByRole('img', { name: 'Color preview: #00FF00' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(studio.locator('#color-picker')).toHaveAttribute('aria-expanded', 'false');
+    await expect(studio.locator('#color-picker')).toBeFocused();
   });
 
   test('rejects alpha syntaxes, malformed values, and out-of-range channels', async ({ page }) => {

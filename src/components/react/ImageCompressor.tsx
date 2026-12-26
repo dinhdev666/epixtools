@@ -2,7 +2,6 @@ import {
   Archive,
   ArrowRight,
   Check,
-  ChevronDown,
   CircleAlert,
   Download,
   ImageOff,
@@ -19,6 +18,7 @@ import type { CSSProperties, DragEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import type { Translator } from '@/i18n/translate';
+import SelectControl from '@/components/ui/SelectControl';
 import { downloadBlob } from '@/lib/download';
 import {
   DEFAULT_COMPRESS_SETTINGS,
@@ -408,31 +408,23 @@ export default function ImageCompressor({ locale, messages }: ImageCompressorPro
               <label className="setting-label" htmlFor="compress-width">
                 {t('compress.widthLabel')}
               </label>
-              <div className="select-wrap">
-                <select
-                  id="compress-width"
-                  className="field-select"
-                  value={settings.maxWidth === null ? 'original' : String(settings.maxWidth)}
-                  disabled={controlsLocked}
-                  onChange={(event) =>
-                    patchSettings({
-                      maxWidth:
-                        event.target.value === 'original'
-                          ? null
-                          : Number(event.target.value),
-                    })
-                  }
-                >
-                  {WIDTH_OPTIONS.map((width) => (
-                    <option key={width ?? 'original'} value={width === null ? 'original' : String(width)}>
-                      {width === null
-                        ? t('compress.widthOriginal')
-                        : `${numberFormatter.format(width)} px`}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={16} strokeWidth={1.9} aria-hidden="true" />
-              </div>
+              <SelectControl
+                id="compress-width"
+                value={settings.maxWidth === null ? 'original' : String(settings.maxWidth)}
+                disabled={controlsLocked}
+                options={WIDTH_OPTIONS.map((width) => ({
+                  value: width === null ? 'original' : String(width),
+                  label:
+                    width === null
+                      ? t('compress.widthOriginal')
+                      : `${numberFormatter.format(width)} px`,
+                }))}
+                onChange={(value) =>
+                  patchSettings({
+                    maxWidth: value === 'original' ? null : Number(value),
+                  })
+                }
+              />
               <p className="setting-hint">{t('compress.widthHint')}</p>
             </div>
 

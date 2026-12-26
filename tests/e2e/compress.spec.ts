@@ -114,7 +114,8 @@ test.describe('Image Compressor', () => {
     const quality = studio.locator('#compress-quality');
     await quality.fill('50');
     await expect(studio.locator('.setting-value')).toHaveText('50%');
-    await studio.locator('#compress-width').selectOption('640');
+    await studio.locator('#compress-width').click();
+    await studio.getByRole('option', { name: '640 px', exact: true }).click();
     await studio.getByRole('button', { name: 'Compress images', exact: true }).click();
     await expect(studio.getByRole('button', { name: 'All done', exact: true })).toBeDisabled({
       timeout: 20_000,

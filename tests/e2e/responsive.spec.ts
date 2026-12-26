@@ -27,6 +27,11 @@ const PAGES = [
   '/tools/json-formatter/',
   '/tools/exif-viewer/',
   '/tools/color-converter/',
+  '/tools/color-contrast-checker/',
+  '/tools/uuid-generator/',
+  '/tools/unix-timestamp-converter/',
+  '/tools/sha-hash-generator/',
+  '/tools/text-diff/',
   '/ar/',
   '/ar/tools/',
   '/ar/about/',
@@ -72,6 +77,11 @@ const PAGES = [
   '/vi/tools/color-converter/',
   '/ta/tools/exif-viewer/',
   '/fa/tools/image-converter/',
+  '/ar/tools/color-contrast-checker/',
+  '/ur/tools/uuid-generator/',
+  '/vi/tools/unix-timestamp-converter/',
+  '/ta/tools/sha-hash-generator/',
+  '/fa/tools/text-diff/',
 ];
 for (const width of [1440, 1024, 768, 390]) {
   for (const path of PAGES) MATRIX.push({ width, path });
@@ -134,10 +144,10 @@ async function expectHeaderContained(page: Page, width: number): Promise<void> {
 }
 
 test.describe('Responsive layout', () => {
-  test('home, directory, fifteen tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
+  test('home, directory, twenty tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
     page,
   }) => {
-    test.setTimeout(360_000);
+    test.setTimeout(420_000);
     for (const { width, path } of MATRIX) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path, { waitUntil: 'load' });
@@ -165,6 +175,11 @@ test.describe('Responsive layout', () => {
         '/tools/json-formatter/',
         '/tools/exif-viewer/',
         '/tools/color-converter/',
+        '/tools/color-contrast-checker/',
+        '/tools/uuid-generator/',
+        '/tools/unix-timestamp-converter/',
+        '/tools/sha-hash-generator/',
+        '/tools/text-diff/',
         '/about/',
         '/vi/tools/',
         '/ar/about/',
@@ -187,6 +202,11 @@ test.describe('Responsive layout', () => {
         '/vi/tools/color-converter/',
         '/ta/tools/exif-viewer/',
         '/fa/tools/image-converter/',
+        '/ar/tools/color-contrast-checker/',
+        '/ur/tools/uuid-generator/',
+        '/vi/tools/unix-timestamp-converter/',
+        '/ta/tools/sha-hash-generator/',
+        '/fa/tools/text-diff/',
         '/fr/tools/resize-image/',
         '/sw/',
         '/ha/',

@@ -28,6 +28,7 @@ import {
   generatePassword,
 } from '@/lib/password/password';
 import type { StrengthLevel } from '@/lib/password/password';
+import SelectControl from '@/components/ui/SelectControl';
 import '@/styles/tool-kit.css';
 
 interface PasswordStudioProps {
@@ -346,18 +347,15 @@ export default function PasswordStudio({ locale, messages }: PasswordStudioProps
                 <label className="field-label" htmlFor="password-separator">
                   {t('password.separatorLabel')}
                 </label>
-                <select
+                <SelectControl
                   id="password-separator"
-                  className="field-select kit-select"
                   value={separator}
-                  onChange={(event) => handleSeparator(event.currentTarget.value as Separator)}
-                >
-                  {SEPARATORS.map((option) => (
-                    <option key={option.key} value={option.value}>
-                      {t(option.key)}
-                    </option>
-                  ))}
-                </select>
+                  options={SEPARATORS.map((option) => ({
+                    value: option.value,
+                    label: t(option.key),
+                  }))}
+                  onChange={(value) => handleSeparator(value as Separator)}
+                />
               </div>
               <fieldset className="kit-fieldset">
                 <legend className="field-label kit-legend">{t('password.settingsTitle')}</legend>

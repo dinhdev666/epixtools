@@ -1,6 +1,5 @@
 import {
   Check,
-  ChevronDown,
   CircleAlert,
   CircleCheck,
   CircleDot,
@@ -46,6 +45,8 @@ import type {
   QrRenderResult,
   QrShape,
 } from '@/lib/qr/render';
+import ColorPicker from '@/components/ui/ColorPicker';
+import SelectControl from '@/components/ui/SelectControl';
 
 interface QrStudioProps {
   locale: string;
@@ -395,24 +396,18 @@ export default function QrStudio({ messages }: QrStudioProps) {
                 <label className="field-label" htmlFor="qr-wifi-security">
                   {t('qr.wifiSecurityLabel')}
                 </label>
-                <div className="select-wrap">
-                  <select
-                    id="qr-wifi-security"
-                    className="field-select"
-                    value={security}
-                    onChange={(event) => {
-                      setSecurity(event.target.value as WifiSecurity);
-                      setNotice(null);
-                    }}
-                  >
-                    {SECURITY_OPTIONS.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {t(option.labelKey)}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={16} strokeWidth={1.9} aria-hidden="true" />
-                </div>
+                <SelectControl
+                  id="qr-wifi-security"
+                  value={security}
+                  options={SECURITY_OPTIONS.map((option) => ({
+                    value: option.id,
+                    label: t(option.labelKey),
+                  }))}
+                  onChange={(value) => {
+                    setSecurity(value as WifiSecurity);
+                    setNotice(null);
+                  }}
+                />
               </div>
 
               <div>
@@ -465,13 +460,13 @@ export default function QrStudio({ messages }: QrStudioProps) {
                 ))}
               </div>
               <div className="color-row">
-                <label className="color-field" htmlFor="qr-color-foreground">
-                  <input
+                <div className="color-field">
+                  <ColorPicker
                     id="qr-color-foreground"
-                    type="color"
-                    aria-label={t('qr.foreground')}
                     value={foreground}
-                    onChange={(event) => handleForeground(event.target.value)}
+                    label={t('qr.foreground')}
+                    messages={messages}
+                    onChange={handleForeground}
                   />
                   <span className="color-meta">
                     <span className="color-label">{t('qr.foreground')}</span>
@@ -479,14 +474,14 @@ export default function QrStudio({ messages }: QrStudioProps) {
                       {foreground}
                     </span>
                   </span>
-                </label>
-                <label className="color-field" htmlFor="qr-color-background">
-                  <input
+                </div>
+                <div className="color-field">
+                  <ColorPicker
                     id="qr-color-background"
-                    type="color"
-                    aria-label={t('qr.background')}
                     value={background}
-                    onChange={(event) => handleBackground(event.target.value)}
+                    label={t('qr.background')}
+                    messages={messages}
+                    onChange={handleBackground}
                   />
                   <span className="color-meta">
                     <span className="color-label">{t('qr.background')}</span>
@@ -494,7 +489,7 @@ export default function QrStudio({ messages }: QrStudioProps) {
                       {background}
                     </span>
                   </span>
-                </label>
+                </div>
               </div>
             </div>
 

@@ -23,9 +23,9 @@ src/
   components/
     astro/     shared static components (Breadcrumbs, SiteFooter)
     pages/     HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the fifteen tool studios
+    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the twenty tool studios
     tools/     ToolInfo shared sections and the toolIcons map
-    ui/        Brand mark, ThumbnailArt
+    ui/        Brand mark, ThumbnailArt, portal PickerModal, ColorPicker, DateTimePicker and SelectControl
   config/      site constants and resolved build-time analytics settings
   i18n/        locale config, en source catalog, 29 translated catalogs, translator and shell-message helpers
   layouts/     BaseLayout (metadata, theme boot, ambient ground, fonts)
@@ -35,14 +35,19 @@ src/
     color/     opaque HEX/RGB/HSL parsing, conversion and CSS formatting
     compress/  validation, format helpers, names, resize, zip and canvas pipeline
     convert/   raster format conversion, quality clamping and safe output names
+    contrast/  WCAG relative luminance, ratios, AA/AAA grades and accessible color suggestions
     crop/      crop rectangle math, canvas crop and filenames
     dpi/       screen/PPI/calibration math
     exif/      bounded JPEG/TIFF EXIF and GPS reader plus local metadata-stripping pipeline
+    diff/      bounded LCS line/word text diff, merged display operations and plain-text reports
     favicon/   square draw geometry, ICO builder, canvas rendering and ZIP
     image/     shared raster validation, decoding, drawing and encoding
     json/      strict bounded JSON scanner and lexeme-preserving formatter/minifier
     md5/       incremental MD5 and chunked file hashing
     password/  Web Crypto rejection sampling, password/passphrase generation and entropy estimates
+    sha/       Web Crypto SHA-256/SHA-512 text and 25 MiB file hashing
+    timestamp/ decimal Unix parsing, Intl date formatting and pure calendar/wall-clock helpers
+    uuid/      Web Crypto UUID v4/v7 generation, bulk lists and timestamp decoding
     qr/        payload, colors/contrast, SVG renderer and canvas PNG export
     qrscan/    payload/Wi-Fi parsing, geometry, jsQR image/frame decoding and camera helpers
     resize/    dimension math, canvas resize and filenames
@@ -51,7 +56,7 @@ src/
     youtube/   link parser, thumbnail URLs, probe thresholds and direct CDN fetch
     routes.ts, theme.ts, toolContent.ts, download.ts, clipboard.ts
   pages/       root routes, [locale] routes and static tool-index JSON
-  styles/      Tailwind entry, tokens, glass utilities, analytics/discovery, per-tool and RTL rules
+  styles/      Tailwind entry, tokens, glass utilities, analytics/discovery, pickers.css, per-tool and RTL rules
 ```
 
 ## Rules
@@ -62,6 +67,7 @@ src/
 - **Thirty locales stay in sync.** Every file in `src/i18n/locales/*.ts` mirrors the key order and placeholders of `src/i18n/en.ts`. Protected tokens such as brand names must stay unchanged. Run the locale validator before committing.
 - **Theme.** The stored mode in `epixtools-theme` accepts `light`, `dark`, or `system`; anything else falls back to system. An inline head script resolves and applies the mode before paint, and `<html data-theme>` always reflects resolved `light` or `dark`. Private-mode storage failures must not break toggling.
 - **RTL.** `dir` flips for `ar`, `ar-EG`, `ur`, `pnb`, and `fa`. Use logical properties (`margin-inline`, `inset-inline`, `text-align: start`). Keep script-aware font stacks.
+- **No native picker UI.** Do not use `<input type="color|date|time|datetime-local|month|week">`, `showPicker()`, or native `<select>` popups in tools. Use `ColorPicker`, `DateTimePicker`, `SelectControl`, segmented controls, or another site-styled accessible component under `src/components/ui/`. File inputs stay hidden behind styled dropzones.
 - **No backend.** No backend or runtime API routes; `src/pages/tool-index/[locale].json.ts` only emits static build-time JSON search indexes. No server islands, uploads, ads, or accounts. Never add a dependency that ships user data to a server for processing. The only third-party runtime script allowed is Google Tag Manager, used for the always-on Google Analytics integration described below. No session replay, error beacons, advertising pixels, or other trackers.
 - **Always-on analytics with privacy guards.** Production builds resolve analytics in `src/config/analytics.ts` from the default container `GTM-NH2ZN8H6` defined in `src/lib/analytics/config.ts`; development stays off by default and `PUBLIC_ANALYTICS_ENABLED=false` is the build-time off switch. `AnalyticsNotice` loads the official GTM container on mount regardless of storage or acknowledgement. Its single **Agree** button only hides the informational notice and stores `localStorage['epixtools-analytics-notice'] === 'acknowledged'`; there is no decline, revoke, or footer settings control, and the retired `epixtools-analytics-consent` key is ignored and cleared. Only `src/lib/analytics/browser.ts` injects the official loader. Failed loads or failed URL sanitization must clean any script and pending `dataLayer` marker. Never put tool inputs, files, hashes, or free-text directory searches into analytics events or URLs seen by GA. `BaseLayout`'s `searchBoot` captures and removes `q` before hydration, `ToolDirectory` keeps free-text searches in memory, `stripSearchTermFromUrl` rechecks the address in the loader, and `<meta name="referrer" content="no-referrer">` blocks `document.referrer` leaks: keep all four when changing search or analytics.
 - **Analytics copy stays truthful.** The notice, home privacy point, Privacy Policy, and Terms all describe always-on Google Analytics with no opt-out control. When changing providers, cookies, data categories, or defaults, update English, all 29 translated catalogs, and the docs together. GA4 measurement IDs and triggers belong in the GTM admin UI, not this repository.
@@ -115,6 +121,8 @@ Tokens live in `src/styles/global.css` under `:root` (light) and `[data-theme='d
 - Base64 conversion stays local with strict alphabet/padding checks, a 25 MiB file cap, fatal UTF-8 validation for text decoding and sanitized download filenames.
 - Image conversion and EXIF cleanup reuse the 25 MiB raster pipeline; EXIF/TIFF offsets and counts are bounds-checked, GPS stays inert text, and clean copies exist only as real locally re-encoded canvas Blobs.
 - Password generation requires Web Crypto `crypto.getRandomValues` with rejection sampling, never falls back to `Math.random`, and keeps secrets in memory only. JSON formatting/minification preserves numeric and string lexemes via token reprinting rather than a lossy `JSON.parse` round-trip, and pretty output aborts beyond 4,000,000 characters.
+- Contrast checks validate whole-number opaque sRGB colors; UUIDs require Web Crypto; timestamps accept only bounded decimal Date values; SHA uses Web Crypto `subtle.digest` on text/files capped at 25 MiB; text diff is capped at 200,000 characters and 2,000 tokens per side.
+- Custom pickers are local React portals with focus traps, focus return, Escape/backdrop close, body scroll lock, keyboard/pointer updates and no third-party widget scripts. Keep them free of native color/date/time/select popups.
 - Image decoding uses `createImageBitmap` with an `<img>` fallback; output names strip control characters and path separators, and duplicate names are deduplicated before zipping.
 - Thumbnail input goes through a host allowlist and an 11-character ID check before any URL is built. Downloads only touch `i.ytimg.com`.
 - Analytics container IDs are normalized and validated as `GTM-[A-Z0-9]{4,20}` before URL construction. GTM loads automatically in enabled builds; the notice acknowledgement only hides the notice and never controls loading. `PUBLIC_ANALYTICS_ENABLED=false` is the build-time off switch. GTM publish access is powerful third-party code execution: protect the Google account, review container changes, and never add tags that read tool inputs.
