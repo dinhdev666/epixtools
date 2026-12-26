@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Le formatage et la validation se font entièrement dans votre navigateur. Votre JSON n’est jamais envoyé ni journalisé.",
   "json.errorEmpty": "Collez d’abord du JSON.",
   "json.errorSize": "Cette saisie dépasse 2 000 000 caractères. Raccourcissez-la et réessayez.",
+  "json.errorOutputSize": "La sortie formatée serait trop volumineuse pour s’afficher en toute sécurité. Utilisez « Minifier » ou essayez un document plus petit.",
   "json.errorDepth": "Ce JSON est imbriqué trop profondément. La profondeur maximale prise en charge est de 512 niveaux.",
   "json.errorInvalid": "JSON invalide à la ligne {line}, colonne {column}.",
   "json.errorHint": "Vérifiez s’il manque une virgule, un guillemet ou un crochet, ou s’il y a une virgule finale en trop près de cette position.",

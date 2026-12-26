@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "La formattazione e la convalida avvengono interamente nel tuo browser. Il tuo JSON non viene mai caricato né registrato.",
   "json.errorEmpty": "Incolla prima un po’ di JSON.",
   "json.errorSize": "Quell’input supera i 2.000.000 di caratteri. Accorcialo e riprova.",
+  "json.errorOutputSize": "L’output formattato sarebbe troppo grande per essere mostrato in sicurezza. Usa «Minifica» o prova con un documento più piccolo.",
   "json.errorDepth": "Questo JSON è annidato troppo in profondità. La profondità massima supportata è di 512 livelli.",
   "json.errorInvalid": "JSON non valido alla riga {line}, colonna {column}.",
   "json.errorHint": "Controlla vicino a quella posizione se mancano virgole, virgolette o parentesi, oppure se c’è una virgola finale in più.",

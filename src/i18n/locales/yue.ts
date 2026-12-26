@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "格式化同驗證全部喺你嘅瀏覽器入面進行。你嘅 JSON 絕對唔會上傳或者被記錄。",
   "json.errorEmpty": "請先貼上啲 JSON。",
   "json.errorSize": "呢段輸入超過 2,000,000 個字元。請縮短啲再試一次。",
+  "json.errorOutputSize": "格式化咗嘅輸出太大，唔可以安全咁顯示。請用「精簡」或者試下細啲嘅文件。",
   "json.errorDepth": "呢個 JSON 嘅嵌套層數太深。最多支援 512 層。",
   "json.errorInvalid": "JSON 無效：第 {line} 行，第 {column} 欄。",
   "json.errorHint": "檢查嗰個位置附近有冇漏咗逗號、引號、括號，或者多咗一個結尾逗號。",

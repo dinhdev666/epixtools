@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "El formato y la validación se realizan por completo en tu navegador. Tu JSON nunca se sube ni se registra.",
   "json.errorEmpty": "Pega primero algo de JSON.",
   "json.errorSize": "Esa entrada supera los 2.000.000 de caracteres. Acórtala e inténtalo de nuevo.",
+  "json.errorOutputSize": "La salida formateada sería demasiado grande para mostrarla de forma segura. Usa «Minificar» o prueba con un documento más pequeño.",
   "json.errorDepth": "Este JSON está anidado demasiado profundamente. La profundidad máxima admitida es de 512 niveles.",
   "json.errorInvalid": "JSON no válido en la línea {line}, columna {column}.",
   "json.errorHint": "Comprueba si faltan comas, comillas o corchetes, o si sobra una coma final cerca de esa posición.",

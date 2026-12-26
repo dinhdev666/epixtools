@@ -82,8 +82,10 @@ server-side processing.
 **Engine:** `src/lib/json/format.ts`.
 
 - Input is validated as strict JSON, up to 2,000,000 characters and nesting
-  depth 512. A leading UTF-8 BOM is accepted. Empty or whitespace-only input is
-  reported separately.
+  depth 512. Pretty-printed output is capped at 4,000,000 characters and aborts
+  before further allocation so small deeply nested inputs cannot exhaust memory.
+  A leading UTF-8 BOM is accepted. Empty or whitespace-only input is reported
+  separately.
 - Format produces 2- or 4-space indentation; Minify removes insignificant
   whitespace; Validate returns a success report without changing the text.
   Both transforms reprint validated lexical tokens, so number literals, escape

@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Ganap na nangyayari sa browser mo ang pag-format at pag-validate. Hindi kailanman ina-upload o nila-log ang JSON mo.",
   "json.errorEmpty": "Mag-paste muna ng JSON.",
   "json.errorSize": "Mas mahaba sa 2,000,000 character ang input na iyon. Paikliin ito at subukang muli.",
+  "json.errorOutputSize": "Masyadong malaki ang naka-format na output para ligtas na maipakita. Gamitin ang «I-minify» o subukan ang mas maliit na dokumento.",
   "json.errorDepth": "Masyadong malalim ang nesting ng JSON na ito. Ang pinakamataas na sinusuportahang depth ay 512 level.",
   "json.errorInvalid": "Hindi wastong JSON sa linya {line}, column {column}.",
   "json.errorHint": "Tingnan kung may kulang na comma, quote, bracket, o sobrang trailing comma malapit sa posisyong iyon.",

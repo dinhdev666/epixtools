@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Tsarawa da tabbatarwa suna faruwa gaba ɗaya a burowzarka. Ba a taɓa loda JSON ɗinka ko rubuta shi a log ba.",
   "json.errorEmpty": "Da farko manna ɗan JSON.",
   "json.errorSize": "Wannan shigarwar ta fi haruffa 2,000,000 girma. Ta gajarta ka sake gwadawa.",
+  "json.errorOutputSize": "Fitaccen sakamakon zai yi girma da yawa don nunawa cikin aminci. Yi amfani da «Rage girma» ko gwada ƙaramin takarda.",
   "json.errorDepth": "Wannan JSON yana da zurfi da yawa. Matsakaicin zurfin da ake tallafawa shine matakai 512.",
   "json.errorInvalid": "JSON maras inganci a layi {line}, ginshiƙi {column}.",
   "json.errorHint": "Duba ko waƙafi, alamar zance, ko baƙaƙe sun ɓace, ko kuma akwai ƙarin waƙafi a ƙarshe kusa da wannan wurin.",

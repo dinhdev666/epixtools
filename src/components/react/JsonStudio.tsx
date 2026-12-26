@@ -110,6 +110,8 @@ export default function JsonStudio({ locale, messages }: JsonStudioProps) {
           setError({ message: t('json.errorEmpty') });
         } else if (caught.code === 'size') {
           setError({ message: t('json.errorSize') });
+        } else if (caught.code === 'output-size') {
+          setError({ message: t('json.errorOutputSize') });
         } else if (caught.code === 'depth') {
           setError({ message: t('json.errorDepth') });
         } else {

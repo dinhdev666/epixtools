@@ -1,9 +1,10 @@
 export const MAX_JSON_CHARS = 2_000_000;
 export const MAX_JSON_DEPTH = 512;
+export const MAX_JSON_OUTPUT_CHARS = 4_000_000;
 
 export type JsonMode = 'pretty' | 'minify' | 'validate';
 export type JsonIndent = 2 | 4;
-export type JsonErrorCode = 'empty' | 'size' | 'depth' | 'invalid';
+export type JsonErrorCode = 'empty' | 'size' | 'depth' | 'output-size' | 'invalid';
 
 export interface JsonPosition {
   offset: number;
@@ -307,25 +308,35 @@ function prettyPrintTokens(tokens: readonly JsonToken[], indent: JsonIndent): st
   const unit = ' '.repeat(indent);
   let depth = 0;
   let output = '';
+  const append = (piece: string) => {
+    if (output.length + piece.length > MAX_JSON_OUTPUT_CHARS) {
+      throw new JsonFormatError(
+        'output-size',
+        undefined,
+        'Formatted JSON exceeds the safe output limit.',
+      );
+    }
+    output += piece;
+  };
   tokens.forEach((token, index) => {
     if (token.type === 'open') {
-      output += token.raw;
+      append(token.raw);
       if (!matchingPair(token, tokens[index + 1])) {
         depth += 1;
-        output += `\n${unit.repeat(depth)}`;
+        append(`\n${unit.repeat(depth)}`);
       }
     } else if (token.type === 'close') {
       if (!matchingPair(tokens[index - 1], token)) {
         depth -= 1;
-        output += `\n${unit.repeat(depth)}`;
+        append(`\n${unit.repeat(depth)}`);
       }
-      output += token.raw;
+      append(token.raw);
     } else if (token.type === 'comma') {
-      output += `,\n${unit.repeat(depth)}`;
+      append(`,\n${unit.repeat(depth)}`);
     } else if (token.type === 'colon') {
-      output += ': ';
+      append(': ');
     } else {
-      output += token.raw;
+      append(token.raw);
     }
   });
   return output;
@@ -364,5 +375,8 @@ export function formatJson(text: string, options: JsonOptions): JsonResult {
     mode === 'pretty'
       ? prettyPrintTokens(tokens, indent)
       : tokens.map((token) => token.raw).join('');
+  if (output.length > MAX_JSON_OUTPUT_CHARS) {
+    throw new JsonFormatError('output-size', undefined, 'Formatted JSON exceeds the safe output limit.');
+  }
   return { mode, output, lines: countLines(output), characters: output.length };
 }

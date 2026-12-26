@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Pemformatan dan validasi sepenuhnya terjadi di browser Anda. JSON Anda tidak pernah diunggah atau dicatat di log.",
   "json.errorEmpty": "Tempel JSON terlebih dahulu.",
   "json.errorSize": "Input itu lebih dari 2.000.000 karakter. Persingkat dan coba lagi.",
+  "json.errorOutputSize": "Keluaran yang diformat akan terlalu besar untuk ditampilkan dengan aman. Gunakan «Minifikasi» atau coba dokumen yang lebih kecil.",
   "json.errorDepth": "JSON ini terlalu dalam tingkat bersarangnya. Kedalaman maksimum yang didukung adalah 512 tingkat.",
   "json.errorInvalid": "JSON tidak valid di baris {line}, kolom {column}.",
   "json.errorHint": "Periksa apakah ada koma, tanda kutip, atau kurung yang hilang, atau koma tambahan di akhir dekat posisi tersebut.",

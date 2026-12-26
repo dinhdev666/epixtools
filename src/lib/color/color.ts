@@ -177,11 +177,18 @@ export function formatHsl(hsl: Hsl): string {
 /** Alpha syntaxes are detected separately so the UI can explain why they are rejected. */
 export function hasAlphaColor(input: string): boolean {
   const trimmed = input.trim();
-  return (
+  if (
     /^#(?:[0-9a-f]{4}|[0-9a-f]{8})$/i.test(trimmed) ||
     /^rgba\s*\(/i.test(trimmed) ||
     /^hsla\s*\(/i.test(trimmed)
-  );
+  ) {
+    return true;
+  }
+  const match = /^(?:rgb|hsl)\(\s*([^)]*)\)$/i.exec(trimmed);
+  if (!match) return false;
+  const body = match[1]!.trim();
+  // CSS Color 4 allows a slash before alpha, while comma syntax adds a fourth component.
+  return body.includes('/') || (body.includes(',') && body.split(',').length === 4);
 }
 
 export function parseColor(input: string): ParsedColor | null {

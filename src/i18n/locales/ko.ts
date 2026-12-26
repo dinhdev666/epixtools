@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "포맷과 유효성 검사는 전부 브라우저에서 이뤄져요. JSON은 업로드되거나 기록되지 않아요.",
   "json.errorEmpty": "먼저 JSON을 붙여 넣어 주세요.",
   "json.errorSize": "입력이 2,000,000자를 넘어요. 줄인 뒤 다시 시도해 주세요.",
+  "json.errorOutputSize": "서식이 적용된 출력은 안전하게 표시하기에 너무 큽니다. «최소화»를 사용하거나 더 작은 문서를 시도해 보세요.",
   "json.errorDepth": "이 JSON은 너무 깊게 중첩되어 있어요. 지원되는 최대 깊이는 512단계예요.",
   "json.errorInvalid": "{line}행 {column}열에서 잘못된 JSON이에요.",
   "json.errorHint": "그 위치 근처에 빠진 쉼표, 따옴표, 괄호가 있는지, 또는 쉼표가 하나 더 붙어 있는지 확인해 보세요.",

@@ -3,6 +3,7 @@ import {
   JsonFormatError,
   MAX_JSON_CHARS,
   MAX_JSON_DEPTH,
+  MAX_JSON_OUTPUT_CHARS,
   formatJson,
   locateJsonError,
 } from '@/lib/json/format';
@@ -96,6 +97,33 @@ describe('JSON formatting', () => {
   it('rejects unsupported modes, indentation and invalid parsed values defensively', () => {
     expect(() => formatJson('{}', { mode: 'pretty', indent: 3 as never })).toThrow(RangeError);
     expect(() => formatJson('{}', { mode: 'sort' as never, indent: 2 })).toThrow(RangeError);
+  });
+
+  it('aborts oversized pretty output before unbounded allocation while minify still works', () => {
+    expect(MAX_JSON_OUTPUT_CHARS).toBeGreaterThan(MAX_JSON_CHARS);
+    const deepWide = (count: number) =>
+      `${'['.repeat(MAX_JSON_DEPTH)}${Array.from({ length: count }, () => '0').join(',')}${']'.repeat(MAX_JSON_DEPTH)}`;
+    for (const [indent, count] of [
+      [2, 4000],
+      [4, 2000],
+    ] as const) {
+      let thrown: JsonFormatError | null = null;
+      try {
+        formatJson(deepWide(count), { mode: 'pretty', indent });
+      } catch (error) {
+        thrown = error as JsonFormatError;
+      }
+      expect(thrown).toBeInstanceOf(JsonFormatError);
+      expect(thrown).toMatchObject({ code: 'output-size' });
+      expect(thrown?.line).toBeUndefined();
+      expect(thrown?.column).toBeUndefined();
+    }
+    const minifiedInput = deepWide(4000);
+    expect(formatJson(minifiedInput, { mode: 'minify', indent: 2 }).output).toBe(minifiedInput);
+    const modest = formatJson(deepWide(10), { mode: 'pretty', indent: 4 });
+    expect(modest.output).not.toBeNull();
+    expect(modest.output!.length).toBeLessThan(MAX_JSON_OUTPUT_CHARS);
+    expect(JSON.parse(modest.output!)).toEqual(JSON.parse(deepWide(10)));
   });
 });
 

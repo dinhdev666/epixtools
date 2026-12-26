@@ -116,6 +116,18 @@ test.describe('JSON Formatter & Validator', () => {
     await expect(studio.getByRole('alert')).toHaveText(
       'This JSON is nested too deeply. The maximum supported depth is 512 levels.',
     );
+
+    await modes.getByRole('button', { name: 'Format', exact: true }).click();
+    const deepWide = `${'['.repeat(512)}${Array.from({ length: 4000 }, () => '0').join(',')}${']'.repeat(512)}`;
+    await input.fill(deepWide);
+    await studio.getByRole('button', { name: 'Format JSON', exact: true }).click();
+    await expect(studio.getByRole('alert')).toHaveText(
+      'The formatted output would be too large to display safely. Use Minify or try a smaller document.',
+    );
+    await expect(studio.locator('#json-output')).toHaveCount(0);
+    await modes.getByRole('button', { name: 'Minify', exact: true }).click();
+    await studio.getByRole('button', { name: 'Minify JSON', exact: true }).click();
+    await expect(studio.locator('#json-output')).toHaveValue(deepWide);
   });
 });
 

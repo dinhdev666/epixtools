@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "A formatação e a validação acontecem inteiramente no seu navegador. Seu JSON nunca é enviado nem registrado em logs.",
   "json.errorEmpty": "Cole algum JSON primeiro.",
   "json.errorSize": "Essa entrada tem mais de 2.000.000 de caracteres. Reduza-a e tente novamente.",
+  "json.errorOutputSize": "A saída formatada ficaria grande demais para ser exibida com segurança. Use «Minificar» ou tente um documento menor.",
   "json.errorDepth": "Este JSON está aninhado profundamente demais. A profundidade máxima compatível é de 512 níveis.",
   "json.errorInvalid": "JSON inválido na linha {line}, coluna {column}.",
   "json.errorHint": "Verifique se há vírgulas, aspas ou colchetes faltando, ou uma vírgula final extra perto dessa posição.",

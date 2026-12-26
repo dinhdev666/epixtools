@@ -17,7 +17,7 @@ Live site: [epixtools.com](https://epixtools.com)
 | **Base64 Encoder & Decoder** | UTF-8 text and local file encoding/decoding, standard and URL-safe Base64 input, copy fallback, and real text/binary downloads up to 25 MiB. |
 | **Image Converter** | Converts JPG, PNG, and WebP images to another raster format locally. Keeps dimensions and transparency where supported, offers JPEG/WebP quality 40–100, and downloads the real re-encoded file. |
 | **Password & Passphrase Generator** | Creates random passwords (8–128 characters) or eight-word passphrases with Web Crypto randomness and rejection sampling. Shows an entropy estimate, copy fallback, and never stores or transmits the secret. |
-| **JSON Formatter & Validator** | Formats with 2/4 spaces, minifies, or validates strict JSON up to 2,000,000 characters and 512 nesting levels. Reports line/column errors, preserves numeric/string lexemes exactly, and offers copy or `.json` download. |
+| **JSON Formatter & Validator** | Formats with 2/4 spaces, minifies, or validates strict JSON up to 2,000,000 characters and 512 nesting levels, with a 4,000,000-character pretty-output cap. Reports line/column errors, preserves numeric/string lexemes exactly, and offers copy or `.json` download. |
 | **EXIF Viewer & Remover** | Reads JPEG camera, lens, exposure, date, software, and GPS fields locally, then redraws and re-encodes JPG/PNG/WebP in the same format to remove EXIF/GPS metadata. |
 | **Color Converter** | Converts opaque HEX, RGB, and HSL values with a live swatch and native color picker. Rejects alpha syntax and provides per-format copy buttons. |
 | **MD5 Hash Generator** | Text and local-file MD5 checksums with incremental file reading and copy feedback. |

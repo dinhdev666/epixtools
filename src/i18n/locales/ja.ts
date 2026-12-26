@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "整形と検証はすべてブラウザ内で行われます。JSONがアップロードされたり記録されたりすることはありません。",
   "json.errorEmpty": "先にJSONを貼り付けてください。",
   "json.errorSize": "入力が2,000,000文字を超えています。短くしてからもう一度お試しください。",
+  "json.errorOutputSize": "整形後の出力は安全に表示するには大きすぎます。「圧縮」を使うか、より小さい文書をお試しください。",
   "json.errorDepth": "このJSONはネストが深すぎます。対応できる最大の深さは512階層です。",
   "json.errorInvalid": "{line}行{column}列目に無効なJSONがあります。",
   "json.errorHint": "その位置の近くに、カンマ、引用符、括弧の不足や、余分な末尾のカンマがないか確認してください。",

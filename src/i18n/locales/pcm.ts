@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Formatting and validation dey happen entirely inside your browser. Dem no dey ever upload or log your JSON.",
   "json.errorEmpty": "Paste some JSON first.",
   "json.errorSize": "That input pass 2,000,000 characters. Make am shorter and try again.",
+  "json.errorOutputSize": "Di formatted output go too big to show am safely. Use «Minify» or try a smaller document.",
   "json.errorDepth": "This JSON nest too deep. Di maximum depth we support na 512 levels.",
   "json.errorInvalid": "Invalid JSON for line {line}, column {column}.",
   "json.errorHint": "Check for missing commas, quotes, brackets, or extra trailing comma near that position.",

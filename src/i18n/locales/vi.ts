@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Định dạng và kiểm tra diễn ra hoàn toàn trong trình duyệt. JSON của bạn không bao giờ được tải lên hay ghi nhật ký.",
   "json.errorEmpty": "Hãy dán JSON trước.",
   "json.errorSize": "Đầu vào đó lớn hơn 2.000.000 ký tự. Hãy rút ngắn và thử lại.",
+  "json.errorOutputSize": "Kết quả sau khi định dạng sẽ quá lớn để hiển thị an toàn. Hãy dùng «Thu gọn» hoặc thử tài liệu nhỏ hơn.",
   "json.errorDepth": "JSON này lồng quá sâu. Độ sâu tối đa được hỗ trợ là 512 cấp.",
   "json.errorInvalid": "JSON không hợp lệ tại dòng {line}, cột {column}.",
   "json.errorHint": "Hãy kiểm tra dấu phẩy, dấu ngoặc kép, ngoặc hoặc dấu phẩy thừa ở gần vị trí đó.",

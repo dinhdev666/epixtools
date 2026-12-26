@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Biçimlendirme ve doğrulama tamamen tarayıcında gerçekleşir. JSON’un asla yüklenmez veya günlüğe yazılmaz.",
   "json.errorEmpty": "Önce biraz JSON yapıştır.",
   "json.errorSize": "Bu giriş 2.000.000 karakterden uzun. Kısaltıp tekrar dene.",
+  "json.errorOutputSize": "Biçimlendirilmiş çıktı güvenle gösterilemeyecek kadar büyük olur. «Küçült» seçeneğini kullanın veya daha küçük bir belge deneyin.",
   "json.errorDepth": "Bu JSON aşırı derin iç içe geçmiş. Desteklenen en fazla derinlik 512 düzeydir.",
   "json.errorInvalid": "Geçersiz JSON: satır {line}, sütun {column}.",
   "json.errorHint": "Bu konumun yakınında eksik virgül, tırnak, köşeli ayraç ya da fazladan bir sondaki virgül olup olmadığını kontrol et.",

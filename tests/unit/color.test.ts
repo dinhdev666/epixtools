@@ -56,7 +56,13 @@ describe('color parsing', () => {
   it('detects alpha CSS functions', () => {
     expect(hasAlphaColor('rgba(0, 0, 0, 0.5)')).toBe(true);
     expect(hasAlphaColor('hsla(0, 0%, 0%, 0.5)')).toBe(true);
+    expect(hasAlphaColor('rgb(255 0 0 / 50%)')).toBe(true);
+    expect(hasAlphaColor('rgb(255, 0, 0, 0.5)')).toBe(true);
+    expect(hasAlphaColor('hsl(120 100% 50% / .5)')).toBe(true);
+    expect(hasAlphaColor('hsl(120, 100%, 50%, 0.5)')).toBe(true);
     expect(hasAlphaColor('rgb(0, 0, 0)')).toBe(false);
+    expect(hasAlphaColor('rgb(0 0 0)')).toBe(false);
+    expect(hasAlphaColor('hsl(120, 100%, 50%)')).toBe(false);
   });
 
   it('auto-detects all three opaque input formats', () => {
@@ -78,6 +84,8 @@ describe('color parsing', () => {
       rgb: { r: 0, g: 0, b: 255 },
     });
     expect(parseColor('rgba(1,2,3,0.4)')).toBeNull();
+    expect(parseColor('rgb(255 0 0 / 50%)')).toBeNull();
+    expect(parseColor('hsl(120, 100%, 50%, 0.5)')).toBeNull();
     expect(parseColor('not a color')).toBeNull();
   });
 });

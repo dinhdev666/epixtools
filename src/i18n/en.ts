@@ -1037,6 +1037,7 @@ const en = {
   'json.notice': 'Formatting and validation happen entirely in your browser. Your JSON is never uploaded or logged.',
   'json.errorEmpty': 'Paste some JSON first.',
   'json.errorSize': 'That input is larger than 2,000,000 characters. Shorten it and try again.',
+  'json.errorOutputSize': 'The formatted output would be too large to display safely. Use Minify or try a smaller document.',
   'json.errorDepth': 'This JSON is nested too deeply. The maximum supported depth is 512 levels.',
   'json.errorInvalid': 'Invalid JSON at line {line}, column {column}.',
   'json.errorHint': 'Check for missing commas, quotes, brackets, or an extra trailing comma near that position.',

@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Formatting lan pamriksan ditindakake kabeh ing browsermu. JSON-mu ora tau diunggah utawa dicathet.",
   "json.errorEmpty": "Tempel JSON dhisik.",
   "json.errorSize": "Input kuwi luwih gedhe saka 2,000,000 karakter. Cekakna banjur coba maneh.",
+  "json.errorOutputSize": "Asil sing diformat bakal gedhe banget kanggo ditampilake kanthi aman. Gunakake «Ringkes» utawa coba dokumen sing luwih cilik.",
   "json.errorDepth": "JSON iki nesting-e kakehan jero. Ambane paling akeh sing didhukung yaiku 512 tingkat.",
   "json.errorInvalid": "JSON ora valid ing baris {line}, kolom {column}.",
   "json.errorHint": "Priksa manawa ora ana koma, tandha petik, utawa kurung sing ilang, utawa koma pungkasan sing luwih ing cedhak posisi kuwi.",

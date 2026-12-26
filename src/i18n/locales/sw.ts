@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "Kupanga na kuthibitisha hufanyika kabisa kwenye kivinjari chako. JSON yako haipakiwi kamwe au kurekodiwa kwenye kumbukumbu.",
   "json.errorEmpty": "Bandika JSON kwanza.",
   "json.errorSize": "Ingizo hilo ni kubwa kuliko herufi 2,000,000. Lifanye kuwa fupi na ujaribu tena.",
+  "json.errorOutputSize": "Matokeo yaliyopangiliwa yatakuwa makubwa mno kuonyeshwa kwa usalama. Tumia «Punguza» au jaribu hati ndogo zaidi.",
   "json.errorDepth": "JSON hii imepachikwa ndani kwa kina kupita kiasi. Kina cha juu zaidi kinachoungwa mkono ni ngazi 512.",
   "json.errorInvalid": "JSON si halali kwenye mstari {line}, safu wima {column}.",
   "json.errorHint": "Kagua kama kuna koma, alama za nukuu, mabano yanayokosekana, au koma ya ziada mwishoni karibu na sehemu hiyo.",

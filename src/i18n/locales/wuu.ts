@@ -995,6 +995,7 @@ const catalog = {
   "json.notice": "格式化搭验证全部来勒侬个浏览器里向做。侬个 JSON 从来勿会上传或者拨记录。",
   "json.errorEmpty": "先贴点 JSON 进来。",
   "json.errorSize": "迭段输入超过 2,000,000 个字符勒。缩短一眼再试一趟。",
+  "json.errorOutputSize": "格式化以后个输出太大，安全显示勿来。请用「精简」或者试一眼更小个文档。",
   "json.errorDepth": "迭个 JSON 嵌套忒深勒。最多支持 512 层。",
   "json.errorInvalid": "JSON 无效：第 {line} 行，第 {column} 列。",
   "json.errorHint": "检查埃个位置附近有呒没漏脱逗号、引号、括号，或者多出来一个结尾逗号。",

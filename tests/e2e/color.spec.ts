@@ -76,7 +76,15 @@ test.describe('Color Converter', () => {
     await expect(studio.locator('.kit-output-row')).toHaveCount(0);
     await expect(input).toHaveAttribute('aria-invalid', 'true');
 
-    for (const alpha of ['#1234', '#11223380', 'hsla(120, 50%, 50%, 0.5)']) {
+    for (const alpha of [
+      '#1234',
+      '#11223380',
+      'hsla(120, 50%, 50%, 0.5)',
+      'rgb(255 0 0 / 50%)',
+      'rgb(255, 0, 0, 0.5)',
+      'hsl(120 100% 50% / .5)',
+      'hsl(120, 100%, 50%, 0.5)',
+    ]) {
       await input.fill(alpha);
       await expect(studio.getByRole('alert')).toContainText('Transparency is not supported.');
     }
