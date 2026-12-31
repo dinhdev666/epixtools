@@ -34,6 +34,26 @@ const TOOLS = [
   { slug: 'rotate-image', key: 'rotate' },
   { slug: 'image-palette', key: 'palette' },
   { slug: 'css-gradient-generator', key: 'gradient' },
+  { slug: 'regex-tester', key: 'regex' },
+  { slug: 'url-parser', key: 'urlparse' },
+  { slug: 'slug-generator', key: 'slug' },
+  { slug: 'line-tools', key: 'lines' },
+  { slug: 'html-entity-encoder', key: 'entity' },
+  { slug: 'number-base-converter', key: 'base' },
+  { slug: 'cron-expression-explainer', key: 'cron' },
+  { slug: 'hmac-generator', key: 'hmac' },
+  { slug: 'css-box-shadow-generator', key: 'shadow' },
+  { slug: 'css-border-radius-generator', key: 'radius' },
+  { slug: 'color-scheme-generator', key: 'scheme' },
+  { slug: 'color-blindness-simulator', key: 'colorblind' },
+  { slug: 'image-watermark', key: 'watermark' },
+  { slug: 'blur-pixelate-image', key: 'blur' },
+  { slug: 'image-collage', key: 'collage' },
+  { slug: 'image-to-pdf', key: 'imgpdf' },
+  { slug: 'barcode-generator', key: 'barcode' },
+  { slug: 'svg-to-png', key: 'svgpng' },
+  { slug: 'date-difference-calculator', key: 'datediff' },
+  { slug: 'loan-calculator', key: 'loan' },
 ] as const;
 
 const ROUTES = [
@@ -73,7 +93,7 @@ function decodeEntities(value: string): string {
 }
 
 test.describe('Static delivery', () => {
-  test('all 1080 localized pages return correct language, direction, metadata and alternates', async ({
+  test('all 1680 localized pages return correct language, direction, metadata and alternates', async ({
     request,
   }) => {
     test.setTimeout(480_000);
@@ -118,8 +138,8 @@ test.describe('Static delivery', () => {
       }
     }
     expect(LOCALE_CODES).toHaveLength(30);
-    expect(ROUTES).toHaveLength(36);
-    expect(checked).toBe(1080);
+    expect(ROUTES).toHaveLength(56);
+    expect(checked).toBe(1680);
   });
 
   test('sitemap lists every canonical URL and robots points at it', async ({ request }) => {
@@ -131,8 +151,8 @@ test.describe('Static delivery', () => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(sitemap.status()).toBe(200);
     const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toHaveLength(1080);
-    expect(new Set(urls).size).toBe(1080);
+    expect(urls).toHaveLength(1680);
+    expect(new Set(urls).size).toBe(1680);
     expect(urls.some((url) => url?.includes('/tool-index/') ?? false)).toBe(false);
     for (const locale of LOCALE_CODES) {
       for (const route of ROUTES) {
@@ -216,6 +236,26 @@ test.describe('Static delivery', () => {
       '/tools/rotate-image/',
       '/tools/image-palette/',
       '/tools/css-gradient-generator/',
+      '/tools/regex-tester/',
+      '/tools/url-parser/',
+      '/tools/slug-generator/',
+      '/tools/line-tools/',
+      '/tools/html-entity-encoder/',
+      '/tools/number-base-converter/',
+      '/tools/cron-expression-explainer/',
+      '/tools/hmac-generator/',
+      '/tools/css-box-shadow-generator/',
+      '/tools/css-border-radius-generator/',
+      '/tools/color-scheme-generator/',
+      '/tools/color-blindness-simulator/',
+      '/tools/image-watermark/',
+      '/tools/blur-pixelate-image/',
+      '/tools/image-collage/',
+      '/tools/image-to-pdf/',
+      '/tools/barcode-generator/',
+      '/tools/svg-to-png/',
+      '/tools/date-difference-calculator/',
+      '/tools/loan-calculator/',
     ]);
     for (const shortcut of manifest.shortcuts) {
       expect((await request.get(shortcut.url)).status(), shortcut.url).toBe(200);

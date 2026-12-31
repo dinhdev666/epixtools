@@ -19,7 +19,7 @@ import { categoryKey, tagKey, toolMetaKey } from '@/lib/tools/catalog';
 const CATALOG = en as Record<string, string>;
 
 describe('tool registry', () => {
-  it('lists thirty tools in deliberate launch order', () => {
+  it('lists fifty tools in deliberate launch order', () => {
     expect([...TOOL_IDS]).toEqual([
       'qr',
       'compress',
@@ -51,6 +51,26 @@ describe('tool registry', () => {
       'rotate',
       'palette',
       'gradient',
+      'regex',
+      'urlparse',
+      'slug',
+      'lines',
+      'entity',
+      'base',
+      'cron',
+      'hmac',
+      'shadow',
+      'radius',
+      'scheme',
+      'colorblind',
+      'watermark',
+      'blur',
+      'collage',
+      'imgpdf',
+      'barcode',
+      'svgpng',
+      'datediff',
+      'loan',
     ]);
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
@@ -83,8 +103,28 @@ describe('tool registry', () => {
       'rotate-image',
       'image-palette',
       'css-gradient-generator',
+      'regex-tester',
+      'url-parser',
+      'slug-generator',
+      'line-tools',
+      'html-entity-encoder',
+      'number-base-converter',
+      'cron-expression-explainer',
+      'hmac-generator',
+      'css-box-shadow-generator',
+      'css-border-radius-generator',
+      'color-scheme-generator',
+      'color-blindness-simulator',
+      'image-watermark',
+      'blur-pixelate-image',
+      'image-collage',
+      'image-to-pdf',
+      'barcode-generator',
+      'svg-to-png',
+      'date-difference-calculator',
+      'loan-calculator',
     ]);
-    expect(TOOLS).toHaveLength(30);
+    expect(TOOLS).toHaveLength(50);
     expect(TOOLS.map((tool) => tool.id)).toEqual([...TOOL_IDS]);
   });
 
@@ -116,7 +156,7 @@ describe('tool registry', () => {
     }
   });
 
-  it('curates three featured bento tools and twenty-seven compact tools for home', () => {
+  it('curates three featured bento tools and forty-seven compact tools for home', () => {
     expect(TOOLS.filter((tool) => tool.tier === 'bento').map((tool) => tool.id)).toEqual([
       'qr',
       'compress',
@@ -133,6 +173,26 @@ describe('tool registry', () => {
       'rotate',
       'palette',
       'gradient',
+      'regex',
+      'urlparse',
+      'slug',
+      'lines',
+      'entity',
+      'base',
+      'cron',
+      'hmac',
+      'shadow',
+      'radius',
+      'scheme',
+      'colorblind',
+      'watermark',
+      'blur',
+      'collage',
+      'imgpdf',
+      'barcode',
+      'svgpng',
+      'datediff',
+      'loan',
     ]);
     expect(TOOLS.filter((tool) => tool.tier === 'compact').map((tool) => tool.id)).toEqual([
       'md5',
@@ -162,6 +222,26 @@ describe('tool registry', () => {
       'rotate',
       'palette',
       'gradient',
+      'regex',
+      'urlparse',
+      'slug',
+      'lines',
+      'entity',
+      'base',
+      'cron',
+      'hmac',
+      'shadow',
+      'radius',
+      'scheme',
+      'colorblind',
+      'watermark',
+      'blur',
+      'collage',
+      'imgpdf',
+      'barcode',
+      'svgpng',
+      'datediff',
+      'loan',
     ]);
   });
 

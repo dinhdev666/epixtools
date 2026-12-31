@@ -102,6 +102,26 @@ const PAGES = [
   '/ar/tools/rotate-image/',
   '/vi/tools/image-palette/',
   '/fa/tools/css-gradient-generator/',
+  '/tools/regex-tester/',
+  '/tools/url-parser/',
+  '/tools/slug-generator/',
+  '/tools/line-tools/',
+  '/tools/html-entity-encoder/',
+  '/tools/number-base-converter/',
+  '/tools/cron-expression-explainer/',
+  '/tools/hmac-generator/',
+  '/tools/css-box-shadow-generator/',
+  '/tools/css-border-radius-generator/',
+  '/tools/color-scheme-generator/',
+  '/tools/color-blindness-simulator/',
+  '/tools/image-watermark/',
+  '/tools/blur-pixelate-image/',
+  '/tools/image-collage/',
+  '/tools/image-to-pdf/',
+  '/tools/barcode-generator/',
+  '/tools/svg-to-png/',
+  '/tools/date-difference-calculator/',
+  '/tools/loan-calculator/',
 ];
 for (const width of [1440, 1024, 768, 390]) {
   for (const path of PAGES) MATRIX.push({ width, path });
@@ -164,7 +184,7 @@ async function expectHeaderContained(page: Page, width: number): Promise<void> {
 }
 
 test.describe('Responsive layout', () => {
-  test('home, directory, thirty tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
+  test('home, directory, fifty tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
     page,
   }) => {
     test.setTimeout(600_000);
@@ -210,6 +230,15 @@ test.describe('Responsive layout', () => {
         '/tools/rotate-image/',
         '/tools/image-palette/',
         '/tools/css-gradient-generator/',
+        '/tools/regex-tester/',
+        '/tools/css-box-shadow-generator/',
+        '/tools/color-blindness-simulator/',
+        '/tools/image-watermark/',
+        '/tools/image-to-pdf/',
+        '/tools/barcode-generator/',
+        '/tools/svg-to-png/',
+        '/tools/date-difference-calculator/',
+        '/tools/loan-calculator/',
         '/about/',
         '/vi/tools/',
         '/ar/about/',

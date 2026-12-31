@@ -1,0 +1,158 @@
+/* Cron Expression Explainer studio. */
+
+.cron-studio .cron-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+.cron-order-hint {
+  margin: 0;
+}
+
+.cron-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.cron-section .kit-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cron-section .kit-section-title svg {
+  flex: none;
+  color: var(--accent-strong);
+}
+
+.cron-normalized {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.cron-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cron-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-inline-size: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.95rem;
+  background: var(--glass-strong);
+}
+
+.cron-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.cron-field-name {
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 630;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cron-field-code {
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.6rem;
+  background: var(--glass-inset);
+  color: var(--accent-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.cron-field-meaning {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.cron-day-rule {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cron-runs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cron-run {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-inline-size: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 520;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.cron-run-index {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  border-radius: 0.55rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.cron-run-time {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.cron-no-runs {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}

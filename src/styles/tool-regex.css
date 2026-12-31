@@ -1,0 +1,135 @@
+/* Regex Tester */
+
+.regex-studio .regex-pattern-input,
+.regex-studio .regex-text-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+}
+
+.regex-studio .regex-text-input {
+  min-block-size: 10rem;
+}
+
+.regex-highlight {
+  max-block-size: 16rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.regex-highlight mark {
+  padding: 0.05rem 0.12rem;
+  border-radius: 0.3rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent-strong);
+}
+
+.regex-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-block-size: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.regex-match {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--glass-strong);
+}
+
+.regex-match-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.regex-match-number {
+  color: var(--accent-strong);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.regex-match-value,
+.regex-group-value {
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  unicode-bidi: isolate;
+}
+
+.regex-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+.regex-groups-label,
+.regex-no-groups {
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.regex-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regex-group {
+  display: flex;
+  gap: 0.45rem;
+  align-items: baseline;
+  min-inline-size: 0;
+}
+
+.regex-group-index {
+  flex: none;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+}
+
+.regex-studio button:focus-visible,
+.regex-studio input:focus-visible,
+.regex-studio textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .regex-studio * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

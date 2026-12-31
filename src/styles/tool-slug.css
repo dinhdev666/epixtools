@@ -1,0 +1,43 @@
+/* Slug Generator */
+
+.slug-studio .slug-input {
+  min-block-size: 7rem;
+}
+
+.slug-studio .slug-output {
+  min-block-size: 6rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.slug-studio .slug-max {
+  max-inline-size: 12rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.slug-studio .slug-max-hint {
+  margin-block-start: 0.4rem;
+}
+
+.slug-studio .slug-lowercase {
+  align-self: flex-start;
+}
+
+.slug-studio .slug-separator {
+  max-inline-size: 24rem;
+}
+
+.slug-studio button:focus-visible,
+.slug-studio input:focus-visible,
+.slug-studio textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slug-studio * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

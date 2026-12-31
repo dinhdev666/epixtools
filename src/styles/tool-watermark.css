@@ -1,0 +1,153 @@
+/* Watermark studio layout additions. */
+
+.watermark-studio .watermark-positions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  min-inline-size: 0;
+}
+
+.watermark-studio .watermark-pos {
+  min-block-size: 2.5rem;
+  min-inline-size: 0;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.75rem;
+  background: var(--glass);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 560;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.watermark-studio .watermark-pos:hover:not(:disabled) {
+  border-color: var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--ink);
+}
+
+.watermark-studio .watermark-pos[aria-pressed='true'] {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.watermark-studio .watermark-pos:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.watermark-studio .watermark-color-hex {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--field-border);
+  border-radius: 1rem;
+  background: var(--field);
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  unicode-bidi: isolate;
+}
+
+.watermark-studio .watermark-logo-drop {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px dashed var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass);
+  color: var(--ink-soft);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.watermark-studio .watermark-logo-drop:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  background: var(--glass-strong);
+}
+
+.watermark-studio .watermark-logo-drop:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.watermark-studio .watermark-logo-drop svg {
+  flex: none;
+  color: var(--accent-strong);
+}
+
+.watermark-studio .watermark-logo-drop-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-inline-size: 0;
+}
+
+.watermark-studio .watermark-logo-drop-title {
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.watermark-studio .watermark-logo-drop-hint {
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.watermark-studio .watermark-logo-card {
+  gap: 0.65rem;
+}
+
+.watermark-studio .watermark-logo-remove {
+  flex: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.watermark-studio .watermark-inline-error,
+.watermark-studio .watermark-file-error,
+.watermark-studio .watermark-action-error {
+  margin: 0;
+  color: var(--danger, #b3261e);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.watermark-studio .watermark-file-error,
+.watermark-studio .watermark-action-error {
+  color: inherit;
+}
+
+.watermark-studio .watermark-download {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watermark-studio .watermark-pos,
+  .watermark-studio .watermark-logo-drop,
+  .watermark-studio .btn {
+    transition: none;
+  }
+
+  .watermark-studio .btn:hover {
+    transform: none;
+  }
+}

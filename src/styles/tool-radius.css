@@ -1,0 +1,109 @@
+/* CSS Border Radius Generator */
+
+.radius-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-inline-size: 0;
+}
+
+.radius-link-check {
+  align-items: center;
+  min-block-size: 2.8rem;
+}
+
+.radius-link-check svg {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.radius-corners {
+  min-inline-size: 0;
+}
+
+.radius-corners + .radius-corners {
+  margin-block-start: 0.85rem;
+}
+
+.radius-corner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  min-inline-size: 0;
+}
+
+.radius-reset {
+  align-self: flex-start;
+  min-block-size: 2.75rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.radius-preview {
+  display: grid;
+  place-items: center;
+  min-block-size: 13rem;
+  padding: clamp(1.4rem, 5vw, 2.8rem);
+  border: 1px solid var(--line-soft);
+  border-radius: 1.15rem;
+  background: var(--glass);
+  overflow: hidden;
+}
+
+.radius-preview-shape {
+  inline-size: min(100%, 13rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(135deg, #e76f51, #2a9d8f);
+}
+
+.radius-css-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.radius-css {
+  margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.radius-copy {
+  align-self: flex-start;
+  min-block-size: 2.8rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.radius-copy.is-copied,
+.radius-copy.is-copied:hover:not(:disabled) {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+@media (min-width: 560px) {
+  .radius-corner-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radius-copy {
+    transition: none;
+  }
+}

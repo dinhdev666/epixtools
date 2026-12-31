@@ -35,6 +35,26 @@ Live site: [epixtools.com](https://epixtools.com)
 | **Rotate & Flip Image** | Rotates JPG/PNG/WebP images by 0°, 90°, 180°, or 270°, flips horizontally/vertically, chooses output format and quality, and downloads a real re-encoded file. |
 | **Image Color Palette Extractor** | Extracts 2–8 dominant colors from an image with deterministic median-cut sampling and returns HEX, RGB, HSL, share, and copyable CSS variables. |
 | **CSS Gradient Generator** | Builds linear, radial, and conic gradients with 2–6 editable stops, custom color pickers, angle/position controls, presets, live preview, and copyable CSS. |
+| **Regex Tester** | Tests JavaScript regular expressions locally with flags, highlighted matches, capture groups, and bounded input. |
+| **URL Parser** | Breaks a URL into protocol, host, port, path, hash, and editable query parameters, then rebuilds the final URL. |
+| **Slug Generator** | Turns Unicode text, including Vietnamese diacritics, into clean URL slugs with separator and length options. |
+| **Line Tools** | Sorts, deduplicates, trims, removes blank lines, reverses, and numbers text lines locally. |
+| **HTML Entity Encoder & Decoder** | Encodes and decodes common HTML entities and numeric character references. |
+| **Number Base Converter** | Converts arbitrary-precision integers between binary, octal, decimal, hexadecimal, and bases 2–36. |
+| **Cron Expression Explainer** | Validates five-field cron expressions, explains each field, and previews the next run times. |
+| **HMAC Generator** | Computes HMAC-SHA-256/384/512 over local text or files with Web Crypto and hex/Base64 output. |
+| **CSS Box Shadow Generator** | Builds multi-layer CSS box shadows with live preview and copyable declarations. |
+| **CSS Border Radius Generator** | Builds rounded-corner CSS with live preview, linked or per-corner controls, and copyable declarations. |
+| **Color Scheme Generator** | Generates complementary, analogous, triadic, split-complementary, and monochromatic palettes from a base color. |
+| **Color Blindness Simulator** | Simulates protanopia, deuteranopia, tritanopia, and achromatopsia for chosen colors. |
+| **Image Watermark** | Adds text or logo watermarks to JPG/PNG/WebP images locally with position, opacity, and size controls. |
+| **Blur or Pixelate Image** | Selects a rectangular region and blurs or pixelates it locally for privacy before export. |
+| **Image Collage Maker** | Combines 2–9 images into a configurable grid collage and exports PNG or JPEG. |
+| **Image to PDF** | Converts multiple images into a real multi-page PDF with A4/Letter page sizes and margins. |
+| **Barcode Generator** | Generates Code 128 and EAN-13 barcodes as downloadable SVG or PNG. |
+| **SVG to PNG Converter** | Sanitizes pasted or uploaded SVG locally and rasterizes it to a PNG at a chosen width. |
+| **Date Difference Calculator** | Calculates day/week/month/year differences, business days, and date shifts with strict calendar math. |
+| **Loan Calculator** | Estimates loan payments, total interest, amortization, and compound-interest projections locally. |
 | **MD5 Hash Generator** | Text and local-file MD5 checksums with incremental file reading and copy feedback. |
 | **Screen DPI Checker** | Browser-reported pixel ratio/resolution plus optional bank-card or diagonal PPI estimation. |
 | **YouTube Thumbnail Downloader** | Extracts a video ID from most public YouTube URL forms, probes public `i.ytimg.com` thumbnails, and downloads the best available size as JPG. No video or audio download. |
@@ -101,7 +121,7 @@ src/
   components/
     astro/      shared static components (Breadcrumbs, SiteFooter)
     pages/      HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/      hydrated islands: header/search, language/theme controls, always-on analytics notice, tool directory and thirty studios
+    react/      hydrated islands: header/search, language/theme controls, always-on analytics notice, tool directory and fifty studios
     tools/      shared how-to, tips, FAQ, privacy and related-tools sections, plus the tool icon map
     ui/         brand mark, decorative art, custom color/date-time pickers and select control
   config/       site constants and resolved build-time analytics settings
@@ -132,7 +152,7 @@ The site deploys to GitHub Pages with a custom domain.
 
 ## Privacy
 
-All thirty tools run in the browser. QR content, images, camera frames, text, URLs, CSV/JSON data, JWT tokens, dates, unit values, generated palettes and gradients, generated passwords, UUIDs, timestamps, SHA hashes, text-diff inputs, JSON, EXIF/GPS fields, colors, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Its rights notice appears beside the thumbnail results: download only thumbnails you own or have permission to use; EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
+All fifty tools run in the browser. QR content, images, camera frames, text, URLs, CSV/JSON data, JWT tokens, dates, unit values, generated palettes and gradients, generated passwords, UUIDs, timestamps, SHA hashes, text-diff inputs, JSON, EXIF/GPS fields, colors, and files are never sent to EpixTools. The thumbnail tool requests public images directly from YouTube's image CDN. Its rights notice appears beside the thumbnail results: download only thumbnails you own or have permission to use; EpixTools is not affiliated with YouTube. See [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Contributing
 

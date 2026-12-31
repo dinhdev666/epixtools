@@ -1,0 +1,96 @@
+/* URL Parser */
+
+.urlparse-studio .urlparse-input,
+.urlparse-studio .urlparse-output,
+.urlparse-studio .urlparse-param input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+}
+
+.urlparse-studio .urlparse-hint {
+  margin-block-start: 0.45rem;
+}
+
+.urlparse-meta .kit-meta-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  unicode-bidi: isolate;
+}
+
+.urlparse-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.urlparse-params {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.urlparse-param {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.urlparse-param input {
+  min-inline-size: 0;
+  padding-block: 0.55rem;
+}
+
+.urlparse-param .urlparse-remove {
+  display: grid;
+  place-items: center;
+  inline-size: 2.8rem;
+  min-block-size: 2.8rem;
+  padding: 0;
+  flex: none;
+}
+
+.urlparse-section .urlparse-add {
+  align-self: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.urlparse-studio .urlparse-output {
+  min-block-size: 6rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.urlparse-studio button:focus-visible,
+.urlparse-studio input:focus-visible,
+.urlparse-studio textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 559px) {
+  .urlparse-param {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .urlparse-param-value {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .urlparse-param .urlparse-remove {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .urlparse-studio * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
