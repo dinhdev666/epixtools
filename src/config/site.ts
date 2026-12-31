@@ -1,5 +1,4 @@
 export const SITE_URL = 'https://epixtools.com';
-export const OWNER_NAME = 'Phạm Văn Định';
 
 /**
  * Public contact address shown on Contact, About, Privacy and Terms.

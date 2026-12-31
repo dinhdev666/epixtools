@@ -47,33 +47,61 @@ test.describe('Home, localization and appearance', () => {
         scripts.flatMap((script) => JSON.parse(script.textContent ?? '[]') as Array<{ '@type'?: string }>),
       );
     expect(structured.map((item) => item['@type'])).toEqual(['WebSite', 'Organization']);
+    expect(JSON.stringify(structured)).not.toContain('Phạm Văn Định');
     expect(await page.content()).not.toMatch(/github\.com|GitHub Pages/i);
 
     const heading = page.locator('h1');
-    await expect(heading).toContainText('Small tools.');
-    await expect(heading).toContainText('Zero uploads.');
-    await expect(page.locator('.hero-description')).toContainText('no installs, no account');
+    await expect(heading).toContainText('Everything you need.');
+    await expect(heading).toContainText('Nothing you upload.');
+    await expect(page.locator('.hero-description')).toContainText('ready in one tab');
+    const heroSearch = page.locator('.hero-search');
+    await expect(heroSearch).toHaveAttribute('role', 'search');
+    await expect(heroSearch).toHaveAttribute('action', '/tools/');
+    await expect(heroSearch.locator('input[name="q"]')).toBeVisible();
+    await expect(heroSearch.locator('.hero-search-submit')).toContainText('Search tools');
     await expect(page.locator('.hero-actions .btn-primary')).toHaveAttribute('href', '/tools/');
-    await expect(page.locator('.hero-actions .btn-primary')).toContainText('Explore the tools');
+    await expect(page.locator('.hero-actions .btn-primary')).toContainText('Explore all tools');
     await expect(page.locator('.hero-actions .btn-secondary')).toHaveAttribute('href', '#privacy');
     await expect(page.locator('.hero-actions .btn-secondary')).toContainText('See how privacy works');
-    await expect(page.locator('.hero-visual .hero-browser')).toBeVisible();
-    await expect(page.locator('.hero-visual .hero-shield svg')).toBeVisible();
+    await expect(page.locator('.hero-visual .hero-deck')).toBeVisible();
+    await expect(page.locator('.hero-deck .hero-tool')).toHaveCount(6);
+    await expect(page.locator('.hero-deck .hero-tool').first()).toContainText('QR Code Generator');
+    await expect(page.locator('.hero-deck .hero-tool').first()).toHaveAttribute('href', '/tools/qr-code/');
     await expect(page.locator('.hero-visual .hero-float')).toHaveCount(3);
     await expect(page.locator('.hero-proof')).toContainText('100% free');
     await expect(page.locator('.hero-proof')).toContainText('Runs on your device');
     await expect(page.locator('.hero-proof')).toContainText('30 languages');
 
-    // The home page explains the product as a whole, without featuring individual tools.
+    // The home page showcases the toolbox, but stays free of tool-specific disclaimers.
     const main = page.locator('main');
     await expect(
       main.locator(
         '.tool-card, .new-tool-card, .tools-grid, .home-new-grid, .home-more-grid, .deck-card, .qr-card, .thumb-card, .image-card',
       ),
     ).toHaveCount(0);
-    await expect(main.locator('a[href^="/tools/"]:not([href="/tools/"])')).toHaveCount(0);
-    await expect(main).not.toContainText(
-      /YouTube|thumbnail|QR code|QR preview|favicon|Base64|MD5|DPI|compress|crop|resize/i,
+    await expect(main).not.toContainText(/YouTube|thumbnail/i);
+
+    const stats = page.locator('.stats-band .stat');
+    await expect(stats).toHaveCount(4);
+    await expect(stats.nth(0)).toContainText('30');
+    await expect(stats.nth(0)).toContainText('free browser tools');
+    await expect(stats.nth(1)).toContainText('30');
+    await expect(stats.nth(1)).toContainText('languages supported');
+    await expect(stats.nth(2)).toContainText('0 bytes');
+    await expect(stats.nth(2)).toContainText('uploaded to EpixTools');
+    await expect(stats.nth(3)).toContainText('Free');
+
+    const categories = page.locator('#categories');
+    await expect(categories.getByRole('heading', { name: 'Start with what you need.' })).toBeVisible();
+    await expect(categories.locator('.category-card')).toHaveCount(5);
+    await expect(categories.locator('.category-card').first()).toContainText('Generators');
+    await expect(categories.locator('.category-card').first()).toHaveAttribute(
+      'href',
+      '/tools/?category=generators',
+    );
+    await expect(categories.locator('.category-card').nth(1)).toHaveAttribute(
+      'href',
+      '/tools/?category=images',
     );
 
     const privacy = page.locator('#privacy');
@@ -88,9 +116,7 @@ test.describe('Home, localization and appearance', () => {
     await expect(privacy.locator('.flow-block')).toContainText('No upload to EpixTools');
     await expect(privacy.locator('.zero-value')).toHaveText('0 bytes');
 
-    await expect(page.locator('#free-title')).toHaveText('No servers to pay for. No reason to charge you.');
-    await expect(page.locator('.free-panel')).toContainText('Free to use · No account');
-    await expect(page.locator('.free-actions .text-link')).toHaveAttribute('href', '/about/');
+    await expect(page.locator('.free-panel')).toHaveCount(0);
 
     const steps = page.locator('.steps-panel .step');
     await expect(steps).toHaveCount(3);
@@ -127,7 +153,8 @@ test.describe('Home, localization and appearance', () => {
 
     const footer = page.locator('footer.site-footer');
     await footer.scrollIntoViewIfNeeded();
-    await expect(footer).toContainText('© 2026 EpixTools. Built by Phạm Văn Định.');
+    await expect(footer).toContainText('© 2026 EpixTools. All rights reserved.');
+    await expect(footer).not.toContainText('Phạm Văn Định');
     await expect(footer).toContainText('Private by design. Tools run in your browser.');
     await expect(footer).not.toContainText(
       /YouTube|thumbnail|affiliat|copyright|permission/i,

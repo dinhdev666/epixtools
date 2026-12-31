@@ -90,10 +90,13 @@ test.describe('About, Privacy, Terms and Contact', () => {
     page,
   }) => {
     await page.goto('/about/');
+    await expect(page.locator('main h1')).toHaveText('Simple tools. Private by default.');
     await expect(page.locator('.info-document')).toContainText('Why EpixTools exists');
     await expect(page.locator('.info-document')).toContainText('Local processing first');
     await expect(page.locator('.info-document')).toContainText('Clear about limits');
     await expect(page.locator('.info-document')).toContainText('Useful in your language');
+    await expect(page.locator('.info-document')).not.toContainText('Phạm Văn Định');
+    await expect(page.locator('.info-document')).not.toContainText(/YouTube|Vietnam/i);
     await expect(page.locator('.about-principle')).toHaveCount(3);
     const donate = page.locator('.info-side-card').filter({ hasText: 'Support EpixTools' }).locator('a.btn');
     await expect(donate).toHaveAttribute('href', DONATE_URL);
@@ -106,20 +109,20 @@ test.describe('About, Privacy, Terms and Contact', () => {
     );
   });
 
-  test('Privacy Policy covers local processing, storage keys, always-on analytics, YouTube requests, donations and contact', async ({
+  test('Privacy Policy covers generic local processing, storage keys, always-on analytics, third-party requests, rights and contact', async ({
     page,
   }) => {
     await page.goto('/privacy/');
     const document = page.locator('.info-legal');
-    await expect(document.locator('.info-date')).toHaveText('Last updated: December 25, 2026');
+    await expect(document.locator('.info-date')).toHaveText('Last updated: December 31, 2026');
     await expect(document.locator('.info-section')).toHaveCount(9);
     for (const heading of [
-      'What stays on your device',
+      'Scope and local processing',
       'What is stored in your browser',
-      'When the network is used',
+      'Network requests and third-party content',
       'Google Analytics',
       'Donations and external links',
-      'What we do not do',
+      'Your privacy rights',
       'Children’s privacy',
       'Changes to this policy',
       'Privacy questions',
@@ -139,32 +142,38 @@ test.describe('About, Privacy, Terms and Contact', () => {
     await expect(document).toContainText('_ga and _ga_*');
     await expect(document).not.toContainText('granted or denied');
     await expect(document).toContainText('If you do not agree to this use, please do not use EpixTools');
-    await expect(document).toContainText('outside Vietnam');
+    await expect(document).toContainText('United States and other countries');
+    await expect(document).toContainText('GDPR');
     await expect(document).not.toContainText('no analytics or tracking scripts');
-    await expect(document).toContainText('i.ytimg.com');
-    await expect(document).toContainText('Buy Me a Coffee or Patreon');
+    await expect(document).toContainText('third-party service');
+    await expect(document).not.toContainText(/YouTube|i\.ytimg\.com|Buy Me a Coffee|Patreon|Vietnam/i);
+    await expect(document).not.toContainText('Phạm Văn Định');
     await expect(document).toContainText(CONTACT_EMAIL);
     await expect(document.locator(`a[href="mailto:${CONTACT_EMAIL}"]`)).toBeVisible();
     await expect(document.locator('a[href="/contact/"]')).toBeVisible();
   });
 
-  test('Terms of Use covers acceptable use, rights, third parties, warranty, liability, donations and Vietnam law', async ({
+  test('Terms of Use covers acceptable use, rights, third parties, disclaimer, liability, donations and generic governing law', async ({
     page,
   }) => {
     await page.goto('/terms/');
     const document = page.locator('.info-legal');
-    await expect(document.locator('.info-date')).toHaveText('Last updated: December 25, 2026');
+    await expect(document.locator('.info-date')).toHaveText('Last updated: December 31, 2026');
     await expect(document.locator('.info-section')).toHaveCount(10);
     await expect(document).toContainText('Acceptable use');
     await expect(document).toContainText('Your content and our site');
     await expect(document).toContainText(
-      'Google Tag Manager and Google Analytics are third-party services that load automatically',
+      'EpixTools uses Google Tag Manager and Google Analytics, which load automatically',
     );
     await expect(document).toContainText('MIT License');
     await expect(document).toContainText('No warranty');
     await expect(document).toContainText('Limitation of liability');
     await expect(document).toContainText('voluntary');
-    await expect(document).toContainText('laws of Vietnam');
+    await expect(document).toContainText('jurisdiction where the EpixTools operator is established');
+    await expect(document).toContainText('United States');
+    await expect(document).toContainText('European Economic Area');
+    await expect(document).not.toContainText(/laws of Vietnam|YouTube|i\.ytimg\.com|Buy Me a Coffee|Patreon/i);
+    await expect(document).not.toContainText('Phạm Văn Định');
     await expect(document).toContainText(CONTACT_EMAIL);
     await expect(document.locator(`a[href="mailto:${CONTACT_EMAIL}"]`)).toBeVisible();
   });
@@ -172,12 +181,14 @@ test.describe('About, Privacy, Terms and Contact', () => {
   test('Contact provides a working mailto card and privacy guidance', async ({ page }) => {
     await page.goto('/contact/');
     const document = page.locator('.info-document');
+    await expect(page.locator('main h1')).toHaveText('Questions, feedback, or a broken tool?');
     await expect(document).toContainText('Email');
     await expect(document).toContainText('What to expect');
+    await expect(document).not.toContainText('Phạm Văn Định');
     const card = page.locator('.contact-email-card');
     await expect(card).toHaveAttribute('href', `mailto:${CONTACT_EMAIL}`);
     await expect(card).toHaveAccessibleName(`Send email to ${CONTACT_EMAIL}`);
-    await expect(page.locator('.info-side-card')).toContainText('Do not include passwords or private keys.');
+    await expect(page.locator('.info-side-card')).toContainText('Do not include passwords, private keys, or sensitive personal data.');
     await expect(page.locator('.info-side-card a.btn')).toHaveAttribute('href', '/privacy/');
   });
 

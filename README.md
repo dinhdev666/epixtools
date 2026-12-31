@@ -1,6 +1,6 @@
 # EpixTools
 
-Small tools. Zero uploads. Free online utilities that run entirely in your browser.
+Everything you need. Nothing you upload. Free online utilities that run entirely in your browser.
 
 Live site: [epixtools.com](https://epixtools.com)
 

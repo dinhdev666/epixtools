@@ -15,6 +15,14 @@ async function waitForSearchHydration(page: Page): Promise<void> {
   });
 }
 
+async function pickTag(page: Page, label: string): Promise<void> {
+  await page.locator('.tag-panel-toggle').click();
+  const panel = page.locator('.tag-panel');
+  await expect(panel).toBeVisible();
+  await panel.locator('.tag-panel-input').fill(label);
+  await panel.locator('.tag-option').filter({ hasText: label }).first().click();
+}
+
 test.describe('Quick search and tool discovery', () => {
   test('header quick search opens from Ctrl+K, loads suggestions, ranks typos and navigates with Enter', async ({
     page,
@@ -198,7 +206,10 @@ test.describe('Quick search and tool discovery', () => {
     ]);
     await expect(page).toHaveURL(/\/tools\/\?category=images$/);
 
-    await page.locator('.tag-filter').filter({ hasText: /^Crop$/ }).click();
+    await pickTag(page, 'Crop');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.tag-panel')).toHaveCount(0);
+    await expect(page.locator('.tag-panel-toggle')).toBeFocused();
     await expect(page.locator('.directory-card')).toHaveCount(1);
     await expect(page.locator('.directory-card .directory-title')).toHaveText('Image Cropper');
     await expect(page).toHaveURL(/\/tools\/\?category=images&tags=crop$/);
@@ -207,6 +218,7 @@ test.describe('Quick search and tool discovery', () => {
     await gotoDirectory(page, '/tools/?category=images&tags=image%2Cresize');
     await expect(page.locator('.directory-card')).toHaveCount(1);
     await expect(page.locator('.directory-card .directory-title')).toHaveText('Image Resizer');
+    await expect(page.locator('.tag-filter[aria-pressed="true"]')).toHaveCount(2);
     await expect(input(page)).toHaveValue('');
 
     await page.locator('.directory-clear').click();
@@ -256,13 +268,52 @@ test.describe('Quick search and tool discovery', () => {
       vi['tool.dpi.name'],
     );
     await page.locator('.directory-clear').first().click();
-    await page.locator('.tag-filter').filter({ hasText: vi['tag.checksum'] }).click();
+    await pickTag(page, vi['tag.checksum']);
+    await page.keyboard.press('Escape');
     await expect(page.locator('.directory-card')).toHaveCount(2);
     await expect(page.locator('.directory-card .directory-title')).toHaveText([
       vi['tool.md5.name'],
       vi['tool.sha.name'],
     ]);
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('tag filter keeps a compact quick row and opens a searchable, paginated tag panel', async ({
+    page,
+  }) => {
+    await gotoDirectory(page, '/tools/');
+    const quickTags = page.locator('.directory-tag-row .tag-filter');
+    await expect(quickTags).toHaveCount(8);
+    const toggle = page.locator('.tag-panel-toggle');
+    await expect(toggle).toContainText('All tags (89)');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const panel = page.locator('.tag-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('.tag-panel-input')).toBeFocused();
+    await expect(panel.locator('.tag-option')).toHaveCount(48);
+    await panel.locator('.tag-panel-more').click();
+    await expect(panel.locator('.tag-option')).toHaveCount(89);
+
+    await panel.locator('.tag-panel-input').fill('zzzz-no-tag');
+    await expect(panel.locator('.tag-option')).toHaveCount(0);
+    await expect(panel.locator('.tag-panel-empty')).toHaveText('No tags match that search.');
+
+    await panel.locator('.tag-panel-input').fill('Crop');
+    await expect(panel.locator('.tag-option')).toHaveCount(1);
+    await panel.locator('.tag-option').click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('.directory-card')).toHaveCount(1);
+    await expect(page.locator('.directory-card .directory-title')).toHaveText('Image Cropper');
+    await expect(page.locator('.tag-filter[aria-pressed="true"]')).toHaveText('Crop');
+
+    await toggle.click();
+    await page.locator('main').click({ position: { x: 5, y: 5 } });
+    await expect(panel).toHaveCount(0);
   });
 
   test('localized static index is valid JSON with no repository or hosting references', async ({ request }) => {
