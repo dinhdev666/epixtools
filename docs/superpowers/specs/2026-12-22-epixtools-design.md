@@ -20,7 +20,7 @@ EpixTools is a free, multilingual utility site at `epixtools.com`, hosted as sta
 - Thirty UI languages, including right-to-left Arabic, Urdu, Western Punjabi, and Persian.
 - TypeScript throughout, pnpm only, Tailwind CSS for styling.
 - Complete tool flows that run in the browser and produce real downloadable files.
-- MIT license, contributor guide with Conventional Commits, project agent guide, CI commit validation, and Pages deployment workflow.
+- PolyForm Noncommercial License 1.0.0, contributor guide with Conventional Commits, project agent guide, CI commit validation, and Pages deployment workflow.
 
 ## Non-goals (this release)
 
@@ -65,7 +65,7 @@ Typography is self-hosted Inter Variable for Latin text, with carefully chosen s
 1. **Hero:** "Small tools. Zero uploads." with a short offer paragraph, two actions, trust points, and an "instrument tray" composition containing a real, scannable QR code for `https://epixtools.com`, a compression preview, and a thumbnail preview. Decorative previews are marked as examples.
 2. **Toolbox:** bento of the three real tools with individual miniature visuals and direct links.
 3. **Privacy:** plain explanation of where files go, including the YouTube exception; a visual "Your file → Your browser → Your download" flow and "0 bytes uploaded to EpixTools servers".
-4. **Why free:** static hosting and local processing mean no compute bill to pass on; open source under MIT.
+4. **Why free:** static hosting and local processing mean no compute bill to pass on; source-available under the PolyForm Noncommercial License 1.0.0.
 5. **How it works:** pick a tool, work in the browser, save the result.
 6. **Languages:** the 30 native language names as working links.
 7. **FAQ:** factual answers about cost, accounts, uploads, devices, and thumbnail rights.
@@ -73,7 +73,7 @@ Typography is self-hosted Inter Variable for Latin text, with carefully chosen s
 
 ### Header and footer
 
-Sticky blurred header with the EpixTools mark, direct tool navigation, a three-way appearance control (light/system/dark), and a searchable language menu. Mobile folds navigation into a frosted sheet while keeping appearance and language reachable. Footer repeats the tool links, project links, author credit, MIT license, and YouTube disclaimer.
+Sticky blurred header with the EpixTools mark, direct tool navigation, a three-way appearance control (light/system/dark), and a searchable language menu. Mobile folds navigation into a frosted sheet while keeping appearance and language reachable. Footer repeats the tool links, project links, author credit, PolyForm Noncommercial License 1.0.0, and YouTube disclaimer.
 
 ### Shared tool page
 

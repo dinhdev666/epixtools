@@ -1,5 +1,5 @@
 import { CalendarClock, Check, CircleAlert, Copy, Info, ListChecks } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator, type TranslationVars } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
@@ -19,6 +19,9 @@ const COPY_RESET_MS = 2000;
 const RUN_COUNT = 5;
 const WEEKDAY_ANCHOR = Date.UTC(2024, 0, 7); // Sunday
 const DAY_MS = 86_400_000;
+const subscribeNoop = () => () => {};
+const getClientHydration = () => true;
+const getServerHydration = () => false;
 
 const FIELD_LABEL_KEYS: Record<CronFieldName, StudioKey> = {
   minute: 'cron.fieldMinute',
@@ -129,6 +132,7 @@ export default function CronStudio({ locale, messages }: CronStudioProps) {
   const [expression, setExpression] = useState('*/15 9-17 * * 1-5');
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeNoop, getClientHydration, getServerHydration);
 
   useEffect(() => {
     return () => {
@@ -137,18 +141,19 @@ export default function CronStudio({ locale, messages }: CronStudioProps) {
     };
   }, []);
 
+
   const outcome = useMemo<CronOutcome>(() => {
     try {
       const schedule = parseCron(expression);
       return {
         schedule,
-        runs: nextRuns(schedule, { from: new Date(), count: RUN_COUNT }),
+        runs: hydrated ? nextRuns(schedule, { from: new Date(), count: RUN_COUNT }) : [],
         error: null,
       };
     } catch (caught) {
       return { schedule: null, runs: [], error: cronErrorKey(caught) };
     }
-  }, [expression]);
+  }, [expression, hydrated]);
 
   function resetCopyFeedback() {
     copySeqRef.current += 1;
@@ -304,9 +309,9 @@ export default function CronStudio({ locale, messages }: CronStudioProps) {
                       </li>
                     ))}
                   </ol>
-                ) : (
+                ) : hydrated ? (
                   <p className="cron-no-runs">{t('cron.noRuns')}</p>
-                )}
+                ) : null}
                 <p className="field-hint kit-hint">{t('cron.localTimeNote')}</p>
               </section>
             </>

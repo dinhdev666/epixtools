@@ -101,7 +101,14 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   }, [tagOptions]);
 
   useEffect(() => {
-    if (tagsOpen) tagSearchRef.current?.focus();
+    if (!tagsOpen) return;
+    const panel = tagPanelRef.current;
+    if (!panel) return;
+    tagSearchRef.current?.focus({ preventScroll: true });
+    const rect = panel.getBoundingClientRect();
+    if (rect.top < 8 || rect.bottom > window.innerHeight - 8) {
+      panel.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
   }, [tagsOpen]);
 
   useEffect(() => {

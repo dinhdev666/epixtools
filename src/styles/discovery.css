@@ -724,6 +724,7 @@
 
 .directory-filter-block {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 0.5rem;
 }
@@ -806,6 +807,8 @@
 
 .directory-tag-block {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tag-panel-toggle {
@@ -1168,17 +1171,54 @@
   line-height: 1.35;
 }
 .directory-cta {
-  margin-block-start: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 0.5rem;
+  margin-block-start: 0.95rem;
+  padding-block: 0.35rem;
+  padding-inline: 0.85rem 0.4rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--glass-inset);
+  color: var(--ink);
   font-size: 0.84rem;
+  font-weight: 590;
+  line-height: 1.3;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 .directory-cta .cta-circle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
   width: 2rem;
   height: 2rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
-.directory-card:hover .cta-circle {
+.directory-card:hover .directory-cta,
+.directory-card:focus-visible .directory-cta {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.directory-card:hover .cta-circle,
+.directory-card:focus-visible .cta-circle {
+  background: var(--button-bg);
+  color: var(--button-fg);
   transform: translateX(3px);
 }
-[dir='rtl'] .directory-card:hover .cta-circle {
+[dir='rtl'] .directory-card:hover .cta-circle,
+[dir='rtl'] .directory-card:focus-visible .cta-circle {
   transform: translateX(-3px);
 }
 
@@ -1463,6 +1503,9 @@
   .directory-controls {
     padding: 0.9rem;
   }
+  .tag-panel {
+    padding: 0.8rem;
+  }
   .info-title {
     font-size: clamp(2rem, 10vw, 2.8rem);
   }
@@ -1472,6 +1515,28 @@
   .info-actions .text-link {
     justify-content: center;
     width: 100%;
+  }
+}
+
+/* Narrow screens: keep the tag picker in flow so it never hangs off the viewport or covers results. */
+@media (max-width: 640px) {
+  .tag-panel {
+    box-sizing: border-box;
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-block-start: 0.55rem;
+    transform-origin: top center;
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 14px 30px -22px rgba(10, 42, 32, 0.32);
+  }
+  [dir='rtl'] .tag-panel {
+    transform-origin: top center;
+  }
+  .tag-panel-list {
+    max-height: min(15rem, 38vh);
   }
 }
 
