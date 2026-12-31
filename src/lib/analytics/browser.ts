@@ -1,5 +1,5 @@
 import { normalizeGtmContainerId } from './config';
-import { buildGtmScriptUrl, stripSearchTermFromUrl } from './gtm';
+import { buildGtmScriptUrl, sanitizeAnalyticsUrl } from './gtm';
 
 declare global {
   interface Window {
@@ -28,10 +28,14 @@ export function loadGoogleTagManager(
   if (doc.querySelector(GTM_SCRIPT_SELECTOR)) return true;
 
   // Never expose free-text directory searches to Google through page_location.
-  const sanitizedUrl = stripSearchTermFromUrl(win.location.href);
-  if (sanitizedUrl) {
+  const sanitized = sanitizeAnalyticsUrl(win.location.href);
+  if (!sanitized.ok) {
+    onSettled?.('failed');
+    return false;
+  }
+  if (sanitized.changed) {
     try {
-      win.history.replaceState(win.history.state, '', sanitizedUrl);
+      win.history.replaceState(win.history.state, '', sanitized.href);
     } catch {
       onSettled?.('failed');
       return false;

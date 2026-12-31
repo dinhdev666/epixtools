@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   REGEX_FLAGS,
   REGEX_MAX_MATCHES,
+  REGEX_MAX_OUTPUT,
   REGEX_MAX_PATTERN,
+  REGEX_MAX_REPLACEMENT,
   REGEX_MAX_TEXT,
   RegexError,
   compileRegex,
   findMatches,
   highlightMatches,
   normalizeFlags,
+  replaceMatches,
 } from '@/lib/regex/regex';
 
 function codeOf(action: () => unknown): string | null {
@@ -146,5 +149,113 @@ describe('highlightMatches', () => {
   it('keeps text intact when a match spans the whole input', () => {
     const matches = findMatches('.*', 'gs', 'a\nb');
     expect(highlightMatches('a\nb', matches)).toEqual([{ text: 'a\nb', matched: true }]);
+  });
+});
+
+describe('replaceMatches', () => {
+  it('replaces first match without g and every match with g, reporting replacement count', () => {
+    expect(replaceMatches('a', '', 'aaa', 'b')).toEqual({ output: 'baa', replacementCount: 1 });
+    expect(replaceMatches('a', 'g', 'aaa', 'b')).toEqual({ output: 'bbb', replacementCount: 3 });
+    expect(replaceMatches('z', 'g', 'abc', 'x')).toEqual({ output: 'abc', replacementCount: 0 });
+    expect(replaceMatches('a', 'g', '', 'x')).toEqual({ output: '', replacementCount: 0 });
+    expect(replaceMatches('(\\w+)=(\\w+)', 'g', 'a=1 b=2', '$2:$1')).toEqual({
+      output: '1:a 2:b',
+      replacementCount: 2,
+    });
+  });
+
+  it('matches native JavaScript replacement token semantics', () => {
+    const cases: readonly [string, string, string, string][] = [
+      ['b', 'g', 'abc', '[$&]'],
+      ['b', 'g', 'abc', "[$&|$$|$`|$']"],
+      ['(a)(x)?', 'g', 'ab', '[$1][$2]'],
+      ['(a)', '', 'a', '$2'],
+      ['(a)', '', 'a', '$12'],
+      ['(a)(b)', '', 'ab', '$12'],
+      ['(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)(l)', '', 'abcdefghijkl', '$12-$1-$10-$99'],
+      ['(a)', '', 'a', '$0'],
+      ['(a)', '', 'a', '$x'],
+      ['(a)', '', 'a', '$'],
+      ['(a)', 'g', 'aaa', '$$1'],
+      ['(?<x>a)', '', 'a', '[$<x>][$<y>]'],
+      ['a', '', 'a', '[$<x>]'],
+      ['(?<x>a)', '', 'a', '$<x'],
+      ['a*', 'g', 'ba', 'X'],
+      ['(?:)', 'gu', '😀a', '-'],
+    ];
+    for (const [pattern, flags, text, replacement] of cases) {
+      const expected = text.replace(compileRegex(pattern, flags), replacement);
+      expect(replaceMatches(pattern, flags, text, replacement).output).toBe(expected);
+    }
+  });
+
+  it('handles zero-length matches without looping and counts them', () => {
+    expect(replaceMatches('a*', 'g', 'ba', 'X')).toEqual({
+      output: 'XbXX',
+      replacementCount: 3,
+    });
+    expect(replaceMatches('a*', 'g', '', 'X')).toEqual({
+      output: 'X',
+      replacementCount: 1,
+    });
+    expect(replaceMatches('(?:)', 'gu', '😀a', '-')).toEqual({
+      output: '-😀-a-',
+      replacementCount: 3,
+    });
+    expect(replaceMatches('(?:)', 'g', '😀a', '-')).toEqual({
+      output: '😀a'.replace(/(?:)/g, '-'),
+      replacementCount: 4,
+    });
+  });
+
+  it('bounds replacement size, text size, output size, and match count', () => {
+    expect(
+      codeOf(() =>
+        replaceMatches('a', 'g', 'abc', 'x'.repeat(REGEX_MAX_REPLACEMENT + 1)),
+      ),
+    ).toBe('replacement-too-large');
+    expect(
+      codeOf(() =>
+        replaceMatches('a', 'g', 'a'.repeat(REGEX_MAX_TEXT + 1), 'x'),
+      ),
+    ).toBe('text-too-large');
+    expect(
+      codeOf(() =>
+        replaceMatches('a', 'g', 'a'.repeat(REGEX_MAX_MATCHES + 1), ''),
+      ),
+    ).toBe('too-many-matches');
+    expect(replaceMatches('a', 'g', 'a'.repeat(REGEX_MAX_MATCHES), '')).toEqual({
+      output: '',
+      replacementCount: REGEX_MAX_MATCHES,
+    });
+
+    const exactMatches = REGEX_MAX_OUTPUT / 100;
+    const exact = replaceMatches(
+      'a',
+      'g',
+      'a'.repeat(exactMatches),
+      'x'.repeat(100),
+    );
+    expect(exact.output).toHaveLength(REGEX_MAX_OUTPUT);
+    expect(exact.replacementCount).toBe(exactMatches);
+    expect(
+      codeOf(() =>
+        replaceMatches('a', 'g', 'a'.repeat(exactMatches + 1), 'x'.repeat(100)),
+      ),
+    ).toBe('output-too-large');
+    expect(
+      codeOf(() =>
+        replaceMatches('a', 'g', 'a'.repeat(3_000), 'x'.repeat(100)),
+      ),
+    ).toBe('output-too-large');
+    expect(
+      codeOf(() => replaceMatches('a', 'g', 'a'.repeat(50_000), "$'")),
+    ).toBe('output-too-large');
+  });
+
+  it('validates patterns and flags through compileRegex', () => {
+    expect(codeOf(() => replaceMatches('', 'g', 'abc', 'x'))).toBe('empty-pattern');
+    expect(codeOf(() => replaceMatches('(', 'g', 'abc', 'x'))).toBe('invalid-pattern');
+    expect(codeOf(() => replaceMatches('a', 'y', 'abc', 'x'))).toBe('invalid-flags');
   });
 });

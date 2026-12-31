@@ -1,0 +1,200 @@
+/* Markdown Editor studio. Builds on the shared .kit-* shell in tool-kit.css. */
+
+.markdown-studio .markdown-input {
+  min-block-size: 16rem;
+}
+
+.markdown-studio .markdown-count {
+  margin-block-start: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown-remote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.markdown-remote-check {
+  align-self: flex-start;
+  inline-size: 100%;
+}
+
+.markdown-remote-hint {
+  margin: 0;
+}
+
+.markdown-tabs {
+  inline-size: 100%;
+}
+
+.markdown-preview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.markdown-preview {
+  min-inline-size: 0;
+  max-block-size: 30rem;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.markdown-preview > :first-child {
+  margin-block-start: 0;
+}
+
+.markdown-preview > :last-child {
+  margin-block-end: 0;
+}
+
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+  margin: 1.25em 0 0.5em;
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.markdown-preview h1 {
+  font-size: 1.55em;
+}
+
+.markdown-preview h2 {
+  font-size: 1.32em;
+}
+
+.markdown-preview h3 {
+  font-size: 1.15em;
+}
+
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+  font-size: 1em;
+}
+
+.markdown-preview p,
+.markdown-preview ul,
+.markdown-preview ol,
+.markdown-preview blockquote,
+.markdown-preview pre,
+.markdown-preview table {
+  margin: 0 0 0.9em;
+}
+
+.markdown-preview ul,
+.markdown-preview ol {
+  padding-inline-start: 1.5em;
+}
+
+.markdown-preview li + li {
+  margin-block-start: 0.25em;
+}
+
+.markdown-preview a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.markdown-preview blockquote {
+  padding-inline-start: 0.85rem;
+  border-inline-start: 3px solid var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.markdown-preview code {
+  padding: 0.12em 0.36em;
+  border-radius: 0.35rem;
+  background: var(--glass-inset);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.markdown-preview pre {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  padding: 0.85rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.8rem;
+  background: var(--glass-inset);
+}
+
+.markdown-preview pre code {
+  padding: 0;
+  background: none;
+}
+
+.markdown-preview table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.86em;
+}
+
+.markdown-preview th,
+.markdown-preview td {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line-soft);
+  text-align: start;
+  vertical-align: top;
+}
+
+.markdown-preview img {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: 0.6rem;
+}
+
+.markdown-preview hr {
+  margin: 1.1em 0;
+  border: 0;
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.markdown-preview .markdown-image-blocked,
+.markdown-preview .markdown-link-blocked {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.45rem;
+  color: var(--muted);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.markdown-output {
+  min-block-size: 15rem;
+}
+
+.markdown-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markdown-studio * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

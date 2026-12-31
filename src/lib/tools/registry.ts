@@ -54,6 +54,9 @@ export const TOOL_IDS = [
   'svgpng',
   'datediff',
   'loan',
+  'pdf',
+  'markdown',
+  'timezone',
 ] as const;
 export type ToolRouteKey = (typeof TOOL_IDS)[number];
 
@@ -108,6 +111,9 @@ export const TOOL_SLUGS = [
   'svg-to-png',
   'date-difference-calculator',
   'loan-calculator',
+  'pdf-toolkit',
+  'markdown-editor',
+  'timezone-converter',
 ] as const;
 export type ToolSlug = (typeof TOOL_SLUGS)[number];
 
@@ -274,6 +280,9 @@ export const TOOL_ICON_NAMES = [
   'svgpng',
   'datediff',
   'loan',
+  'pdf',
+  'markdown',
+  'timezone',
 ] as const;
 export type ToolIcon = (typeof TOOL_ICON_NAMES)[number];
 
@@ -838,6 +847,39 @@ export const TOOLS = [
     category: 'display',
     tags: ['calculator', 'finance', 'convert', 'data'],
     icon: 'loan',
+    featured: false,
+    isNew: true,
+    tier: 'compact',
+  },
+  {
+    id: 'pdf',
+    slug: 'pdf-toolkit',
+    path: '/tools/pdf-toolkit/',
+    category: 'images',
+    tags: ['pdf', 'file', 'convert', 'batch', 'download'],
+    icon: 'pdf',
+    featured: false,
+    isNew: true,
+    tier: 'compact',
+  },
+  {
+    id: 'markdown',
+    slug: 'markdown-editor',
+    path: '/tools/markdown-editor/',
+    category: 'developer',
+    tags: ['text', 'convert', 'download', 'file'],
+    icon: 'markdown',
+    featured: false,
+    isNew: true,
+    tier: 'compact',
+  },
+  {
+    id: 'timezone',
+    slug: 'timezone-converter',
+    path: '/tools/timezone-converter/',
+    category: 'display',
+    tags: ['time', 'date', 'convert', 'calculator'],
+    icon: 'timezone',
     featured: false,
     isNew: true,
     tier: 'compact',

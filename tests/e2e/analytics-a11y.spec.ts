@@ -25,7 +25,10 @@ test.describe('Always-on analytics notice accessibility', () => {
     }) => {
       const google = await probeGoogle(page);
       await page.setViewportSize({ width: target.width, height: target.height });
-      await page.emulateMedia({ colorScheme: target.theme === 'dark' ? 'dark' : 'light' });
+      await page.emulateMedia({
+        colorScheme: target.theme === 'dark' ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+      });
       await page.goto(target.path);
       await expectGtmLoadedOnce(page);
       await expect(analyticsNotice(page)).toBeVisible();
@@ -33,9 +36,6 @@ test.describe('Always-on analytics notice accessibility', () => {
         'data-theme',
         target.theme === 'dark' ? 'dark' : 'light',
       );
-      // Let the entry animation finish before axe measures contrast.
-      await page.waitForTimeout(450);
-
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
         .analyze();

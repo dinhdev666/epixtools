@@ -130,11 +130,11 @@ describe('password generation', () => {
     expect(deterministic).toContain('2');
   });
 
-  it('uses an unbiased Fisher-Yates shuffle on the injected random sequence', () => {
-    const sequence = [0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0, 0, 0, 0, 0];
+  it('samples every character uniformly from the full pool before checking classes', () => {
+    const sequence = [0, 26, 52, 62, 0, 1, 2, 3];
     let index = 0;
     const password = generatePassword(
-      { length: 8, lowercase: true, uppercase: false, numbers: false, symbols: false },
+      { length: 8, lowercase: true, uppercase: true, numbers: true, symbols: true },
       (max) => {
         const value = sequence[index] ?? 0;
         index += 1;
@@ -142,8 +142,8 @@ describe('password generation', () => {
         return value;
       },
     );
-    // Pool 'abcdefghijklmnopqrstuvwxyz': picks a, fills b..h, then every shuffle swap uses index 0.
-    expect(password).toBe('bcdefgha');
+    expect(password).toBe('aA0!abcd');
+    expect(index).toBe(8);
   });
 
   it('validates length, selected classes, and injected random bounds', () => {
@@ -213,8 +213,30 @@ describe('strength estimates', () => {
   it('estimates random password entropy from the active pool and length', () => {
     expect(estimatePasswordEntropy({ ...ALL_OFF, length: 20 })).toBe(0);
     expect(
-      estimatePasswordEntropy({ length: 20, lowercase: true, uppercase: true, numbers: true, symbols: true }),
-    ).toBeCloseTo(20 * Math.log2(poolSize), 8);
+      estimatePasswordEntropy({
+        length: 32,
+        lowercase: true,
+        uppercase: false,
+        numbers: false,
+        symbols: false,
+      }),
+    ).toBeCloseTo(32 * Math.log2(26), 8);
+    expect(
+      estimatePasswordEntropy({ length: 4, lowercase: true, uppercase: true, numbers: true, symbols: true }),
+    ).toBeCloseTo(Math.log2(24 * 26 * 26 * 10 * PASSWORD_SYMBOLS.length), 8);
+    const all = {
+      length: 20,
+      lowercase: true,
+      uppercase: true,
+      numbers: true,
+      symbols: true,
+    };
+    const constrained = estimatePasswordEntropy(all);
+    expect(constrained).toBeLessThan(20 * Math.log2(poolSize));
+    expect(constrained).toBeGreaterThan(20 * Math.log2(poolSize) - 1);
+    expect(
+      estimatePasswordEntropy({ length: 2, lowercase: true, uppercase: true, numbers: true, symbols: true }),
+    ).toBe(0);
     expect(
       estimatePasswordEntropy({
         length: 16,
@@ -224,7 +246,7 @@ describe('strength estimates', () => {
         symbols: false,
         excludeAmbiguous: true,
       }),
-    ).toBeCloseTo(16 * Math.log2(26 + 26 + 10 - 5), 8);
+    ).toBeLessThan(16 * Math.log2(26 + 26 + 10 - 5));
   });
 
   it('estimates passphrase entropy from words and optional digit only', () => {

@@ -19,7 +19,7 @@ import { categoryKey, tagKey, toolMetaKey } from '@/lib/tools/catalog';
 const CATALOG = en as Record<string, string>;
 
 describe('tool registry', () => {
-  it('lists fifty tools in deliberate launch order', () => {
+  it('lists fifty-three tools in deliberate launch order', () => {
     expect([...TOOL_IDS]).toEqual([
       'qr',
       'compress',
@@ -71,6 +71,9 @@ describe('tool registry', () => {
       'svgpng',
       'datediff',
       'loan',
+      'pdf',
+      'markdown',
+      'timezone',
     ]);
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
@@ -123,8 +126,11 @@ describe('tool registry', () => {
       'svg-to-png',
       'date-difference-calculator',
       'loan-calculator',
+      'pdf-toolkit',
+      'markdown-editor',
+      'timezone-converter',
     ]);
-    expect(TOOLS).toHaveLength(50);
+    expect(TOOLS).toHaveLength(53);
     expect(TOOLS.map((tool) => tool.id)).toEqual([...TOOL_IDS]);
   });
 
@@ -156,7 +162,7 @@ describe('tool registry', () => {
     }
   });
 
-  it('curates three featured bento tools and forty-seven compact tools for home', () => {
+  it('curates three featured bento tools and fifty compact tools for home', () => {
     expect(TOOLS.filter((tool) => tool.tier === 'bento').map((tool) => tool.id)).toEqual([
       'qr',
       'compress',
@@ -193,6 +199,9 @@ describe('tool registry', () => {
       'svgpng',
       'datediff',
       'loan',
+      'pdf',
+      'markdown',
+      'timezone',
     ]);
     expect(TOOLS.filter((tool) => tool.tier === 'compact').map((tool) => tool.id)).toEqual([
       'md5',
@@ -242,6 +251,9 @@ describe('tool registry', () => {
       'svgpng',
       'datediff',
       'loan',
+      'pdf',
+      'markdown',
+      'timezone',
     ]);
   });
 

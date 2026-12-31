@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, DragEvent, FormEvent } from 'react';
+import type { ChangeEvent, DragEvent, SubmitEvent } from 'react';
 import ColorPicker from '@/components/ui/ColorPicker';
 import type { Messages } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
@@ -321,7 +321,7 @@ export default function WatermarkStudio({ locale, messages }: WatermarkStudioPro
     return t('watermark.errorGeneric');
   }
 
-  async function handleRun(event: FormEvent<HTMLFormElement>) {
+  async function handleRun(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (controlsLocked || !source) return;
     if (!text.trim() && !logo) {

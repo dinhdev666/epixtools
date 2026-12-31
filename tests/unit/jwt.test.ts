@@ -1,14 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { createHmac } from 'node:crypto';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  JWT_HMAC_ALGORITHMS,
   JWT_MAX_LENGTH,
   JWT_TIME_CLAIMS,
   JwtError,
+  JwtVerifyError,
   decodeJwt,
   readNumericDate,
+  timeClaimStatus,
+  verifyJwtSignature,
   type DecodedJwt,
   type JwtErrorCode,
+  type JwtVerifyErrorCode,
   type JwtTimeClaim,
 } from '@/lib/jwt/jwt';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const encode = (value: unknown): string =>
   Buffer.from(JSON.stringify(value), 'utf8').toString('base64url');
@@ -29,6 +40,24 @@ function expectJwtError(run: () => unknown, code: JwtErrorCode): void {
   expect(jwtError.code).toBe(code);
   expect(jwtError.name).toBe('JwtError');
   expect(jwtError.message.length).toBeGreaterThan(0);
+}
+
+async function expectVerifyError(
+  run: () => Promise<unknown>,
+  code: JwtVerifyErrorCode,
+): Promise<void> {
+  let caught: unknown;
+  try {
+    await run();
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBeInstanceOf(JwtVerifyError);
+  expect(caught).toBeInstanceOf(Error);
+  const verifyError = caught as JwtVerifyError;
+  expect(verifyError.code).toBe(code);
+  expect(verifyError.name).toBe('JwtVerifyError');
+  expect(verifyError.message.length).toBeGreaterThan(0);
 }
 
 const HEADER = { alg: 'HS256', typ: 'JWT' };
@@ -219,6 +248,225 @@ describe('decodeJwt', () => {
   });
 });
 
+describe('verifyJwtSignature', () => {
+  const HS256_SECRET = 'your-256-bit-secret';
+  const HS256_TOKEN =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+
+  function signed(
+    header: Record<string, unknown>,
+    payload: Record<string, unknown>,
+    secret: string | Uint8Array,
+    hash: 'sha256' | 'sha384' | 'sha512',
+  ): string {
+    const input = `${encode(header)}.${encode(payload)}`;
+    const signature = createHmac(hash, secret).update(input).digest('base64url');
+    return `${input}.${signature}`;
+  }
+
+  it('exposes only the HS256/HS384/HS512 allowlist and typed errors', () => {
+    expect(JWT_HMAC_ALGORITHMS).toEqual(['HS256', 'HS384', 'HS512']);
+    const codes: readonly JwtVerifyErrorCode[] = [
+      'invalid-algorithm',
+      'algorithm-mismatch',
+      'invalid-secret',
+      'crypto',
+    ];
+    for (const code of codes) {
+      const error = new JwtVerifyError(code);
+      expect(error).toBeInstanceOf(Error);
+      expect(error.name).toBe('JwtVerifyError');
+      expect(error.code).toBe(code);
+      expect(error.message.length).toBeGreaterThan(0);
+    }
+    expect(new JwtVerifyError('crypto', 'custom message').message).toBe('custom message');
+  });
+
+  it('verifies the jwt.io HS256 vector and tolerates Bearer prefixes', async () => {
+    expect(await verifyJwtSignature(HS256_TOKEN, HS256_SECRET)).toEqual({
+      status: 'verified',
+      algorithm: 'HS256',
+    });
+    for (const wrapped of [
+      `Bearer ${HS256_TOKEN}`,
+      `bearer   ${HS256_TOKEN}`,
+      `  \n BEARER ${HS256_TOKEN} \t`,
+    ]) {
+      expect(await verifyJwtSignature(wrapped, HS256_SECRET)).toEqual({
+        status: 'verified',
+        algorithm: 'HS256',
+      });
+    }
+  });
+
+  it('verifies HS256, HS384, and HS512 tokens signed with Node crypto', async () => {
+    const algorithms = [
+      ['HS256', 'sha256'],
+      ['HS384', 'sha384'],
+      ['HS512', 'sha512'],
+    ] as const;
+    for (const [alg, hash] of algorithms) {
+      const token = signed({ alg, typ: 'JWT' }, PAYLOAD, HS256_SECRET, hash);
+      expect(await verifyJwtSignature(token, HS256_SECRET)).toEqual({
+        status: 'verified',
+        algorithm: alg,
+      });
+      expect(
+        await verifyJwtSignature(token, HS256_SECRET, { algorithm: alg }),
+      ).toEqual({ status: 'verified', algorithm: alg });
+    }
+  });
+
+  it('accepts UTF-8 string and raw byte secrets without mutating caller bytes', async () => {
+    const secretText = 'mật-khẩu-🔑';
+    const textToken = signed(HEADER, PAYLOAD, secretText, 'sha256');
+    expect((await verifyJwtSignature(textToken, secretText)).status).toBe('verified');
+    expect(
+      (await verifyJwtSignature(textToken, new TextEncoder().encode(secretText))).status,
+    ).toBe('verified');
+    expect(
+      (await verifyJwtSignature(textToken, new TextEncoder().encode(`${secretText}x`))).status,
+    ).toBe('invalid');
+
+    const rawSecret = Uint8Array.from([0, 255, 1, 2, 128]);
+    const rawCopy = rawSecret.slice();
+    const rawToken = signed(HEADER, PAYLOAD, rawSecret, 'sha256');
+    expect((await verifyJwtSignature(rawToken, rawSecret)).status).toBe('verified');
+    expect(rawSecret).toEqual(rawCopy);
+  });
+
+  it('returns invalid for tampered payloads, wrong secrets, and malformed signatures', async () => {
+    const token = signed(HEADER, PAYLOAD, HS256_SECRET, 'sha256');
+    const [headerSegment, payloadSegment, signature] = token.split('.') as [
+      string,
+      string,
+      string,
+    ];
+    const tamperedPayload = encode({ ...PAYLOAD, admin: false });
+    const tamperedHeader = encode({ ...HEADER, typ: 'JWS' });
+    const invalidTokens = [
+      `${headerSegment}.${tamperedPayload}.${signature}`,
+      `${tamperedHeader}.${payloadSegment}.${signature}`,
+      `${headerSegment}.${payloadSegment}.${signature.slice(0, -2)}`,
+      `${headerSegment}.${payloadSegment}.`,
+      `${headerSegment}.${payloadSegment}.A`,
+      `${headerSegment}.${payloadSegment}.${'A'.repeat(43)}`,
+    ];
+    for (const invalid of invalidTokens) {
+      expect(await verifyJwtSignature(invalid, HS256_SECRET)).toEqual({
+        status: 'invalid',
+        algorithm: 'HS256',
+      });
+    }
+    expect((await verifyJwtSignature(token, `${HS256_SECRET}x`)).status).toBe('invalid');
+
+    const hs512Signature = signed({ alg: 'HS512' }, PAYLOAD, HS256_SECRET, 'sha512').split('.')[2]!;
+    expect(
+      await verifyJwtSignature(
+        `${headerSegment}.${payloadSegment}.${hs512Signature}`,
+        HS256_SECRET,
+      ),
+    ).toEqual({ status: 'invalid', algorithm: 'HS256' });
+  });
+
+  it('rejects none, asymmetric, lowercase, missing, and non-string header algorithms', async () => {
+    const payloadSegment = encode(PAYLOAD);
+    const invalidHeaders: Record<string, unknown>[] = [
+      { alg: 'none' },
+      { alg: 'none', typ: 'JWT' },
+      { alg: 'RS256' },
+      { alg: 'ES256' },
+      { alg: 'hs256' },
+      { alg: 'HS257' },
+      { typ: 'JWT' },
+      { alg: null },
+      { alg: 256 },
+      { alg: { name: 'HS256' } },
+    ];
+    for (const header of invalidHeaders) {
+      const token = `${encode(header)}.${payloadSegment}.${SIGNATURE}`;
+      await expectVerifyError(
+        () => verifyJwtSignature(token, HS256_SECRET),
+        'invalid-algorithm',
+      );
+    }
+    await expectVerifyError(
+      () => verifyJwtSignature(`${encode({ alg: 'none' })}.${payloadSegment}.`, HS256_SECRET),
+      'invalid-algorithm',
+    );
+  });
+
+  it('enforces the optional expected algorithm allowlist', async () => {
+    await expectVerifyError(
+      () => verifyJwtSignature(HS256_TOKEN, HS256_SECRET, { algorithm: 'HS512' }),
+      'algorithm-mismatch',
+    );
+    await expectVerifyError(
+      () => verifyJwtSignature(HS256_TOKEN, HS256_SECRET, { algorithm: 'none' as never }),
+      'invalid-algorithm',
+    );
+    expect(
+      await verifyJwtSignature(HS256_TOKEN, HS256_SECRET, { algorithm: 'HS256' }),
+    ).toEqual({ status: 'verified', algorithm: 'HS256' });
+  });
+
+  it('rejects empty or invalid secrets with typed errors', async () => {
+    for (const secret of ['', new Uint8Array(0), null as never, 42 as never]) {
+      await expectVerifyError(
+        () => verifyJwtSignature(HS256_TOKEN, secret),
+        'invalid-secret',
+      );
+    }
+  });
+
+  it('keeps decode errors unchanged before verifying', async () => {
+    await expect(verifyJwtSignature('', HS256_SECRET)).rejects.toMatchObject({
+      name: 'JwtError',
+      code: 'empty',
+    });
+    await expect(verifyJwtSignature('abc', HS256_SECRET)).rejects.toMatchObject({
+      name: 'JwtError',
+      code: 'format',
+    });
+    await expect(verifyJwtSignature('a.b.c', HS256_SECRET)).rejects.toMatchObject({
+      name: 'JwtError',
+      code: 'base64',
+    });
+  });
+
+  it('reports missing Web Crypto as a typed crypto error', async () => {
+    vi.stubGlobal('crypto', undefined);
+    await expectVerifyError(
+      () => verifyJwtSignature(HS256_TOKEN, HS256_SECRET),
+      'crypto',
+    );
+  });
+
+  it('never logs, stores, or leaks the secret in errors', async () => {
+    const secret = 'never-log-or-store-this-secret';
+    const token = signed(HEADER, PAYLOAD, secret, 'sha256');
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+      vi.spyOn(console, method).mockImplementation(() => {}),
+    );
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', { setItem, getItem: vi.fn(), removeItem: vi.fn() });
+    vi.stubGlobal('sessionStorage', { setItem, getItem: vi.fn(), removeItem: vi.fn() });
+
+    expect((await verifyJwtSignature(token, secret)).status).toBe('verified');
+    expect((await verifyJwtSignature(token, `${secret}x`)).status).toBe('invalid');
+    let caught: unknown;
+    try {
+      await verifyJwtSignature(token, secret, { algorithm: 'HS512' });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(JwtVerifyError);
+    expect((caught as JwtVerifyError).message).not.toContain(secret);
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    expect(setItem).not.toHaveBeenCalled();
+  });
+});
+
 describe('readNumericDate', () => {
   it('reads finite numeric seconds for exp, iat, and nbf', () => {
     const claims: Record<string, unknown> = {
@@ -264,5 +512,25 @@ describe('readNumericDate', () => {
         expect(readNumericDate({ [claim]: value }, claim)).toBeNull();
       }
     }
+  });
+});
+
+describe('timeClaimStatus', () => {
+  it('marks exp as valid before its second and expired at and after it', () => {
+    const seconds = 1_700_000_000;
+    expect(timeClaimStatus('exp', seconds, seconds * 1000 - 1)).toBe('valid');
+    expect(timeClaimStatus('exp', seconds, seconds * 1000)).toBe('expired');
+    expect(timeClaimStatus('exp', seconds, seconds * 1000 + 1)).toBe('expired');
+  });
+
+  it('marks nbf as not yet valid before its second and active at and after it', () => {
+    const seconds = 1_700_000_000;
+    expect(timeClaimStatus('nbf', seconds, seconds * 1000 - 1)).toBe('notYetValid');
+    expect(timeClaimStatus('nbf', seconds, seconds * 1000)).toBe('active');
+    expect(timeClaimStatus('nbf', seconds, seconds * 1000 + 1)).toBe('active');
+  });
+
+  it('has no status for iat', () => {
+    expect(timeClaimStatus('iat', 1_700_000_000, 1_700_000_000_000)).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 # EpixTools Tools
 
-All fifty tools run locally in your browser. This catalog groups them by the same categories used in the [live Tools directory](https://epixtools.com/tools/).
+All fifty-three tools run locally in your browser. This catalog groups them by the same categories used in the [live Tools directory](https://epixtools.com/tools/).
 
 ## Generators
 
@@ -29,6 +29,7 @@ All fifty tools run locally in your browser. This catalog groups them by the sam
 | **Image Collage Maker** | Combines 2–9 images into a configurable grid collage and exports PNG or JPEG. |
 | **Image to PDF** | Converts multiple images into a real multi-page PDF with A4/Letter page sizes and margins. |
 | **SVG to PNG Converter** | Sanitizes pasted or uploaded SVG locally and rasterizes it to a PNG at a chosen width. |
+| **PDF Toolkit** | Merges PDFs and extracts, reorders, deletes, or rotates pages locally. Rejects encrypted PDFs; up to 20 files, 25 MiB each, 500 pages. |
 
 ## Media
 
@@ -45,12 +46,12 @@ All fifty tools run locally in your browser. This catalog groups them by the sam
 | **Color Converter** | Converts opaque HEX, RGB, and HSL values with a live swatch and a custom warm-glass color picker. Rejects alpha syntax and provides per-format copy buttons. |
 | **Color Contrast Checker** | Evaluates opaque foreground/background colors against WCAG AA and AAA for normal and large text, previews both sizes, swaps colors, and suggests the closest accessible text color. |
 | **Unix Timestamp Converter** | Converts seconds or milliseconds (with Auto detection) to ISO 8601 UTC, UTC/local date-time, weekday, Unix seconds, and milliseconds. Includes current time and a custom calendar/time picker with local or UTC mode. |
-| **SHA-256 & SHA-512 Hash Generator** | Generates Web Crypto SHA-256 (64 hex characters) or SHA-512 (128 characters) checksums from UTF-8 text or any local file up to 25 MiB, with copy feedback. |
+| **SHA-256 & SHA-512 Hash Generator** | Generates Web Crypto SHA-1 (weak, legacy), SHA-256, SHA-384 or SHA-512 checksums from UTF-8 text or any local file up to 25 MiB, with copy feedback and optional expected-checksum comparison. |
 | **Text Diff Checker** | Compares two texts by lines or word tokens with a bounded LCS diff. Shows added, removed, and unchanged counts, highlights additions/deletions, supports swap/clear, and copies or downloads a plain-text report. |
 | **URL Encoder & Decoder** | Percent-encodes and decodes query components or full URLs locally, including UTF-8 text, spaces, and reserved characters, with specific malformed-escape errors. |
 | **Text Case Converter** | Converts Unicode text between UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, and kebab-case as you type. |
 | **Word & Character Counter** | Counts grapheme characters, characters without spaces, words, sentences, paragraphs, lines, and estimated reading time with locale-aware `Intl.Segmenter` rules. |
-| **JWT Decoder** | Decodes a JWT header, payload, signature segment, and registered claims locally, with readable time claims and an explicit no-signature-verification notice. |
+| **JWT Decoder** | Decodes a JWT header, payload, signature segment, and registered claims locally, with readable time claims and optional in-memory HMAC signature verification for HS256/HS384/HS512; unverified claims stay clearly labelled. |
 | **CSV ↔ JSON Converter** | Converts CSV to JSON and a JSON array of objects to CSV with RFC 4180 quoting, delimiter choice, safe headers, copy, and real `.json`/`.csv` downloads. |
 | **CSS Gradient Generator** | Builds linear, radial, and conic gradients with 2–6 editable stops, custom color pickers, angle/position controls, presets, live preview, and copyable CSS. |
 | **Regex Tester** | Tests JavaScript regular expressions locally with flags, highlighted matches, capture groups, and bounded input. |
@@ -66,6 +67,7 @@ All fifty tools run locally in your browser. This catalog groups them by the sam
 | **Color Scheme Generator** | Generates complementary, analogous, triadic, split-complementary, and monochromatic palettes from a base color. |
 | **Color Blindness Simulator** | Simulates protanopia, deuteranopia, tritanopia, and achromatopsia for chosen colors. |
 | **MD5 Hash Generator** | Text and local-file MD5 checksums with incremental file reading and copy feedback. |
+| **Markdown Editor** | Writes and previews GitHub-flavored Markdown safely, blocks remote images by default, and exports sanitized HTML, Markdown, or plain text. |
 
 ## Display
 
@@ -76,3 +78,4 @@ All fifty tools run locally in your browser. This catalog groups them by the sam
 | **Date Difference Calculator** | Calculates day/week/month/year differences, business days, and date shifts with strict calendar math. |
 | **Loan Calculator** | Estimates loan payments, total interest, amortization, and compound-interest projections locally. |
 | **Screen DPI Checker** | Browser-reported pixel ratio/resolution plus optional bank-card or diagonal PPI estimation. |
+| **Time Zone Converter & Meeting Planner** | Converts a date and time across IANA time zones, handles daylight-saving gaps/folds, and finds overlapping meeting hours locally. |

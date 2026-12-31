@@ -1,6 +1,7 @@
 import type { LocaleCode } from './config';
 import type { Messages, TranslationKey } from './en';
 import { getMessages } from './index';
+import type { ToolRouteKey } from '@/lib/tools/registry';
 
 /**
  * Strings the sticky header, appearance/language menus and quick search need.
@@ -54,6 +55,9 @@ export type ShellMessages = Pick<Messages, (typeof SHELL_KEYS)[number]>;
 export const DIRECTORY_KEYS = [
   'common.close',
   'search.clear',
+  'search.loading',
+  'search.error',
+  'search.retry',
   'tools.searchLabel',
   'tools.searchPlaceholder',
   'tools.categoryLabel',
@@ -89,4 +93,31 @@ export function getShellMessages(locale: LocaleCode): ShellMessages {
 
 export function getDirectoryMessages(locale: LocaleCode): DirectoryMessages {
   return pickMessages(getMessages(locale), DIRECTORY_KEYS);
+}
+/** Extra translation namespaces some studios reuse from neighbouring tools. */
+const TOOL_EXTRA_PREFIXES: Partial<Record<ToolRouteKey, readonly string[]>> = {
+  contrast: ['color'],
+  convert: ['compress'],
+  crop: ['compress'],
+  exif: ['compress'],
+  palette: ['compress'],
+  resize: ['compress'],
+  rotate: ['compress', 'convert'],
+  jwt: ['timestamp'],
+  sha: ['md5'],
+};
+
+/**
+ * Only the active studio's own namespace, its registry copy and shared common
+ * strings are serialized into the tool page island. Other tool namespaces are
+ * included only where a studio explicitly reuses them.
+ */
+export function getToolMessages(locale: LocaleCode, route: ToolRouteKey): Messages {
+  const extras = TOOL_EXTRA_PREFIXES[route] ?? [];
+  const prefixes = [route + '.', 'tool.' + route + '.', 'common.', ...extras.map((prefix) => prefix + '.')];
+  const picked: Record<string, string> = {};
+  for (const [key, value] of Object.entries(getMessages(locale))) {
+    if (prefixes.some((prefix) => key.startsWith(prefix))) picked[key] = value;
+  }
+  return picked as Messages;
 }

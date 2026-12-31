@@ -10,7 +10,7 @@ import {
   Type,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, DragEvent, FormEvent } from 'react';
+import type { ChangeEvent, DragEvent, SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator, type TranslationVars } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
@@ -163,7 +163,7 @@ export default function HmacStudio({ locale, messages }: HmacStudioProps) {
     if (next) selectFile(next);
   }
 
-  async function handleRun(event: FormEvent<HTMLFormElement>) {
+  async function handleRun(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isWorking) return;
     if (mode === 'file' && !file) return;

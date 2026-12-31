@@ -8,7 +8,7 @@ import {
   Info,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
@@ -99,7 +99,7 @@ export default function JsonStudio({ locale, messages }: JsonStudioProps) {
     setIndent(next);
   }
 
-  function handleRun(event: FormEvent<HTMLFormElement>) {
+  function handleRun(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     clearOutcome();
     try {

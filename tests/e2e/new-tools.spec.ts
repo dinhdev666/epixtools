@@ -66,6 +66,55 @@ test.describe('New tool set', () => {
     await expect(page.locator('.kit-error-box')).toBeVisible();
   });
 
+  test('regex tester replaces matches, counts them and copies/downloads real output', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openStudio(page, 'regex-tester');
+    await page.locator('#regex-pattern').fill('(\\w+)');
+    await page.locator('#regex-text').fill('hello world');
+    await page.locator('#regex-replace').fill('[$1]');
+    await expect(page.locator('#regex-output')).toHaveText('[hello] [world]');
+    await expect(page.locator('.regex-replace-count')).toHaveAttribute('data-count', '2');
+
+    await page.locator('#regex-copy-output').click();
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe('[hello] [world]');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#regex-download-output').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.txt$/);
+    expect(readFileSync((await download.path())!).toString('utf8')).toBe('[hello] [world]');
+  });
+
+  test('regex tester terminates catastrophic patterns and recovers', async ({ page }) => {
+    await openStudio(page, 'regex-tester');
+    await page.locator('#regex-pattern').fill('(a+)+$');
+    await page.locator('#regex-text').fill('a'.repeat(49_999) + '!');
+    await expect(page.locator('.kit-error-box')).toBeVisible({ timeout: 10_000 });
+
+    await page.locator('#regex-pattern').fill('(\\w+)');
+    await page.locator('#regex-text').fill('hi');
+    await expect(page.locator('.regex-match')).toHaveCount(1);
+  });
+
+  test('regex tester bounds replacement and output size', async ({ page }) => {
+    await openStudio(page, 'regex-tester');
+    await page.locator('#regex-pattern').fill('a');
+    await page.locator('#regex-text').fill('abc');
+    await page.locator('#regex-replace').fill('x'.repeat(10_001));
+    await expect(page.locator('.kit-error-box')).toBeVisible();
+    await expect(page.locator('#regex-output')).toHaveCount(0);
+
+    await page.locator('#regex-replace').fill('x'.repeat(100));
+    await page.locator('#regex-text').fill('a'.repeat(3_000));
+    await expect(page.locator('.kit-error-box')).toBeVisible();
+    await expect(page.locator('#regex-output')).toHaveCount(0);
+  });
+
   test('slug, entity, base and line tools compute deterministic results', async ({ page }) => {
     await openStudio(page, 'slug-generator');
     await page.locator('#slug-input').fill('Xin chào Việt Nam!');

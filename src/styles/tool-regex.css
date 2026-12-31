@@ -1,6 +1,7 @@
 /* Regex Tester */
 
 .regex-studio .regex-pattern-input,
+.regex-studio .regex-replace-input,
 .regex-studio .regex-text-input {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.86rem;
@@ -8,6 +9,46 @@
 
 .regex-studio .regex-text-input {
   min-block-size: 10rem;
+}
+
+.regex-output-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.regex-output-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.regex-replace-count {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 620;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.regex-output {
+  max-block-size: 16rem;
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
 }
 
 .regex-highlight {

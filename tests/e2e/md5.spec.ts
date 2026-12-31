@@ -18,6 +18,7 @@ test.describe('MD5 Hash Generator', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/tools/md5-hash/');
     await expect(studioFor(page)).toBeVisible();
+    await waitForIslandHydration(page, '.md5-studio');
   });
 
   test('shows the empty state and hashes empty text to the published digest', async ({ page }) => {

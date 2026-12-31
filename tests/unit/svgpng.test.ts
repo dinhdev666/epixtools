@@ -107,6 +107,32 @@ describe('SVG sanitizer', () => {
     expect(result.svg).toContain('<circle r="1" fill="red"/>');
   });
 
+  it('rejects CSS-escaped url() bypasses in presentation attributes', () => {
+    const input =
+      '<svg xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="4" height="4" fill="u\\72l(https://example.invalid/p.svg#p)"/>' +
+      '<circle r="1" fill="&#92;75rl(https://example.invalid/x)"/>' +
+      '<path d="M0 0" filter="url(https://evil.example/f.svg#f)"/>' +
+      '<rect width="2" height="2" fill="url(#ok)"/>' +
+      '</svg>';
+    const result = sanitizeSvg(input);
+    expect(result.svg).not.toMatch(/example\.invalid|evil\.example|72l|75rl/i);
+    expect(result.svg).toContain('<rect width="2" height="2" fill="url(#ok)"/>');
+    expect(result.svg).toContain('<path d="M0 0"/>');
+    expect(result.removedAttributes).toBe(3);
+  });
+
+  it('drops attributes outside the inert SVG allowlist', () => {
+    const input =
+      '<svg xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="2" height="2" foo="bar" aria-label="ok" data-x="1"/></svg>';
+    const result = sanitizeSvg(input);
+    expect(result.svg).toContain('aria-label="ok"');
+    expect(result.svg).toContain('data-x="1"');
+    expect(result.svg).not.toContain('foo=');
+    expect(result.removedAttributes).toBe(1);
+  });
+
   it('drops comments, XML declarations, DOCTYPE and CDATA wrappers', () => {
     const input =
       '<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x "boom">]>' +

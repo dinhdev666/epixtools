@@ -9,7 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties, SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
@@ -153,7 +153,7 @@ export default function PasswordStudio({ locale, messages }: PasswordStudioProps
     setSeparator(next);
   }
 
-  function handleGenerate(event: FormEvent<HTMLFormElement>) {
+  function handleGenerate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     resetCopyFeedback();
     try {

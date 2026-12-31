@@ -9,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
@@ -100,7 +100,7 @@ export default function DiffStudio({ locale, messages }: DiffStudioProps) {
     setAfter('');
   }
 
-  function handleCompare(event: FormEvent<HTMLFormElement>) {
+  function handleCompare(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     resetCopyFeedback();
     try {

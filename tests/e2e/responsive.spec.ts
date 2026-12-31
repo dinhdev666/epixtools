@@ -144,13 +144,12 @@ async function expectHeaderContained(page: Page, width: number): Promise<void> {
       themeButton: box('.theme-button'),
       language: box('.lang-button'),
       search: box('.header-search-button'),
-      donate: box('.header-donate'),
       desktopNav: box('.desktop-nav'),
     };
   });
   expect(metrics.header).not.toBeNull();
-  const { header, brand, actions, toggle, themeButton, language, search, donate, desktopNav } = metrics;
-  if (!header || !brand || !actions || !toggle || !themeButton || !language || !search || !donate || !desktopNav) {
+  const { header, brand, actions, toggle, themeButton, language, search, desktopNav } = metrics;
+  if (!header || !brand || !actions || !toggle || !themeButton || !language || !search || !desktopNav) {
     throw new Error('Header controls missing');
   }
   expect(brand.width).toBeGreaterThan(0);
@@ -173,25 +172,24 @@ async function expectHeaderContained(page: Page, width: number): Promise<void> {
     expect(themeButton.width).toBeGreaterThanOrEqual(34);
     expect(search.width).toBeGreaterThanOrEqual(34);
     expect(desktopNav.display).toBe('none');
-    expect(donate.display).toBe('none');
   } else {
     expect(toggle.display).toBe('none');
     expect(desktopNav.display).not.toBe('none');
-    expect(donate.display).not.toBe('none');
     expect(desktopNav.left).toBeGreaterThanOrEqual(header.left - 0.5);
     expect(desktopNav.right).toBeLessThanOrEqual(header.right + 0.5);
   }
 }
 
 test.describe('Responsive layout', () => {
-  test('home, directory, fifty tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
+  test('home, directory, fifty-three tools, legal pages and RTL/variant locales never overflow at 1440/1024/768/390', async ({
     page,
   }) => {
     test.setTimeout(600_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const { width, path } of MATRIX) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path, { waitUntil: 'load' });
-      await page.waitForTimeout(220);
+      await page.evaluate(() => document.fonts.ready);
       await expectLayoutFits(page);
       await expectHeaderContained(page, width);
     }
@@ -201,6 +199,7 @@ test.describe('Responsive layout', () => {
     page,
   }) => {
     test.setTimeout(300_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [360, 320]) {
       await page.setViewportSize({ width, height: 820 });
       for (const path of [
@@ -289,7 +288,7 @@ test.describe('Responsive layout', () => {
         '/jv/',
       ]) {
         await page.goto(path, { waitUntil: 'load' });
-        await page.waitForTimeout(180);
+        await page.evaluate(() => document.fonts.ready);
         await expectLayoutFits(page);
         await expectHeaderContained(page, width);
       }

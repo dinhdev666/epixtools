@@ -1,0 +1,371 @@
+/* Time Zone Converter & Meeting Planner studio. Builds on the shared .kit-* shell in tool-kit.css. */
+
+.timezone-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.timezone-controls {
+  min-inline-size: 0;
+}
+
+.timezone-select,
+.timezone-select .select-trigger {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.timezone-select .select-trigger {
+  min-block-size: 2.8rem;
+}
+
+.timezone-date-field .date-time-picker,
+.timezone-date-field .date-time-trigger {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.timezone-date-field .date-time-trigger {
+  justify-content: flex-start;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.timezone-date-field .date-time-trigger > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.timezone-zones,
+.timezone-participants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.timezone-zones .kit-legend,
+.timezone-participants .kit-legend {
+  margin-block-end: 0.1rem;
+}
+
+.timezone-zone-list,
+.timezone-participant-list,
+.timezone-result-list,
+.timezone-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timezone-zone-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.timezone-zone-row .select-control {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.timezone-add {
+  inline-size: 100%;
+  min-block-size: 2.8rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.timezone-remove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.8rem;
+  min-inline-size: 2.8rem;
+  padding-inline: 0.65rem;
+}
+
+.timezone-remove svg {
+  pointer-events: none;
+}
+
+.timezone-participant {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-inline-size: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background: var(--glass-inset);
+}
+
+.timezone-participant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.timezone-participant-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 630;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.timezone-hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.timezone-number {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+
+.timezone-result {
+  min-inline-size: 0;
+}
+
+.timezone-utc-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--glass-inset);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.timezone-summary-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.timezone-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-inline-size: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(80% 100% at 10% 0%, var(--stage-mint) 0%, transparent 65%),
+    var(--glass-strong);
+}
+
+.timezone-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  min-inline-size: 0;
+}
+
+.timezone-card-zone-label {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.timezone-card-zone {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 660;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.timezone-card-badge {
+  margin-inline-start: auto;
+  padding: 0.16rem 0.5rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--glass-inset);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 620;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.timezone-card-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.timezone-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-inline-size: 0;
+}
+
+.timezone-meta-item dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 570;
+  line-height: 1.4;
+}
+
+.timezone-meta-item dd {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.87rem;
+  font-weight: 560;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.timezone-meta-item.is-primary dd {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 640;
+  line-height: 1.4;
+}
+
+.timezone-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(90% 110% at 100% 0%, var(--stage-warm) 0%, transparent 68%),
+    var(--glass-strong);
+}
+
+.timezone-slot-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 660;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.timezone-slot-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--glass-inset);
+  overflow: hidden;
+}
+
+.timezone-slot-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem 0.65rem;
+  min-inline-size: 0;
+  padding: 0.55rem 0.65rem;
+}
+
+.timezone-slot-row + .timezone-slot-row {
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.timezone-slot-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-inline-size: 0;
+}
+
+.timezone-slot-cell dt {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 570;
+  line-height: 1.4;
+}
+
+.timezone-slot-cell dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 560;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.timezone-slot-cell.is-zone dd {
+  font-weight: 640;
+}
+
+.timezone-slot-cell.is-offset dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.timezone-gap-note,
+.timezone-fold-note,
+.timezone-copy-error {
+  align-items: flex-start;
+}
+
+.timezone-empty {
+  min-block-size: 11rem;
+}
+
+.timezone-no-overlap .kit-empty-body {
+  max-inline-size: 30rem;
+}
+
+@media (min-width: 560px) {
+  .timezone-card-meta {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    gap: 0.7rem;
+    align-items: start;
+  }
+
+  .timezone-slot-row {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 0.6fr);
+    align-items: baseline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timezone-studio *,
+  .timezone-studio *::before,
+  .timezone-studio *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

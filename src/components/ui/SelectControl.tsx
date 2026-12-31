@@ -34,6 +34,7 @@ export default function SelectControl({
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedIndex = Math.max(
     0,
     options.findIndex((option) => option.value === value),
@@ -56,6 +57,11 @@ export default function SelectControl({
     const timer = window.setTimeout(() => setOpen(false), 0);
     return () => window.clearTimeout(timer);
   }, [disabled, open]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [expanded, activeIndex]);
 
   function nextEnabled(start: number, direction: 1 | -1): number {
     if (options.length === 0) return 0;
@@ -150,6 +156,9 @@ export default function SelectControl({
             return (
               <button
                 key={option.value}
+                ref={(element) => {
+                  optionRefs.current[index] = element;
+                }}
                 id={`${listId}-${index}`}
                 type="button"
                 role="option"

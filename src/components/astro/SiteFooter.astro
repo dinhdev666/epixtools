@@ -36,18 +36,20 @@ const dir = getLocale(locale).dir;
               {t(locale, 'nav.about')}
             </a>
           </li>
-          <li>
-            <a
-              class="footer-link footer-donate-link"
-              href={DONATE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Heart size={14} strokeWidth={2} aria-hidden="true" />
-              {t(locale, 'nav.donate')}
-              <span class="sr-only"> ({t(locale, 'common.external')})</span>
-            </a>
-          </li>
+          {DONATE_URL && (
+            <li>
+              <a
+                class="footer-link footer-donate-link"
+                href={DONATE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Heart size={14} strokeWidth={2} aria-hidden="true" />
+                {t(locale, 'nav.donate')}
+                <span class="sr-only"> ({t(locale, 'common.external')})</span>
+              </a>
+            </li>
+          )}
         </ul>
       </div>
       <div>

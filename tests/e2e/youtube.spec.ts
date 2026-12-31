@@ -202,6 +202,21 @@ test.describe('YouTube Thumbnail Downloader', () => {
     expect(download.bytes.equals(photo)).toBe(true);
   });
 
+  test('clears the previous result as soon as the link points at another video', async ({ page }) => {
+    const studio = studioFor(page);
+    await mockCdn(page);
+    const input = studio.locator('#youtube-url');
+    await input.fill(`https://youtu.be/${VIDEO_ID}`);
+    await studio.getByRole('button', { name: 'Get thumbnails', exact: true }).click();
+    await expect(studio.locator('.youtube-ready')).toBeVisible({ timeout: 15_000 });
+    await expect(studio.locator('.video-id-chip')).toHaveText(VIDEO_ID);
+
+    await input.fill('https://youtu.be/9bZkp7q19f0');
+    await expect(studio.locator('.youtube-ready')).toHaveCount(0);
+    await expect(studio.locator('.video-id-chip')).toHaveCount(0);
+    await expect(studio.getByText('Your preview will appear here')).toBeVisible();
+  });
+
   test('reports no thumbnails when every public size is missing', async ({ page }) => {
     const studio = studioFor(page);
     await mockCdn(page, {

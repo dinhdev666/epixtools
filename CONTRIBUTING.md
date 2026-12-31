@@ -91,6 +91,12 @@ Arabic (`ar`, `ar-EG`), Urdu (`ur`), Western Punjabi (`pnb`), and Persian (`fa`)
 - Accept JPG/PNG/WebP images up to 25 MiB. Support `contain` with transparent padding and `cover` with a centered crop; do not accept SVG input.
 - Produce real local PNGs at 16, 32, 48, 180, 192, and 512 px, a multi-size `favicon.ico` embedding 16/32/48 PNGs, an HTML snippet, and a ZIP download.
 
+### PDF, Markdown and time zone tools
+
+- **PDF Toolkit:** runs locally through `pdf-lib`; accepts up to 20 non-encrypted PDFs, 25 MiB each and 500 total pages; supports merge, extract, reorder, delete and rotate; downloads are real local PDF bytes.
+- **Markdown Editor:** input capped at 200,000 characters; raw HTML escaped; only http/https/mailto/tel and relative links allowed; remote images blocked by default; browser preview sanitized with DOMPurify; exports are real local `.html`, `.md` and `.txt` files.
+- **Time Zone Converter:** uses built-in `Intl` only; validates IANA zones; reports DST gaps/folds; no native date/time/select pickers; no timezone API calls.
+
 ### Base64
 
 - Convert UTF-8 text and local files up to 25 MiB entirely in the browser. Decoding accepts standard and URL-safe alphabets, ASCII whitespace, and omitted padding, but rejects invalid characters/padding and invalid UTF-8 text.

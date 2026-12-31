@@ -65,7 +65,9 @@ export default function ThumbnailStudio({ messages }: ThumbnailStudioProps) {
   function handleInput(value: string) {
     setUrl(value);
     if (fieldError) setFieldError(false);
-    if (value.trim() === '') {
+    // Drop the previous preview as soon as the link no longer points at the
+    // video whose thumbnails are on screen.
+    if (value.trim() === '' || extractYouTubeId(value) !== videoId) {
       resetResult();
     }
   }

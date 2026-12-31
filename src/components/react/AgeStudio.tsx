@@ -1,6 +1,6 @@
 import { Cake, CalendarClock, Check, CircleAlert, Copy, Info } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import DateTimePicker from '@/components/ui/DateTimePicker';
@@ -131,7 +131,7 @@ export default function AgeStudio({ locale, messages }: AgeStudioProps) {
     return Number.isSafeInteger(value) ? value : null;
   }
 
-  function handleCalculate(event: FormEvent<HTMLFormElement>) {
+  function handleCalculate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     resetCopyFeedback();
     setResult(null);

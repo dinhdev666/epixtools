@@ -94,7 +94,7 @@ describe('localized routes', () => {
     expect(localizeToolPath('de', 'unknown' as never)).toBeNull();
   });
 
-  it('exposes exactly fifty tools and fifty-six routes', () => {
+  it('exposes exactly fifty-three tools and fifty-nine routes', () => {
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
       'compress-image',
@@ -146,6 +146,9 @@ describe('localized routes', () => {
       'svg-to-png',
       'date-difference-calculator',
       'loan-calculator',
+      'pdf-toolkit',
+      'markdown-editor',
+      'timezone-converter',
     ]);
     expect(PAGE_ROUTE_KEYS).toEqual(['home', 'tools', 'about', 'privacy', 'terms', 'contact']);
     expect(ROUTE_KEYS).toEqual([
@@ -205,6 +208,9 @@ describe('localized routes', () => {
       'svgpng',
       'datediff',
       'loan',
+      'pdf',
+      'markdown',
+      'timezone',
     ]);
     expect(getToolRoute('qr-code')).toBe('qr');
     expect(getToolRoute('compress-image')).toBe('compress');

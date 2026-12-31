@@ -337,8 +337,8 @@ export function resizeCropRect(
     let bottom = grown.bottom;
     switch (handle) {
       case 'nw':
-        left = clamp(base.x + stepXInt, 0, right - minWidth);
-        top = clamp(base.y + stepYInt, 0, bottom - minHeight);
+        left = clamp(left + stepXInt, 0, right - minWidth);
+        top = clamp(top + stepYInt, 0, bottom - minHeight);
         break;
       case 'ne':
         right = clamp(right + stepXInt, left + minWidth, boundsWidth);

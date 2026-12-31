@@ -89,11 +89,13 @@ const PAGES = [
 test.describe('Accessibility (axe-core WCAG 2 A/AA)', () => {
   for (const target of PAGES) {
     test(`${target.name} has no automated violations`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: target.theme === 'dark' ? 'dark' : 'light' });
+      // Reduced motion removes entry animations, so axe measures final contrast without a fixed sleep.
+      await page.emulateMedia({
+        colorScheme: target.theme === 'dark' ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+      });
       await page.goto(target.path);
       await expect(page.locator('main')).toBeVisible();
-      // Let entry animations finish before axe evaluates contrast against final opacity.
-      await page.waitForTimeout(450);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
         .analyze();

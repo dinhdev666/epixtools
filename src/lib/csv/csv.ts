@@ -360,7 +360,9 @@ export function jsonToCsv(input: string, options?: JsonToCsvOptions): JsonToCsvR
 
   const records: string[][] = [
     keys,
-    ...rows.map((row) => keys.map((key) => formatJsonCell(row[key]))),
+    ...rows.map((row) =>
+      keys.map((key) => formatJsonCell(Object.hasOwn(row, key) ? row[key] : undefined)),
+    ),
   ];
 
   return {

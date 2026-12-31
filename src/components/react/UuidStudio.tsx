@@ -1,6 +1,6 @@
 import { BadgeCheck, Check, CircleAlert, Copy, Download, Info, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
@@ -79,7 +79,7 @@ export default function UuidStudio({ locale, messages }: UuidStudioProps) {
     setUppercase((previous) => !previous);
   }
 
-  function handleGenerate(event: FormEvent<HTMLFormElement>) {
+  function handleGenerate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     resetCopyFeedback();
     try {

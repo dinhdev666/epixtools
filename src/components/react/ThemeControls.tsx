@@ -44,7 +44,22 @@ export default function ThemeControls({ messages }: ThemeControlsProps) {
       if (event.key === 'Escape') {
         setOpen(false);
         triggerRef.current?.focus();
+        return;
       }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      const options = OPTIONS.map((option) => optionRefs.current[option.mode]).filter(
+        (element): element is HTMLButtonElement => element !== null,
+      );
+      const currentIndex = options.indexOf(document.activeElement as HTMLButtonElement);
+      if (currentIndex === -1) return;
+      event.preventDefault();
+      const nextIndex =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? options.length - 1
+            : (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+      options[nextIndex]?.focus();
     };
     const frame = requestAnimationFrame(() => optionRefs.current[mode]?.focus());
     document.addEventListener('pointerdown', handlePointerDown);
@@ -62,9 +77,8 @@ export default function ThemeControls({ messages }: ThemeControlsProps) {
         ref={triggerRef}
         type="button"
         className="theme-button"
-        aria-haspopup="true"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         aria-label={t('theme.triggerAria', { mode: currentLabel })}
         title={t('theme.triggerAria', { mode: currentLabel })}
         onClick={() => setOpen((value) => !value)}

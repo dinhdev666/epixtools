@@ -11,7 +11,7 @@ interface PickerModalProps {
 }
 
 const FOCUSABLE =
-  'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable]:not([contenteditable="false"]), [href], [tabindex]:not([tabindex="-1"])';
 
 /** Portal-rendered modal shell with focus trap, Escape/backdrop close, scroll lock, and focus return. */
 export default function PickerModal({ open, onClose, label, className, children }: PickerModalProps) {

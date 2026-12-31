@@ -7,7 +7,13 @@ import {
 } from '@/lib/qr/colors';
 import { buildWifiPayload } from '@/lib/qr/payload';
 import { alignmentCenters, alignmentPatternOrigins } from '@/lib/qr/patterns';
-import { QrRenderError, renderQrSvg } from '@/lib/qr/render';
+import {
+  MAX_LOGO_BYTES,
+  QrRenderError,
+  createQrScene,
+  isValidLogoDataUrl,
+  renderQrSvg,
+} from '@/lib/qr/render';
 
 const LOGO =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
@@ -17,6 +23,13 @@ function render(overrides: Partial<Parameters<typeof renderQrSvg>[0]> = {}) {
     content: 'https://epixtools.com',
     ...overrides,
   });
+}
+
+function logoOfByteLength(byteLength: number): string {
+  const full = Math.floor(byteLength / 3);
+  const remainder = byteLength % 3;
+  const padding = remainder === 1 ? 'QQ==' : remainder === 2 ? 'QUI=' : '';
+  return `data:image/png;base64,${'QUFB'.repeat(full)}${padding}`;
 }
 
 describe('QR palettes and contrast', () => {
@@ -234,5 +247,19 @@ describe('QR SVG renderer', () => {
     );
     expect(() => render({ exportSize: 0 })).toThrow(QrRenderError);
     expect(() => render({ exportSize: Number.NaN })).toThrow(QrRenderError);
+  });
+
+  it('enforces the 2 MiB decoded logo byte cap in the engine', () => {
+    const exact = logoOfByteLength(MAX_LOGO_BYTES);
+    expect(MAX_LOGO_BYTES).toBe(2 * 1024 * 1024);
+    expect(isValidLogoDataUrl(exact)).toBe(true);
+    expect(createQrScene({ content: 'https://epixtools.com', logoDataUrl: exact }).hasLogo).toBe(true);
+
+    const over = logoOfByteLength(MAX_LOGO_BYTES + 1);
+    expect(isValidLogoDataUrl(over)).toBe(false);
+    expect(() =>
+      createQrScene({ content: 'https://epixtools.com', logoDataUrl: over }),
+    ).toThrow(QrRenderError);
+    expect(isValidLogoDataUrl('data:image/png;base64,AAAAA')).toBe(false);
   });
 });

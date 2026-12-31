@@ -86,7 +86,7 @@ test.describe('About, Privacy, Terms and Contact', () => {
     });
   }
 
-  test('About explains the product, links to Contact and uses the placeholder Donate destination safely', async ({
+  test('About explains the product and links to Contact while an unset Donate destination stays hidden', async ({
     page,
   }) => {
     await page.goto('/about/');
@@ -98,11 +98,9 @@ test.describe('About, Privacy, Terms and Contact', () => {
     await expect(page.locator('.info-document')).not.toContainText('Phạm Văn Định');
     await expect(page.locator('.info-document')).not.toContainText(/YouTube|Vietnam/i);
     await expect(page.locator('.about-principle')).toHaveCount(3);
-    const donate = page.locator('.info-side-card').filter({ hasText: 'Support EpixTools' }).locator('a.btn');
-    await expect(donate).toHaveAttribute('href', DONATE_URL);
-    await expect(donate).toHaveAttribute('target', '_blank');
-    await expect(donate).toHaveAttribute('rel', /noopener/);
-    await expect(donate).toHaveAttribute('rel', /noreferrer/);
+    expect(DONATE_URL).toBeNull();
+    await expect(page.locator('.info-side-card').filter({ hasText: 'Support EpixTools' })).toHaveCount(0);
+    await expect(page.locator('a[href="https://www.buymeacoffee.com/"]')).toHaveCount(0);
     await expect(page.locator('.info-side-card').filter({ hasText: 'Get in touch' }).locator('a.btn')).toHaveAttribute(
       'href',
       '/contact/',
@@ -192,32 +190,24 @@ test.describe('About, Privacy, Terms and Contact', () => {
     await expect(page.locator('.info-side-card a.btn')).toHaveAttribute('href', '/privacy/');
   });
 
-  test('Donate placeholder is centrally used in header, footer and About with safe external attributes', async ({
+  test('Donate links stay hidden across header, mobile menu, footer and About until a destination is configured', async ({
     page,
   }) => {
-    expect(DONATE_URL).toBe('https://www.buymeacoffee.com/');
+    expect(DONATE_URL).toBeNull();
     await page.goto('/');
-    for (const selector of ['.header-donate', '.footer-donate-link']) {
-      const link = page.locator(selector);
-      await expect(link).toHaveAttribute('href', DONATE_URL);
-      await expect(link).toHaveAttribute('target', '_blank');
-      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-      await expect(link).toContainText('Donate');
-    }
+    await expect(page.locator('.header-donate, .footer-donate-link, .mobile-donate-link')).toHaveCount(0);
+    await expect(page.locator('a[href="https://www.buymeacoffee.com/"]')).toHaveCount(0);
     await page.goto('/about/');
-    const aboutDonate = page.locator('.info-side-card a.btn').filter({ hasText: 'Donate' });
-    await expect(aboutDonate).toHaveAttribute('href', DONATE_URL);
-    await expect(aboutDonate).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(page.locator('.info-side-card').filter({ hasText: 'Support EpixTools' })).toHaveCount(0);
+    await page.goto('/vi/about/');
+    await expect(page.locator('.info-side-card').filter({ hasText: vi['about.donateTitle'] })).toHaveCount(0);
   });
 
   test('localized legal pages keep localized titles and RTL direction', async ({ page }) => {
     await page.goto('/vi/about/');
     await expect(page).toHaveTitle(vi['about.metaTitle']);
     await expect(page.locator('main h1')).toHaveText(vi['about.title']);
-    await expect(page.locator('.info-side-card').filter({ hasText: vi['about.donateTitle'] }).locator('a.btn')).toHaveAttribute(
-      'href',
-      DONATE_URL,
-    );
+    await expect(page.locator('main h1')).toBeVisible();
     await page.goto('/vi/privacy/');
     await expect(page).toHaveTitle(vi['privacy.metaTitle']);
     await expect(page.locator('main h1')).toHaveText(vi['privacy.title']);

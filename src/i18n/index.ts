@@ -1,3 +1,4 @@
+import { LOCALE_CODES } from './config';
 import type { LocaleCode } from './config';
 import en from './en';
 import type { Messages, TranslationKey } from './en';
@@ -67,7 +68,7 @@ export const catalogs = {
   fa,
   it,
   jv,
-} as Record<LocaleCode, Messages>;
+} satisfies Record<LocaleCode, Messages>;
 
 export function getMessages(locale: LocaleCode): Messages {
   return catalogs[locale] ?? catalogs.en;
@@ -78,5 +79,20 @@ export function t(
   key: TranslationKey,
   vars?: TranslationVars,
 ): string {
-  return createTranslator(getMessages(locale))(key, vars);
+  return createTranslator(getMessages(locale))(key, withLanguageCount(key, vars));
+}
+
+const LANGUAGE_COUNT_KEYS: ReadonlySet<TranslationKey> = new Set([
+  'home.heroProofLanguages',
+  'home.languagesTitle',
+  'home.statLanguagesValue',
+  'about.principle3Body',
+]);
+
+function withLanguageCount(
+  key: TranslationKey,
+  vars?: TranslationVars,
+): TranslationVars | undefined {
+  if (!LANGUAGE_COUNT_KEYS.has(key)) return vars;
+  return { count: LOCALE_CODES.length, ...vars };
 }

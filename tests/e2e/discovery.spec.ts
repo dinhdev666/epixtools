@@ -52,7 +52,7 @@ test.describe('Quick search and tool discovery', () => {
     expect(suggestionsId).toBeTruthy();
     await expect(page.locator(`[id="${suggestionsId}"]`)).toHaveAttribute('role', 'listbox');
     await expect(page.locator('.search-result')).toHaveCount(6);
-    await expect(page.locator('.search-dialog-count')).toHaveText('Results: 50');
+    await expect(page.locator('.search-dialog-count')).toHaveText('Results: 53');
     await expect(page.locator('.search-result').first()).toContainText('QR Code Generator');
 
     // Arrow keys move the active descendant through the suggestion list.
@@ -150,13 +150,13 @@ test.describe('Quick search and tool discovery', () => {
     await expect(dialog.locator(`[id="${retryId}"]`)).toHaveAttribute('role', 'listbox');
   });
 
-  test('tools directory lists all fifty tools and searches titles, descriptions, categories, tags and typos', async ({
+  test('tools directory lists all fifty-three tools and searches titles, descriptions, categories, tags and typos', async ({
     page,
   }) => {
     await gotoDirectory(page, '/tools/');
     const input = page.locator('.directory-search-input');
-    await expect(page.locator('.directory-card')).toHaveCount(50);
-    await expect(page.locator('.directory-count')).toHaveText('Matching tools: 50');
+    await expect(page.locator('.directory-card')).toHaveCount(53);
+    await expect(page.locator('.directory-count')).toHaveText('Matching tools: 53');
 
     await input.fill('compres');
     await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
@@ -184,7 +184,7 @@ test.describe('Quick search and tool discovery', () => {
     await expect(page.locator('.directory-empty-title')).toHaveText('No tools match those filters yet.');
     await expect(page.locator('.directory-count')).toHaveText('Matching tools: 0');
     await page.locator('.directory-empty').getByRole('button', { name: 'Clear filters', exact: true }).click();
-    await expect(page.locator('.directory-card')).toHaveCount(50);
+    await expect(page.locator('.directory-card')).toHaveCount(53);
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
   });
@@ -192,7 +192,7 @@ test.describe('Quick search and tool discovery', () => {
   test('category and tag filters combine, mirror to the URL, and clear together', async ({ page }) => {
     await gotoDirectory(page, '/tools/');
     await page.locator('.category-filter').filter({ hasText: /^Images$/ }).click();
-    await expect(page.locator('.directory-card')).toHaveCount(14);
+    await expect(page.locator('.directory-card')).toHaveCount(15);
     expect(await page.locator('.directory-card .directory-title').allTextContents()).toEqual([
       'Image Compressor',
       'Image Cropper',
@@ -208,6 +208,7 @@ test.describe('Quick search and tool discovery', () => {
       'Image Collage Maker',
       'Image to PDF',
       'SVG to PNG Converter',
+      'PDF Toolkit',
     ]);
     await expect(page).toHaveURL(/\/tools\/\?category=images$/);
 
@@ -227,7 +228,7 @@ test.describe('Quick search and tool discovery', () => {
     await expect(input(page)).toHaveValue('');
 
     await page.locator('.directory-clear').click();
-    await expect(page.locator('.directory-card')).toHaveCount(50);
+    await expect(page.locator('.directory-card')).toHaveCount(53);
     await expect(page).toHaveURL(/\/tools\/$/);
     await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('All categories');
   });
@@ -245,9 +246,27 @@ test.describe('Quick search and tool discovery', () => {
     await expect(page.locator('.tag-filter[aria-pressed="true"]')).toHaveText('Hash');
 
     await gotoDirectory(page, '/tools/?category=not-a-category&q=%20%20');
-    await expect(page.locator('.directory-card')).toHaveCount(50);
+    await expect(page.locator('.directory-card')).toHaveCount(53);
     await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('All categories');
     await expect(page).toHaveURL(/\/tools\/$/);
+  });
+
+  test('popstate restores filters without clearing the search term in memory', async ({ page }) => {
+    await gotoDirectory(page, '/tools/');
+    const input = page.locator('.directory-search-input');
+    await input.fill('md5');
+    await page.locator('.category-filter').filter({ hasText: /^Images$/ }).click();
+    await expect(input).toHaveValue('md5');
+
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/tools/?category=developer&tags=hash');
+      window.history.pushState({}, '', '/tools/?category=developer');
+    });
+    await page.goBack();
+    await expect(input).toHaveValue('md5');
+    await expect(page.locator('.category-filter[data-active="true"]')).toHaveText('Developer');
+    await expect(page.locator('.tag-filter[aria-pressed="true"]')).toHaveText('Hash');
+    await expect(page).toHaveURL(/\/tools\/\?category=developer&tags=hash$/);
   });
 
   test('Vietnamese directory searches localized titles, descriptions, categories and tags without accents', async ({
@@ -255,7 +274,7 @@ test.describe('Quick search and tool discovery', () => {
   }) => {
     await gotoDirectory(page, '/vi/tools/');
     const input = page.locator('.directory-search-input');
-    await expect(page.locator('.directory-card')).toHaveCount(50);
+    await expect(page.locator('.directory-card')).toHaveCount(53);
     await input.fill('cat anh');
     await expect(page.locator('.directory-card').first().locator('.directory-title')).toHaveText(
       vi['tool.crop.name'],
@@ -293,9 +312,11 @@ test.describe('Quick search and tool discovery', () => {
     const toggle = page.locator('.tag-panel-toggle');
     await expect(toggle).toContainText('All tags (105)');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).not.toHaveAttribute('aria-controls', /./);
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute('aria-controls', 'directory-tag-panel');
     const panel = page.locator('.tag-panel');
     await expect(panel).toBeVisible();
     await expect(panel.locator('.tag-panel-input')).toBeFocused();
@@ -329,7 +350,7 @@ test.describe('Quick search and tool discovery', () => {
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/json');
     const payload = (await response.json()) as Array<Record<string, unknown>>;
-    expect(payload).toHaveLength(50);
+    expect(payload).toHaveLength(53);
     expect(payload.map((item) => item.id)).toEqual([
       'qr',
       'compress',
@@ -381,8 +402,11 @@ test.describe('Quick search and tool discovery', () => {
       'svgpng',
       'datediff',
       'loan',
+      'pdf',
+      'markdown',
+      'timezone',
     ]);
-    expect(JSON.stringify(payload)).not.toMatch(/github|Pages/i);
+    expect(JSON.stringify(payload)).not.toMatch(/github/i);
     const viIndex = await request.get('/tool-index/vi.json');
     expect(viIndex.status()).toBe(200);
     const viPayload = (await viIndex.json()) as Array<Record<string, unknown>>;
@@ -415,7 +439,7 @@ test.describe('Quick search and tool discovery', () => {
           };
         });
       });
-      expect(cards).toHaveLength(50);
+      expect(cards).toHaveLength(53);
       for (const card of cards) {
         expect(card.display, `CTA display at ${width}px`).toBe('flex');
         expect(card.circleDisplay, `arrow circle display at ${width}px`).toBe('grid');
