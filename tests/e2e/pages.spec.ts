@@ -165,7 +165,7 @@ test.describe('About, Privacy, Terms and Contact', () => {
     await expect(document).toContainText(
       'EpixTools uses Google Tag Manager and Google Analytics, which load automatically',
     );
-    await expect(document).toContainText('MIT License');
+    await expect(document).toContainText('PolyForm Noncommercial License 1.0.0');
     await expect(document).toContainText('No warranty');
     await expect(document).toContainText('Limitation of liability');
     await expect(document).toContainText('voluntary');

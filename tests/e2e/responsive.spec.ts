@@ -644,18 +644,52 @@ test.describe('Responsive layout', () => {
         await last.click();
         const selected = page.locator('.tag-filter[aria-pressed="true"]');
         await expect(selected).toHaveText(lastLabel);
-        await selected.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+        await selected.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await expect(selected).toBeInViewport({ ratio: 1 });
 
         await page.locator('.tag-panel-toggle').click();
         const panel = page.locator('.tag-panel');
         await expect(panel).toBeVisible();
+        await expect(panel.locator('.tag-panel-input')).toBeFocused();
         const panelBox = await panel.boundingBox();
         expect(panelBox, `tag panel missing at ${path} ${width}px`).not.toBeNull();
         expect(panelBox!.x, `tag panel left at ${path} ${width}px`).toBeGreaterThanOrEqual(-1);
         expect(panelBox!.x + panelBox!.width, `tag panel right at ${path} ${width}px`).toBeLessThanOrEqual(
           width + 1,
         );
+        const panelLayout = await page.evaluate(() => {
+          const current = document.querySelector<HTMLElement>('.tag-panel');
+          const controls = document.querySelector<HTMLElement>('.directory-controls');
+          const status = document.querySelector<HTMLElement>('.directory-status-row');
+          if (!current || !controls || !status) throw new Error('Tag panel layout missing');
+          const panelRect = current.getBoundingClientRect();
+          const controlsRect = controls.getBoundingClientRect();
+          const statusRect = status.getBoundingClientRect();
+          return {
+            position: getComputedStyle(current).position,
+            panel: panelRect.toJSON(),
+            controls: controlsRect.toJSON(),
+            statusTop: statusRect.top,
+            viewportHeight: window.innerHeight,
+          };
+        });
+        if (width <= 640) {
+          expect(panelLayout.position, `tag panel flow at ${path} ${width}px`).toBe('static');
+          expect(panelLayout.panel.left, `tag panel left at ${path} ${width}px`).toBeGreaterThanOrEqual(
+            panelLayout.controls.left - 0.5,
+          );
+          expect(panelLayout.panel.right, `tag panel right at ${path} ${width}px`).toBeLessThanOrEqual(
+            panelLayout.controls.right + 0.5,
+          );
+          expect(panelLayout.panel.top, `tag panel top at ${path} ${width}px`).toBeGreaterThanOrEqual(0);
+          expect(panelLayout.panel.bottom, `tag panel bottom at ${path} ${width}px`).toBeLessThanOrEqual(
+            panelLayout.viewportHeight + 1,
+          );
+          expect(
+            panelLayout.panel.bottom,
+            `tag panel overlaps results at ${path} ${width}px`,
+          ).toBeLessThanOrEqual(panelLayout.statusTop + 0.5);
+        }
         await expectNoHorizontalOverflow(page);
         await page.keyboard.press('Escape');
         await expect(panel).toHaveCount(0);

@@ -64,7 +64,7 @@ const en = {
   'footer.legalTitle': 'Legal',
   'footer.source': 'Source code',
   'footer.contributing': 'Contributing',
-  'footer.license': 'MIT License',
+  'footer.license': 'PolyForm Noncommercial License 1.0.0',
   'footer.rights': '© {year} EpixTools. All rights reserved.',
   'footer.staticNote': 'Private by design. Tools run in your browser.',
 
@@ -1510,7 +1510,7 @@ const en = {
   'terms.useTitle': 'Acceptable use',
   'terms.useBody': 'You may use EpixTools for lawful personal and professional purposes. You are responsible for the content you process and for ensuring you have the rights and permissions needed to use it. You must not misuse the site, interfere with its operation or security, attempt to bypass access controls, scrape or overload the service, or use a tool to infringe intellectual property, privacy, or other rights.',
   'terms.ipTitle': 'Your content and our site',
-  'terms.ipBody': 'You retain any rights you have in the files, text, images, and other content you process with the tools. Outputs you create are yours to use, subject to any third-party rights that may apply to the underlying content or material. The EpixTools name, visual design, and site code are protected by applicable intellectual property laws; the site code is made available under the MIT License.',
+  'terms.ipBody': 'You retain any rights you have in the files, text, images, and other content you process with the tools. Outputs you create are yours to use, subject to any third-party rights that may apply to the underlying content or material. The EpixTools name, visual design, and site code are protected by applicable intellectual property laws; the site code is made available under the PolyForm Noncommercial License 1.0.0.',
   'terms.thirdPartyTitle': 'Third-party services',
   'terms.thirdPartyBody': 'EpixTools uses Google Tag Manager and Google Analytics, which load automatically when you use the site and are subject to Google’s terms and privacy policy. Some features may let you request public content or media from a third-party service directly from your browser; that service’s terms and privacy policy apply to that content. External links, including donation links, lead to services we do not control. EpixTools is not affiliated with or endorsed by any third-party service mentioned on the site.',
   'terms.disclaimerTitle': 'No warranty',

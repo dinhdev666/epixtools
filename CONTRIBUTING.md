@@ -1,6 +1,6 @@
 # Contributing to EpixTools
 
-Thanks for helping make small, private tools better. This project is MIT-licensed and runs as a static site, so every contribution should preserve the zero-backend model.
+Thanks for helping make small, private tools better. This project is source-available under the PolyForm Noncommercial License 1.0.0 and runs as a static site, so every contribution should preserve the zero-backend model.
 
 ## Ground rules
 
@@ -186,4 +186,4 @@ Never add telemetry beyond the documented, always-on Google Analytics integratio
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the MIT License in [LICENSE](LICENSE).
+By contributing, you agree that your contributions are licensed under the PolyForm Noncommercial License 1.0.0 in [LICENSE](LICENSE).

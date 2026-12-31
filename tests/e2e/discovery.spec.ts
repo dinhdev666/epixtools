@@ -389,6 +389,49 @@ test.describe('Quick search and tool discovery', () => {
     expect(viPayload.find((item) => item.id === 'crop')?.title).toBe(vi['tool.crop.name']);
     expect((await request.get('/tool-index/xx.json')).status()).toBe(404);
   });
+
+  test('every directory card keeps the Open tool action on one row with a circular arrow', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoDirectory(page, '/tools/');
+      const cards = await page.evaluate(() => {
+        return [...document.querySelectorAll<HTMLElement>('.directory-card')].map((card) => {
+          const cta = card.querySelector<HTMLElement>('.directory-cta');
+          const circle = cta?.querySelector<HTMLElement>('.cta-circle');
+          const icon = circle?.querySelector<SVGElement>('svg');
+          if (!cta || !circle || !icon) throw new Error('Directory CTA is incomplete');
+          const ctaBox = cta.getBoundingClientRect();
+          const circleBox = circle.getBoundingClientRect();
+          const iconBox = icon.getBoundingClientRect();
+          return {
+            display: getComputedStyle(cta).display,
+            circleDisplay: getComputedStyle(circle).display,
+            cta: ctaBox.toJSON(),
+            circle: circleBox.toJSON(),
+            icon: iconBox.toJSON(),
+          };
+        });
+      });
+      expect(cards).toHaveLength(50);
+      for (const card of cards) {
+        expect(card.display, `CTA display at ${width}px`).toBe('flex');
+        expect(card.circleDisplay, `arrow circle display at ${width}px`).toBe('grid');
+        expect(card.circle.width).toBeGreaterThanOrEqual(28);
+        expect(card.circle.height).toBeCloseTo(card.circle.width, 0);
+        expect(card.circle.left).toBeGreaterThanOrEqual(card.cta.left);
+        expect(card.circle.right).toBeLessThanOrEqual(card.cta.right);
+        expect(card.circle.top).toBeGreaterThanOrEqual(card.cta.top);
+        expect(card.circle.bottom).toBeLessThanOrEqual(card.cta.bottom);
+        expect(card.icon.left).toBeGreaterThanOrEqual(card.circle.left);
+        expect(card.icon.right).toBeLessThanOrEqual(card.circle.right);
+        expect(card.icon.top).toBeGreaterThanOrEqual(card.circle.top);
+        expect(card.icon.bottom).toBeLessThanOrEqual(card.circle.bottom);
+      }
+    }
+  });
 });
 
 function input(page: Page) {
