@@ -1,0 +1,179 @@
+/* SVG to PNG converter studio */
+
+.svgpng-studio .svgpng-dropzone {
+  inline-size: 100%;
+  min-inline-size: 0;
+  cursor: pointer;
+}
+
+.svgpng-studio .svgpng-dropzone.is-dragging {
+  border-color: var(--accent-strong);
+  background: var(--glass-strong);
+}
+
+.svgpng-filename {
+  margin: 0.45rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+
+.svgpng-source {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  unicode-bidi: isolate;
+  resize: vertical;
+  min-block-size: 10rem;
+  max-block-size: 24rem;
+}
+
+.svgpng-sanitized {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--glass-inset);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 540;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.svgpng-sanitized svg {
+  flex: none;
+  margin-block-start: 0.1rem;
+  color: var(--accent-strong);
+}
+
+.svgpng-widths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.svgpng-widths .segmented-option {
+  min-block-size: 2.6rem;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.svgpng-color-row {
+  margin-block-start: 0.55rem;
+}
+
+.svgpng-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-inline-size: 0;
+}
+
+.svgpng-panel .kit-result-title {
+  margin: 0;
+}
+
+.svgpng-result-panel {
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.svgpng-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  min-block-size: 9rem;
+  max-block-size: 22rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background: var(--glass-strong);
+  overflow: auto;
+}
+
+.svgpng-preview img,
+.svgpng-preview svg {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: 20rem;
+}
+
+.svgpng-preview img {
+  object-fit: contain;
+}
+
+.svgpng-preview-checker {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e6ebe8 25%, transparent 25%),
+    linear-gradient(-45deg, #e6ebe8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e6ebe8 75%),
+    linear-gradient(-45deg, transparent 75%, #e6ebe8 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.svgpng-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.svgpng-meta span:first-child {
+  font-weight: 620;
+  color: var(--ink);
+}
+
+.svgpng-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.svgpng-empty {
+  align-items: center;
+  justify-content: center;
+  min-block-size: 9rem;
+  padding: 1rem;
+  border: 1px dashed var(--line-soft);
+  border-radius: 1.1rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.svgpng-empty svg {
+  color: var(--accent-strong);
+}
+
+.svgpng-notice {
+  margin: 0;
+}
+
+@media (min-width: 420px) {
+  .svgpng-widths {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svgpng-studio .svgpng-dropzone,
+  .svgpng-preview {
+    transition: none;
+  }
+}

@@ -1,0 +1,109 @@
+/* Image collage studio layout additions. */
+
+.collage-studio .collage-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  min-inline-size: 0;
+}
+
+.collage-studio .collage-add {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.collage-studio .collage-count {
+  margin: 0;
+}
+
+.collage-studio .collage-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+}
+
+.collage-studio .collage-item {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.collage-studio .collage-item-thumb {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.85rem;
+  background: var(--glass);
+  object-fit: cover;
+}
+
+.collage-studio .collage-item-remove {
+  position: absolute;
+  inset-block-start: 0.3rem;
+  inset-inline-end: 0.3rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.65rem;
+  block-size: 1.65rem;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-strong);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 4px 10px -6px rgba(8, 35, 28, 0.6);
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.collage-studio .collage-item-remove:hover:not(:disabled) {
+  background: var(--accent-strong);
+  color: var(--button-fg);
+}
+
+.collage-studio .collage-item-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.collage-studio .collage-color-hex {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--field-border);
+  border-radius: 1rem;
+  background: var(--field);
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  unicode-bidi: isolate;
+}
+
+.collage-studio .collage-file-error,
+.collage-studio .collage-action-error {
+  margin: 0;
+}
+
+.collage-studio .collage-download {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collage-studio .collage-item-remove,
+  .collage-studio .btn {
+    transition: none;
+  }
+
+  .collage-studio .btn:hover {
+    transform: none;
+  }
+}

@@ -3,35 +3,55 @@ import { ShieldCheck } from 'lucide-react';
 import Breadcrumbs from '@/components/astro/Breadcrumbs.astro';
 import SiteFooter from '@/components/astro/SiteFooter.astro';
 import AgeStudio from '@/components/react/AgeStudio';
+import BarcodeStudio from '@/components/react/BarcodeStudio';
+import BaseStudio from '@/components/react/BaseStudio';
 import Base64Studio from '@/components/react/Base64Studio';
+import BlurStudio from '@/components/react/BlurStudio';
 import CaseStudio from '@/components/react/CaseStudio';
+import CollageStudio from '@/components/react/CollageStudio';
 import ColorStudio from '@/components/react/ColorStudio';
+import ColorblindStudio from '@/components/react/ColorblindStudio';
 import ContrastStudio from '@/components/react/ContrastStudio';
 import ConvertStudio from '@/components/react/ConvertStudio';
+import CronStudio from '@/components/react/CronStudio';
 import CounterStudio from '@/components/react/CounterStudio';
 import CropStudio from '@/components/react/CropStudio';
 import CsvStudio from '@/components/react/CsvStudio';
+import DateDiffStudio from '@/components/react/DateDiffStudio';
 import DiffStudio from '@/components/react/DiffStudio';
+import EntityStudio from '@/components/react/EntityStudio';
 import ExifStudio from '@/components/react/ExifStudio';
 import FaviconStudio from '@/components/react/FaviconStudio';
 import GradientStudio from '@/components/react/GradientStudio';
+import HmacStudio from '@/components/react/HmacStudio';
+import ImgPdfStudio from '@/components/react/ImgPdfStudio';
 import ImageCompressor from '@/components/react/ImageCompressor';
 import JsonStudio from '@/components/react/JsonStudio';
 import JwtStudio from '@/components/react/JwtStudio';
+import LinesStudio from '@/components/react/LinesStudio';
+import LoanStudio from '@/components/react/LoanStudio';
 import Md5Studio from '@/components/react/Md5Studio';
 import PaletteStudio from '@/components/react/PaletteStudio';
 import PasswordStudio from '@/components/react/PasswordStudio';
 import QrStudio from '@/components/react/QrStudio';
 import QrScanStudio from '@/components/react/QrScanStudio';
+import RadiusStudio from '@/components/react/RadiusStudio';
+import RegexStudio from '@/components/react/RegexStudio';
 import ResizeStudio from '@/components/react/ResizeStudio';
 import RotateStudio from '@/components/react/RotateStudio';
 import ScreenDpiStudio from '@/components/react/ScreenDpiStudio';
+import SchemeStudio from '@/components/react/SchemeStudio';
 import ShaStudio from '@/components/react/ShaStudio';
+import ShadowStudio from '@/components/react/ShadowStudio';
+import SlugStudio from '@/components/react/SlugStudio';
+import SvgPngStudio from '@/components/react/SvgPngStudio';
 import ThumbnailStudio from '@/components/react/ThumbnailStudio';
 import TimestampStudio from '@/components/react/TimestampStudio';
 import UnitStudio from '@/components/react/UnitStudio';
+import UrlParseStudio from '@/components/react/UrlParseStudio';
 import UrlStudio from '@/components/react/UrlStudio';
 import UuidStudio from '@/components/react/UuidStudio';
+import WatermarkStudio from '@/components/react/WatermarkStudio';
 import SiteHeader from '@/components/react/SiteHeader';
 import { TOOL_ICONS } from '@/components/tools/toolIcons';
 import ToolInfo from '@/components/tools/ToolInfo.astro';
@@ -156,6 +176,26 @@ const jsonLd = [
         {route === 'rotate' && <RotateStudio client:load locale={locale} messages={messages} />}
         {route === 'palette' && <PaletteStudio client:load locale={locale} messages={messages} />}
         {route === 'gradient' && <GradientStudio client:load locale={locale} messages={messages} />}
+        {route === 'regex' && <RegexStudio client:load locale={locale} messages={messages} />}
+        {route === 'urlparse' && <UrlParseStudio client:load locale={locale} messages={messages} />}
+        {route === 'slug' && <SlugStudio client:load locale={locale} messages={messages} />}
+        {route === 'lines' && <LinesStudio client:load locale={locale} messages={messages} />}
+        {route === 'entity' && <EntityStudio client:load locale={locale} messages={messages} />}
+        {route === 'base' && <BaseStudio client:load locale={locale} messages={messages} />}
+        {route === 'cron' && <CronStudio client:load locale={locale} messages={messages} />}
+        {route === 'hmac' && <HmacStudio client:load locale={locale} messages={messages} />}
+        {route === 'shadow' && <ShadowStudio client:load locale={locale} messages={messages} />}
+        {route === 'radius' && <RadiusStudio client:load locale={locale} messages={messages} />}
+        {route === 'scheme' && <SchemeStudio client:load locale={locale} messages={messages} />}
+        {route === 'colorblind' && <ColorblindStudio client:load locale={locale} messages={messages} />}
+        {route === 'watermark' && <WatermarkStudio client:load locale={locale} messages={messages} />}
+        {route === 'blur' && <BlurStudio client:load locale={locale} messages={messages} />}
+        {route === 'collage' && <CollageStudio client:load locale={locale} messages={messages} />}
+        {route === 'imgpdf' && <ImgPdfStudio client:load locale={locale} messages={messages} />}
+        {route === 'barcode' && <BarcodeStudio client:load locale={locale} messages={messages} />}
+        {route === 'svgpng' && <SvgPngStudio client:load locale={locale} messages={messages} />}
+        {route === 'datediff' && <DateDiffStudio client:load locale={locale} messages={messages} />}
+        {route === 'loan' && <LoanStudio client:load locale={locale} messages={messages} />}
       </div>
     </div>
 

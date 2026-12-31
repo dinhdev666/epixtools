@@ -1,0 +1,104 @@
+/* Barcode generator studio */
+
+.barcode-studio .barcode-data-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  unicode-bidi: isolate;
+}
+
+.barcode-studio .barcode-checkdigit {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.barcode-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  min-inline-size: 0;
+}
+
+.barcode-stage-head .kit-result-title {
+  margin: 0;
+}
+
+.barcode-output {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background: var(--glass-strong);
+  overflow: auto;
+}
+
+.barcode-output svg {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: 24rem;
+  border-radius: 0.35rem;
+}
+
+.barcode-meta {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.barcode-empty {
+  align-items: center;
+  justify-content: center;
+  min-block-size: 11rem;
+  padding: 1rem;
+  border: 1px dashed var(--line-soft);
+  border-radius: 1.1rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.barcode-empty svg {
+  color: var(--accent-strong);
+}
+
+.barcode-export {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-inline-size: 0;
+}
+
+.barcode-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.barcode-actions .btn {
+  inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.barcode-notice {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barcode-output,
+  .barcode-actions .btn {
+    transition: none;
+  }
+}

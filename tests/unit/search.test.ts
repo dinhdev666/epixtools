@@ -189,6 +189,7 @@ describe('localized relevance guards', () => {
     expect(searchTools(buildToolSearchIndex('ko'), '해시').map((item) => item.id)).toEqual([
       'md5',
       'sha',
+      'hmac',
     ]);
   });
 
@@ -227,7 +228,7 @@ describe('localized index builder', () => {
   it('builds one fully localized entry per registered tool in registry order', () => {
     const index = buildToolSearchIndex('en');
     expect(index.map((item) => item.id)).toEqual([...TOOL_IDS]);
-    expect(index).toHaveLength(30);
+    expect(index).toHaveLength(50);
     const compress = index.find((item) => item.id === 'compress')!;
     expect(compress).toMatchObject({
       slug: 'compress-image',

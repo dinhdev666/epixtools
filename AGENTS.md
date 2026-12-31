@@ -23,7 +23,7 @@ src/
   components/
     astro/     shared static components (Breadcrumbs, SiteFooter)
     pages/     HomePage, ToolPage, ToolsPage and InfoPage compositions
-    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the thirty tool studios
+    react/     hydrated islands: SiteHeader (with SearchDialog, LanguageMenu, ThemeControls), AnalyticsNotice, ToolDirectory and the fifty tool studios
     tools/     ToolInfo shared sections and the toolIcons map
     ui/        Brand mark, ThumbnailArt, portal PickerModal, ColorPicker, DateTimePicker and SelectControl
   config/      site constants and resolved build-time analytics settings

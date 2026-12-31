@@ -1,0 +1,67 @@
+/* Line Tools */
+
+.lines-studio .lines-input,
+.lines-studio .lines-output {
+  min-block-size: 11rem;
+}
+
+.lines-studio .lines-output {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lines-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.7rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.lines-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-inline-size: 0;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass-strong);
+}
+
+.lines-stat-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 580;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lines-stat-value {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  font-weight: 680;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.lines-studio button:focus-visible,
+.lines-studio input:focus-visible,
+.lines-studio textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lines-studio * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,59 @@
+/* HMAC Generator studio. */
+
+.hmac-studio .hmac-secret-input,
+.hmac-studio .hmac-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.hmac-studio .hmac-secret-input {
+  unicode-bidi: isolate;
+}
+
+.hmac-studio .hmac-textarea {
+  min-block-size: 9rem;
+}
+
+.hmac-outputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-inline-size: 0;
+}
+
+.hmac-output-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-inline-size: 0;
+}
+
+.hmac-output-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.hmac-output-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.hmac-studio .hmac-copy {
+  flex: none;
+  min-block-size: 2.3rem;
+}
+
+.hmac-studio .hmac-output {
+  min-block-size: 4.6rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-all;
+  unicode-bidi: isolate;
+}

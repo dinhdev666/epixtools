@@ -94,7 +94,7 @@ describe('localized routes', () => {
     expect(localizeToolPath('de', 'unknown' as never)).toBeNull();
   });
 
-  it('exposes exactly thirty tools and thirty-six routes', () => {
+  it('exposes exactly fifty tools and fifty-six routes', () => {
     expect([...TOOL_SLUGS]).toEqual([
       'qr-code',
       'compress-image',
@@ -126,6 +126,26 @@ describe('localized routes', () => {
       'rotate-image',
       'image-palette',
       'css-gradient-generator',
+      'regex-tester',
+      'url-parser',
+      'slug-generator',
+      'line-tools',
+      'html-entity-encoder',
+      'number-base-converter',
+      'cron-expression-explainer',
+      'hmac-generator',
+      'css-box-shadow-generator',
+      'css-border-radius-generator',
+      'color-scheme-generator',
+      'color-blindness-simulator',
+      'image-watermark',
+      'blur-pixelate-image',
+      'image-collage',
+      'image-to-pdf',
+      'barcode-generator',
+      'svg-to-png',
+      'date-difference-calculator',
+      'loan-calculator',
     ]);
     expect(PAGE_ROUTE_KEYS).toEqual(['home', 'tools', 'about', 'privacy', 'terms', 'contact']);
     expect(ROUTE_KEYS).toEqual([
@@ -165,6 +185,26 @@ describe('localized routes', () => {
       'rotate',
       'palette',
       'gradient',
+      'regex',
+      'urlparse',
+      'slug',
+      'lines',
+      'entity',
+      'base',
+      'cron',
+      'hmac',
+      'shadow',
+      'radius',
+      'scheme',
+      'colorblind',
+      'watermark',
+      'blur',
+      'collage',
+      'imgpdf',
+      'barcode',
+      'svgpng',
+      'datediff',
+      'loan',
     ]);
     expect(getToolRoute('qr-code')).toBe('qr');
     expect(getToolRoute('compress-image')).toBe('compress');

@@ -83,7 +83,7 @@ test.describe('Home, localization and appearance', () => {
 
     const stats = page.locator('.stats-band .stat');
     await expect(stats).toHaveCount(4);
-    await expect(stats.nth(0)).toContainText('30');
+    await expect(stats.nth(0)).toContainText('50');
     await expect(stats.nth(0)).toContainText('free browser tools');
     await expect(stats.nth(1)).toContainText('30');
     await expect(stats.nth(1)).toContainText('languages supported');

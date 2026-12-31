@@ -1,0 +1,24 @@
+/* HTML Entity Encoder & Decoder studio. */
+
+.entity-studio .entity-textarea {
+  min-block-size: 12rem;
+}
+
+.entity-studio .entity-output {
+  min-block-size: 14rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.entity-option {
+  padding: 0.62rem 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: var(--glass-inset);
+}
+
+.entity-malformed {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
