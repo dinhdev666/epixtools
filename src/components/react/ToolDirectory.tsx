@@ -1,9 +1,15 @@
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, Search, Tags, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LocaleCode } from '@/i18n/config';
 import type { DirectoryMessages } from '@/i18n/subset';
 import { createTranslator } from '@/i18n/translate';
 import { searchTools } from '@/lib/search/score';
+import {
+  buildQuickTags,
+  buildTagOptions,
+  filterTagOptions,
+  TAG_PAGE_SIZE,
+} from '@/lib/search/tags';
 import type { ToolSearchEntry } from '@/lib/search/types';
 import { TOOL_CATEGORIES } from '@/lib/tools/registry';
 import type { ToolCategoryId, ToolTagId } from '@/lib/tools/registry';
@@ -30,8 +36,14 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ToolCategoryId | null>(null);
   const [selectedTags, setSelectedTags] = useState<ToolTagId[]>([]);
+  const [tagsOpen, setTagsOpen] = useState(false);
+  const [tagQuery, setTagQuery] = useState('');
+  const [tagLimit, setTagLimit] = useState(TAG_PAGE_SIZE);
   const [ready, setReady] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const tagButtonRef = useRef<HTMLButtonElement>(null);
+  const tagPanelRef = useRef<HTMLDivElement>(null);
+  const tagSearchRef = useRef<HTMLInputElement>(null);
 
   const categoryLabels = useMemo(() => {
     const map = new Map<ToolCategoryId, string>();
@@ -39,15 +51,21 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
     return map;
   }, [initialIndex]);
 
-  const availableTags = useMemo(() => {
-    const seen = new Map<ToolTagId, string>();
-    for (const entry of initialIndex) {
-      entry.tags.forEach((tag, index) => {
-        if (!seen.has(tag)) seen.set(tag, entry.tagLabels[index] ?? tag);
-      });
-    }
-    return Array.from(seen, ([id, label]) => ({ id, label }));
-  }, [initialIndex]);
+  const tagOptions = useMemo(() => buildTagOptions(initialIndex), [initialIndex]);
+  const quickTags = useMemo(
+    () => buildQuickTags(tagOptions, selectedTags),
+    [tagOptions, selectedTags],
+  );
+  const orderedPanelTags = useMemo(() => {
+    const matching = filterTagOptions(tagOptions, tagQuery).sort((a, b) =>
+      a.label.localeCompare(b.label),
+    );
+    return [
+      ...matching.filter((tag) => selectedTags.includes(tag.id)),
+      ...matching.filter((tag) => !selectedTags.includes(tag.id)),
+    ];
+  }, [tagOptions, tagQuery, selectedTags]);
+  const visiblePanelTags = orderedPanelTags.slice(0, tagLimit);
 
   useEffect(() => {
     // The inline boot script captures a shared `q` term into memory and removes
@@ -65,7 +83,7 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
             (params.get('tags') ?? '')
               .split(',')
               .map((tag) => tag.trim())
-              .filter((tag): tag is ToolTagId => availableTags.some((item) => item.id === tag)),
+              .filter((tag): tag is ToolTagId => tagOptions.some((item) => item.id === tag)),
           ),
         ),
       );
@@ -80,7 +98,32 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
       cancelAnimationFrame(frame);
       window.removeEventListener('popstate', handlePopState);
     };
-  }, [availableTags]);
+  }, [tagOptions]);
+
+  useEffect(() => {
+    if (tagsOpen) tagSearchRef.current?.focus();
+  }, [tagsOpen]);
+
+  useEffect(() => {
+    if (!tagsOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (tagPanelRef.current?.contains(target) || tagButtonRef.current?.contains(target)) return;
+      setTagsOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setTagsOpen(false);
+      tagButtonRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [tagsOpen]);
 
   useEffect(() => {
     if (!ready) return;
@@ -110,6 +153,16 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
     setSelectedTags((previous) =>
       previous.includes(tag) ? previous.filter((item) => item !== tag) : [...previous, tag],
     );
+  }
+
+  function toggleTagPanel() {
+    if (tagsOpen) {
+      setTagsOpen(false);
+      return;
+    }
+    setTagQuery('');
+    setTagLimit(TAG_PAGE_SIZE);
+    setTagsOpen(true);
   }
 
   function clearFilters() {
@@ -184,12 +237,12 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
           </div>
         </div>
 
-        <div className="directory-filter-block">
+        <div className="directory-filter-block directory-tag-block">
           <span className="directory-filter-label" id="directory-tag-label">
             {t('tools.tagsLabel')}
           </span>
           <div className="directory-tag-row" role="group" aria-labelledby="directory-tag-label">
-            {availableTags.map((tag) => {
+            {quickTags.map((tag) => {
               const active = selectedTags.includes(tag.id);
               return (
                 <button
@@ -204,7 +257,100 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
                 </button>
               );
             })}
+            <button
+              ref={tagButtonRef}
+              type="button"
+              className="tag-panel-toggle"
+              aria-expanded={tagsOpen}
+              aria-controls="directory-tag-panel"
+              onClick={toggleTagPanel}
+            >
+              <Tags size={14} strokeWidth={2} aria-hidden="true" />
+              {t('tools.allTags', { count: tagOptions.length })}
+            </button>
           </div>
+          {tagsOpen && (
+            <div
+              ref={tagPanelRef}
+              id="directory-tag-panel"
+              className="tag-panel glass-strong"
+              role="dialog"
+              aria-label={t('tools.tagsLabel')}
+            >
+              <div className="tag-panel-head">
+                <span className="tag-panel-title">{t('tools.tagsLabel')}</span>
+                <button
+                  type="button"
+                  className="tag-panel-close"
+                  aria-label={t('common.close')}
+                  onClick={() => {
+                    setTagsOpen(false);
+                    tagButtonRef.current?.focus();
+                  }}
+                >
+                  <X size={16} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="tag-panel-search">
+                <Search size={16} strokeWidth={1.9} aria-hidden="true" />
+                <input
+                  ref={tagSearchRef}
+                  type="search"
+                  className="tag-panel-input"
+                  aria-label={t('tools.tagSearchLabel')}
+                  placeholder={t('tools.tagSearchPlaceholder')}
+                  value={tagQuery}
+                  onChange={(event) => {
+                    setTagQuery(event.target.value);
+                    setTagLimit(TAG_PAGE_SIZE);
+                  }}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+              </div>
+              {orderedPanelTags.length > 0 ? (
+                <>
+                  <div
+                    className="tag-panel-list"
+                    role="group"
+                    aria-labelledby="directory-tag-label"
+                  >
+                    {visiblePanelTags.map((tag) => {
+                      const active = selectedTags.includes(tag.id);
+                      return (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          className="tag-option"
+                          aria-pressed={active}
+                          data-active={active ? 'true' : 'false'}
+                          onClick={() => toggleTag(tag.id)}
+                        >
+                          <span>{tag.label}</span>
+                          <span className="tag-option-count" aria-hidden="true">
+                            {tag.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {visiblePanelTags.length < orderedPanelTags.length && (
+                    <button
+                      type="button"
+                      className="tag-panel-more"
+                      onClick={() => setTagLimit((value) => value + TAG_PAGE_SIZE)}
+                    >
+                      {t('tools.showMoreTags')}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p className="tag-panel-empty" role="status">
+                  {t('tools.noTagsFound')}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="directory-status-row">

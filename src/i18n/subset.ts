@@ -52,11 +52,17 @@ export const SHELL_KEYS = [
 export type ShellMessages = Pick<Messages, (typeof SHELL_KEYS)[number]>;
 
 export const DIRECTORY_KEYS = [
+  'common.close',
   'search.clear',
   'tools.searchLabel',
   'tools.searchPlaceholder',
   'tools.categoryLabel',
   'tools.tagsLabel',
+  'tools.allTags',
+  'tools.tagSearchLabel',
+  'tools.tagSearchPlaceholder',
+  'tools.noTagsFound',
+  'tools.showMoreTags',
   'tools.allCategories',
   'tools.clearFilters',
   'tools.resultsCount',

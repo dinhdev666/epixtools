@@ -342,7 +342,7 @@ test.describe('Responsive layout', () => {
     }
   });
 
-  test('home free panel keeps its copy and oversized word art inside the card for every locale', async ({
+  test('home stats, category cards and tool deck stay inside the viewport for every locale', async ({
     page,
   }) => {
     test.setTimeout(180_000);
@@ -361,61 +361,47 @@ test.describe('Responsive layout', () => {
             return {
               left: rect.left,
               right: rect.right,
-              top: rect.top,
-              bottom: rect.bottom,
               scrollWidth: element.scrollWidth,
               clientWidth: element.clientWidth,
             };
           };
-          const panel = document.querySelector<HTMLElement>('.free-panel')!;
-          const style = getComputedStyle(panel);
-          const rect = panel.getBoundingClientRect();
+          const cards = [...document.querySelectorAll<HTMLElement>('.category-card')].map((card) => {
+            const rect = card.getBoundingClientRect();
+            return { left: rect.left, right: rect.right };
+          });
+          const tools = [...document.querySelectorAll<HTMLElement>('.hero-tool')].map((tool) => {
+            const rect = tool.getBoundingClientRect();
+            return { left: rect.left, right: rect.right };
+          });
           return {
-            panel: {
-              ...box('.free-panel'),
-              contentLeft: rect.left + Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.borderLeftWidth),
-              contentRight: rect.right - Number.parseFloat(style.paddingRight) - Number.parseFloat(style.borderRightWidth),
-            },
-            copy: box('.free-copy'),
-            title: box('#free-title'),
-            body: box('.free-body'),
-            actions: box('.free-actions'),
-            badge: box('.free-badge'),
-            art: box('.free-art'),
-            word: box('.free-word'),
-            caption: box('.free-big-caption'),
+            stats: box('.stats-band'),
+            categories: box('.category-grid'),
+            deck: box('.hero-deck'),
+            cards,
+            tools,
+            viewport: window.innerWidth,
           };
         });
         const where = `${path} at ${width}px`;
-        // The oversized word and its halo must not widen the grid track or get cut by the card.
-        expect(geometry.panel.scrollWidth, `hidden horizontal overflow for ${where}`).toBeLessThanOrEqual(
-          geometry.panel.clientWidth + 1,
-        );
         for (const [name, part] of [
-          ['copy', geometry.copy],
-          ['title', geometry.title],
-          ['body', geometry.body],
-          ['actions', geometry.actions],
-          ['badge', geometry.badge],
-          ['art', geometry.art],
-          ['caption', geometry.caption],
+          ['stats', geometry.stats],
+          ['categories', geometry.categories],
+          ['deck', geometry.deck],
         ] as const) {
-          expect(part.left, `${name} left edge for ${where}`).toBeGreaterThanOrEqual(
-            geometry.panel.contentLeft - 1,
+          expect(part.scrollWidth, `${name} self-overflow for ${where}`).toBeLessThanOrEqual(
+            part.clientWidth + 1,
           );
-          expect(part.right, `${name} right edge for ${where}`).toBeLessThanOrEqual(
-            geometry.panel.contentRight + 1,
-          );
+          expect(part.left, `${name} left edge for ${where}`).toBeGreaterThanOrEqual(-1);
+          expect(part.right, `${name} right edge for ${where}`).toBeLessThanOrEqual(geometry.viewport + 1);
         }
-        expect(geometry.word.scrollWidth, `word art self-overflow for ${where}`).toBeLessThanOrEqual(
-          geometry.word.clientWidth + 1,
-        );
-        expect(geometry.word.left, `word art left edge for ${where}`).toBeGreaterThanOrEqual(
-          geometry.panel.left - 1,
-        );
-        expect(geometry.word.right, `word art right edge for ${where}`).toBeLessThanOrEqual(
-          geometry.panel.right + 1,
-        );
+        for (const card of geometry.cards) {
+          expect(card.left, `category card left for ${where}`).toBeGreaterThanOrEqual(-1);
+          expect(card.right, `category card right for ${where}`).toBeLessThanOrEqual(geometry.viewport + 1);
+        }
+        for (const tool of geometry.tools) {
+          expect(tool.left, `hero tool left for ${where}`).toBeGreaterThanOrEqual(-1);
+          expect(tool.right, `hero tool right for ${where}`).toBeLessThanOrEqual(geometry.viewport + 1);
+        }
       }
     }
   });
@@ -584,7 +570,7 @@ test.describe('Responsive layout', () => {
           if (!row || !controls) throw new Error('Directory filter rows missing');
           const rowBox = row.getBoundingClientRect();
           const controlsBox = controls.getBoundingClientRect();
-          const chips = [...row.querySelectorAll<HTMLElement>('.tag-filter')].map((chip) => {
+          const chips = [...row.querySelectorAll<HTMLElement>('.tag-filter, .tag-panel-toggle')].map((chip) => {
             const rect = chip.getBoundingClientRect();
             return {
               text: (chip.textContent ?? '').trim(),
@@ -625,10 +611,25 @@ test.describe('Responsive layout', () => {
           );
         }
         const last = page.locator('.tag-filter').last();
+        const lastLabel = (await last.textContent())!.trim();
         await last.click();
-        await expect(last).toHaveAttribute('aria-pressed', 'true');
-        await last.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-        await expect(last).toBeInViewport({ ratio: 1 });
+        const selected = page.locator('.tag-filter[aria-pressed="true"]');
+        await expect(selected).toHaveText(lastLabel);
+        await selected.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+        await expect(selected).toBeInViewport({ ratio: 1 });
+
+        await page.locator('.tag-panel-toggle').click();
+        const panel = page.locator('.tag-panel');
+        await expect(panel).toBeVisible();
+        const panelBox = await panel.boundingBox();
+        expect(panelBox, `tag panel missing at ${path} ${width}px`).not.toBeNull();
+        expect(panelBox!.x, `tag panel left at ${path} ${width}px`).toBeGreaterThanOrEqual(-1);
+        expect(panelBox!.x + panelBox!.width, `tag panel right at ${path} ${width}px`).toBeLessThanOrEqual(
+          width + 1,
+        );
+        await expectNoHorizontalOverflow(page);
+        await page.keyboard.press('Escape');
+        await expect(panel).toHaveCount(0);
       }
     }
   });

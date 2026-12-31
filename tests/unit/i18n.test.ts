@@ -114,14 +114,15 @@ describe('locale configuration', () => {
 describe('translator', () => {
   it('returns source copy for the active locale', () => {
     const t = createTranslator(en);
-    expect(t('home.heroTitleLine1')).toBe('Small tools.');
-    expect(t('home.heroTitleLine2')).toBe('Zero uploads.');
+    expect(t('home.heroTitleLine1')).toBe('Everything you need.');
+    expect(t('home.heroTitleLine2')).toBe('Nothing you upload.');
   });
 
   it('interpolates every placeholder occurrence', () => {
     const t = createTranslator(en);
     expect(t('footer.rights', { year: 2030 })).toContain('2030');
-    expect(t('footer.rights', { year: 2030 })).toContain('Phạm Văn Định');
+    expect(t('footer.rights', { year: 2030 })).toContain('EpixTools');
+    expect(t('footer.rights', { year: 2030 })).not.toContain('Phạm Văn Định');
     expect(t('youtube.downloadButton', { quality: 'HD' })).toBe('Download HD');
   });
 
@@ -200,6 +201,7 @@ describe('locale catalogs', () => {
     expect(en['analyticsNotice.body']).not.toMatch(/Privacy settings|Allow analytics|Essential only/);
     expect(en['privacy.analyticsBody']).toContain('automatically on every page view');
     expect(en['privacy.analyticsBody']).toContain('There is no opt-out control');
+    expect(en['privacy.analyticsBody']).toContain('always on');
     expect(Object.keys(en).some((key) => key.startsWith('consent.'))).toBe(false);
 
     for (const code of LOCALE_CODES) {
@@ -217,14 +219,43 @@ describe('locale catalogs', () => {
       expect(catalog['privacy.storageBody'], `${code}: notice key`).toContain('epixtools-analytics-notice');
       expect(catalog['privacy.storageBody'], `${code}: acknowledgement value`).toContain('acknowledged');
       expect(catalog['privacy.storageBody'], `${code}: retired key absent`).not.toContain('epixtools-analytics-consent');
-      expect(catalog['privacy.networkBody'], `${code}: YouTube CDN`).toContain('i.ytimg.com');
       expect(catalog['privacy.analyticsBody'], `${code}: GTM`).toContain('Google Analytics');
       expect(catalog['privacy.analyticsBody'], `${code}: analytics tag manager`).toContain('Google Tag Manager');
       expect(catalog['privacy.analyticsBody'], `${code}: cookies`).toContain('_ga');
       expect(catalog['privacy.analyticsBody'], `${code}: cookie wildcard`).toContain('_ga_*');
-      expect(catalog['terms.thirdPartyBody'], `${code}: third parties`).toContain('YouTube');
       expect(catalog['privacy.effectiveDate'], `${code}: privacy date`).toContain('2026');
       expect(catalog['terms.effectiveDate'], `${code}: terms date`).toContain('2026');
+      expect(catalog['footer.rights'], `${code}: rights`).not.toContain('Phạm Văn Định');
+    }
+  });
+
+  it('keeps creator names and tool-specific legal references out of public copy', () => {
+    const publicKeys = sourceKeys.filter(
+      (key) =>
+        key === 'footer.rights' ||
+        key.startsWith('about.') ||
+        key.startsWith('contact.') ||
+        key.startsWith('privacy.') ||
+        key.startsWith('terms.'),
+    );
+    for (const code of LOCALE_CODES) {
+      const catalog = catalogs[code] as Record<string, string>;
+      for (const key of publicKeys) {
+        const value = catalog[key] ?? '';
+        expect(value, `${code}:${key}`).not.toContain('Phạm Văn Định');
+        expect(value, `${code}:${key}`).not.toMatch(/YouTube|i\.ytimg\.com|Buy Me a Coffee|Patreon/i);
+        expect(value, `${code}:${key}`).not.toMatch(/Vietnam|Việt Nam/i);
+      }
+    }
+  });
+
+  it('ships the new home and directory tag keys in every catalog', () => {
+    for (const code of LOCALE_CODES) {
+      const catalog = catalogs[code] as Record<string, string>;
+      expect(catalog['home.statToolsValue'], `${code}: tool count placeholder`).toBe('{count}');
+      expect(catalog['home.statLanguagesValue'], `${code}: language count`).toContain('30');
+      expect(catalog['home.categoryCount'], `${code}: category count`).toContain('{count}');
+      expect(catalog['tools.allTags'], `${code}: all tags`).toContain('{count}');
     }
   });
 });
