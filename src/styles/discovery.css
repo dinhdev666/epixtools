@@ -724,6 +724,7 @@
 
 .directory-filter-block {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 0.5rem;
 }
@@ -806,6 +807,8 @@
 
 .directory-tag-block {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tag-panel-toggle {
@@ -1518,9 +1521,11 @@
 /* Narrow screens: keep the tag picker in flow so it never hangs off the viewport or covers results. */
 @media (max-width: 640px) {
   .tag-panel {
+    box-sizing: border-box;
     position: static;
     width: 100%;
     max-width: 100%;
+    min-width: 0;
     margin-block-start: 0.55rem;
     transform-origin: top center;
     box-shadow:
