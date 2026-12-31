@@ -136,23 +136,25 @@ const termsSections = [
           </article>
 
           <div class="info-aside">
-            <div class="info-side-card glass">
-              <span class="info-side-icon info-side-icon-donate" aria-hidden="true">
-                <Heart size={21} strokeWidth={1.9} />
-              </span>
-              <h2>{t(locale, 'about.donateTitle')}</h2>
-              <p>{t(locale, 'about.donateBody')}</p>
-              <a
-                class="btn btn-primary btn-sm"
-                href={DONATE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Heart size={15} strokeWidth={2} aria-hidden="true" />
-                {t(locale, 'about.donateCta')}
-                <span class="sr-only"> ({t(locale, 'common.external')})</span>
-              </a>
-            </div>
+            {DONATE_URL && (
+              <div class="info-side-card glass">
+                <span class="info-side-icon info-side-icon-donate" aria-hidden="true">
+                  <Heart size={21} strokeWidth={1.9} />
+                </span>
+                <h2>{t(locale, 'about.donateTitle')}</h2>
+                <p>{t(locale, 'about.donateBody')}</p>
+                <a
+                  class="btn btn-primary btn-sm"
+                  href={DONATE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Heart size={15} strokeWidth={2} aria-hidden="true" />
+                  {t(locale, 'about.donateCta')}
+                  <span class="sr-only"> ({t(locale, 'common.external')})</span>
+                </a>
+              </div>
+            )}
             <div class="info-side-card glass">
               <span class="info-side-icon" aria-hidden="true">
                 <Mail size={21} strokeWidth={1.9} />

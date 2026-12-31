@@ -3,7 +3,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LocaleCode } from '@/i18n/config';
 import type { DirectoryMessages } from '@/i18n/subset';
 import { createTranslator } from '@/i18n/translate';
+import { fetchToolIndex } from '@/lib/search/client';
 import { searchTools } from '@/lib/search/score';
+import { takeInitialQuery } from '@/lib/search/handoff';
 import {
   buildQuickTags,
   buildTagOptions,
@@ -15,24 +17,20 @@ import { TOOL_CATEGORIES } from '@/lib/tools/registry';
 import type { ToolCategoryId, ToolTagId } from '@/lib/tools/registry';
 import { TOOL_ICONS } from '@/components/tools/toolIcons';
 
-declare global {
-  interface Window {
-    __epixtoolsInitialQuery?: string;
-  }
-}
-
 interface ToolDirectoryProps {
   locale: LocaleCode;
   messages: DirectoryMessages;
-  initialIndex: ToolSearchEntry[];
 }
 
 function isCategory(value: string): value is ToolCategoryId {
   return (TOOL_CATEGORIES as readonly string[]).includes(value);
 }
 
-export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryProps) {
+export default function ToolDirectory({ locale, messages }: ToolDirectoryProps) {
   const t = createTranslator(messages);
+  const [index, setIndex] = useState<ToolSearchEntry[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ToolCategoryId | null>(null);
   const [selectedTags, setSelectedTags] = useState<ToolTagId[]>([]);
@@ -45,13 +43,14 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   const tagPanelRef = useRef<HTMLDivElement>(null);
   const tagSearchRef = useRef<HTMLInputElement>(null);
 
+  const entries = useMemo(() => index ?? [], [index]);
   const categoryLabels = useMemo(() => {
     const map = new Map<ToolCategoryId, string>();
-    for (const entry of initialIndex) map.set(entry.category, entry.categoryLabel);
+    for (const entry of entries) map.set(entry.category, entry.categoryLabel);
     return map;
-  }, [initialIndex]);
+  }, [entries]);
 
-  const tagOptions = useMemo(() => buildTagOptions(initialIndex), [initialIndex]);
+  const tagOptions = useMemo(() => buildTagOptions(entries), [entries]);
   const quickTags = useMemo(
     () => buildQuickTags(tagOptions, selectedTags),
     [tagOptions, selectedTags],
@@ -68,14 +67,27 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   const visiblePanelTags = orderedPanelTags.slice(0, tagLimit);
 
   useEffect(() => {
-    // The inline boot script captures a shared `q` term into memory and removes
-    // it from the address before hydration or analytics. Fall back to the URL
-    // when that script did not run (for example, when analytics is disabled).
-    const capturedQuery = window.__epixtoolsInitialQuery;
+    let cancelled = false;
+    fetchToolIndex(locale)
+      .then((data) => {
+        if (!cancelled) setIndex(data);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale, loadAttempt]);
+
+  useEffect(() => {
+    if (!index) return;
+    // Module memory holds the captured initial term; popstate only restores
+    // filters and never clears what the visitor is currently typing.
     const applyFromUrl = (initial: boolean) => {
       const params = new URLSearchParams(window.location.search);
       const nextCategory = params.get('category') ?? '';
-      setQuery((initial ? capturedQuery : undefined) ?? params.get('q') ?? '');
+      if (initial) setQuery(takeInitialQuery() ?? params.get('q') ?? '');
       setCategory(isCategory(nextCategory) ? nextCategory : null);
       setSelectedTags(
         Array.from(
@@ -98,7 +110,7 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
       cancelAnimationFrame(frame);
       window.removeEventListener('popstate', handlePopState);
     };
-  }, [tagOptions]);
+  }, [index, tagOptions]);
 
   useEffect(() => {
     if (!tagsOpen) return;
@@ -151,8 +163,8 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
   }, [ready, query, category, selectedTags]);
 
   const results = useMemo(
-    () => searchTools(initialIndex, query, { category, tags: selectedTags }),
-    [initialIndex, query, category, selectedTags],
+    () => searchTools(entries, query, { category, tags: selectedTags }),
+    [entries, query, category, selectedTags],
   );
   const hasActiveFilters = query.trim().length > 0 || category !== null || selectedTags.length > 0;
 
@@ -269,7 +281,7 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
               type="button"
               className="tag-panel-toggle"
               aria-expanded={tagsOpen}
-              aria-controls="directory-tag-panel"
+              aria-controls={tagsOpen ? 'directory-tag-panel' : undefined}
               onClick={toggleTagPanel}
             >
               <Tags size={14} strokeWidth={2} aria-hidden="true" />
@@ -373,7 +385,26 @@ export default function ToolDirectory({ messages, initialIndex }: ToolDirectoryP
         </div>
       </div>
 
-      {results.length > 0 ? (
+      {!index && !loadError ? (
+        <div className="directory-empty glass" role="status">
+          <p className="directory-empty-title">{t('search.loading')}</p>
+        </div>
+      ) : loadError ? (
+        <div className="directory-empty glass" role="alert">
+          <p className="directory-empty-title">{t('search.error')}</p>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              setLoadError(false);
+              setIndex(null);
+              setLoadAttempt((value) => value + 1);
+            }}
+          >
+            {t('search.retry')}
+          </button>
+        </div>
+      ) : results.length > 0 ? (
         <div className="directory-grid">
           {results.map((entry) => {
             const Icon = TOOL_ICONS[entry.icon];

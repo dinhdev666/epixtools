@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Messages } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
+import { writeClipboard } from '@/lib/clipboard';
 import {
   CARD_HEIGHT_MM,
   CARD_WIDTH_DEFAULT_PX,
@@ -79,42 +80,6 @@ function readDisplayMetrics(): DisplayMetrics {
     dpr: window.devicePixelRatio,
     colorDepth: window.screen.colorDepth,
   };
-}
-
-function legacyCopy(text: string): boolean {
-  if (typeof document === 'undefined' || !document.body) return false;
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.setAttribute('aria-hidden', 'true');
-  area.tabIndex = -1;
-  area.style.position = 'fixed';
-  area.style.insetBlockStart = '0';
-  area.style.insetInlineStart = '-9999px';
-  area.style.opacity = '0';
-  document.body.appendChild(area);
-  try {
-    area.focus();
-    area.select();
-    area.setSelectionRange(0, area.value.length);
-    return typeof document.execCommand === 'function' && document.execCommand('copy');
-  } catch {
-    return false;
-  } finally {
-    area.remove();
-  }
-}
-
-async function copyPlainText(text: string): Promise<boolean> {
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Permission denied or an insecure context: fall through to the legacy path.
-  }
-  return legacyCopy(text);
 }
 
 export default function ScreenDpiStudio({ locale, messages }: ScreenDpiStudioProps) {
@@ -253,7 +218,7 @@ export default function ScreenDpiStudio({ locale, messages }: ScreenDpiStudioPro
       copyTimerRef.current = null;
     }
     setCopyStatus('idle');
-    const copied = await copyPlainText(buildSummary());
+    const copied = await writeClipboard(buildSummary());
     if (typeof document !== 'undefined' && document.activeElement !== copyButtonRef.current) {
       copyButtonRef.current?.focus({ preventScroll: true });
     }

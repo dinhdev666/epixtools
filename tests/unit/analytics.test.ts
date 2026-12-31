@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_GTM_CONTAINER_ID,
   normalizeGtmContainerId,
   resolveAnalyticsConfig,
 } from '@/lib/analytics/config';
-import { buildGtmScriptUrl, stripSearchTermFromUrl } from '@/lib/analytics/gtm';
+import {
+  buildGtmScriptUrl,
+  sanitizeAnalyticsUrl,
+  stripSearchTermFromUrl,
+} from '@/lib/analytics/gtm';
+import { loadGoogleTagManager } from '@/lib/analytics/browser';
 import {
   LEGACY_CONSENT_STORAGE_KEY,
   NOTICE_ACKNOWLEDGED,
@@ -214,5 +219,70 @@ describe('analytics page address sanitization', () => {
     expect(stripSearchTermFromUrl('https://epixtools.com/tools/')).toBeNull();
     expect(stripSearchTermFromUrl('https://epixtools.com/tools/?category=images&tags=crop')).toBeNull();
     expect(stripSearchTermFromUrl('https://epixtools.com/privacy/#q=not-a-query')).toBeNull();
+  });
+
+  it('distinguishes unchanged addresses from parse failures', () => {
+    expect(sanitizeAnalyticsUrl('https://epixtools.com/tools/')).toEqual({
+      ok: true,
+      changed: false,
+      href: null,
+    });
+    expect(sanitizeAnalyticsUrl('/tools/?q=secret&category=images')).toEqual({
+      ok: true,
+      changed: true,
+      href: '/tools/?category=images',
+    });
+    expect(sanitizeAnalyticsUrl('http://[')).toEqual({
+      ok: false,
+      changed: false,
+      href: null,
+    });
+  });
+});
+
+function fakeLoaderBrowser(href: string): {
+  doc: Document;
+  win: Window;
+  appendChild: ReturnType<typeof vi.fn>;
+  replaceState: ReturnType<typeof vi.fn>;
+} {
+  const appendChild = vi.fn();
+  const replaceState = vi.fn();
+  const doc = {
+    querySelector: vi.fn(() => null),
+    createElement: vi.fn(() => ({
+      dataset: {},
+      addEventListener: vi.fn(),
+      remove: vi.fn(),
+    })),
+    head: { appendChild },
+  } as unknown as Document;
+  const win = {
+    location: { href },
+    history: { state: null, replaceState },
+    dataLayer: undefined,
+  } as unknown as Window;
+  return { doc, win, appendChild, replaceState };
+}
+
+describe('GTM loader fail-closed behavior', () => {
+  it('refuses to inject GTM when the page address cannot be parsed', () => {
+    const { doc, win, appendChild, replaceState } = fakeLoaderBrowser('http://[');
+    const onSettled = vi.fn();
+    expect(loadGoogleTagManager('GTM-NH2ZN8H6', doc, win, onSettled)).toBe(false);
+    expect(onSettled).toHaveBeenCalledWith('failed');
+    expect(appendChild).not.toHaveBeenCalled();
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(win.dataLayer).toBeUndefined();
+  });
+
+  it('scrubs the search term before injecting GTM', () => {
+    const { doc, win, appendChild, replaceState } = fakeLoaderBrowser(
+      'https://epixtools.com/tools/?q=secret&category=images',
+    );
+    expect(loadGoogleTagManager('GTM-NH2ZN8H6', doc, win)).toBe(true);
+    expect(replaceState).toHaveBeenCalledWith(null, '', '/tools/?category=images');
+    expect(appendChild).toHaveBeenCalledTimes(1);
+    expect(win.dataLayer).toHaveLength(1);
   });
 });

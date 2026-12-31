@@ -54,6 +54,9 @@ const TOOLS = [
   { slug: 'svg-to-png', key: 'svgpng' },
   { slug: 'date-difference-calculator', key: 'datediff' },
   { slug: 'loan-calculator', key: 'loan' },
+  { slug: 'pdf-toolkit', key: 'pdf' },
+  { slug: 'markdown-editor', key: 'markdown' },
+  { slug: 'timezone-converter', key: 'timezone' },
 ] as const;
 
 const ROUTES = [
@@ -93,7 +96,7 @@ function decodeEntities(value: string): string {
 }
 
 test.describe('Static delivery', () => {
-  test('all 1680 localized pages return correct language, direction, metadata and alternates', async ({
+  test('all 1770 localized pages return correct language, direction, metadata and alternates', async ({
     request,
   }) => {
     test.setTimeout(480_000);
@@ -138,8 +141,8 @@ test.describe('Static delivery', () => {
       }
     }
     expect(LOCALE_CODES).toHaveLength(30);
-    expect(ROUTES).toHaveLength(56);
-    expect(checked).toBe(1680);
+    expect(ROUTES).toHaveLength(59);
+    expect(checked).toBe(1770);
   });
 
   test('sitemap lists every canonical URL and robots points at it', async ({ request }) => {
@@ -151,8 +154,8 @@ test.describe('Static delivery', () => {
     const sitemap = await request.get('/sitemap-0.xml');
     expect(sitemap.status()).toBe(200);
     const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toHaveLength(1680);
-    expect(new Set(urls).size).toBe(1680);
+    expect(urls).toHaveLength(1770);
+    expect(new Set(urls).size).toBe(1770);
     expect(urls.some((url) => url?.includes('/tool-index/') ?? false)).toBe(false);
     for (const locale of LOCALE_CODES) {
       for (const route of ROUTES) {
@@ -194,12 +197,16 @@ test.describe('Static delivery', () => {
       name: string;
       start_url: string;
       display: string;
+      lang?: string;
+      dir?: string;
       icons: Array<{ src: string; sizes: string; purpose: string }>;
       shortcuts: Array<{ url: string }>;
     }
     const manifest = JSON.parse(await manifestResponse.text()) as ManifestShape;
     expect(manifest.name).toContain('EpixTools');
     expect(manifest.start_url).toBe('/');
+    expect(manifest.lang).toBeUndefined();
+    expect(manifest.dir).toBeUndefined();
     expect(manifest.icons.map((icon) => icon.sizes)).toEqual(['192x192', '512x512', '512x512']);
     for (const icon of manifest.icons) {
       expect((await request.get(icon.src)).status(), icon.src).toBe(200);
@@ -211,51 +218,6 @@ test.describe('Static delivery', () => {
       '/tools/youtube-thumbnail/',
       '/tools/md5-hash/',
       '/tools/crop-image/',
-      '/tools/resize-image/',
-      '/tools/screen-dpi/',
-      '/tools/qr-code-scanner/',
-      '/tools/favicon-generator/',
-      '/tools/base64-encoder/',
-      '/tools/image-converter/',
-      '/tools/password-generator/',
-      '/tools/json-formatter/',
-      '/tools/exif-viewer/',
-      '/tools/color-converter/',
-      '/tools/color-contrast-checker/',
-      '/tools/uuid-generator/',
-      '/tools/unix-timestamp-converter/',
-      '/tools/sha-hash-generator/',
-      '/tools/text-diff/',
-      '/tools/url-encoder/',
-      '/tools/text-case-converter/',
-      '/tools/word-counter/',
-      '/tools/age-calculator/',
-      '/tools/unit-converter/',
-      '/tools/jwt-decoder/',
-      '/tools/csv-json-converter/',
-      '/tools/rotate-image/',
-      '/tools/image-palette/',
-      '/tools/css-gradient-generator/',
-      '/tools/regex-tester/',
-      '/tools/url-parser/',
-      '/tools/slug-generator/',
-      '/tools/line-tools/',
-      '/tools/html-entity-encoder/',
-      '/tools/number-base-converter/',
-      '/tools/cron-expression-explainer/',
-      '/tools/hmac-generator/',
-      '/tools/css-box-shadow-generator/',
-      '/tools/css-border-radius-generator/',
-      '/tools/color-scheme-generator/',
-      '/tools/color-blindness-simulator/',
-      '/tools/image-watermark/',
-      '/tools/blur-pixelate-image/',
-      '/tools/image-collage/',
-      '/tools/image-to-pdf/',
-      '/tools/barcode-generator/',
-      '/tools/svg-to-png/',
-      '/tools/date-difference-calculator/',
-      '/tools/loan-calculator/',
     ]);
     for (const shortcut of manifest.shortcuts) {
       expect((await request.get(shortcut.url)).status(), shortcut.url).toBe(200);

@@ -30,9 +30,11 @@ import JsonStudio from '@/components/react/JsonStudio';
 import JwtStudio from '@/components/react/JwtStudio';
 import LinesStudio from '@/components/react/LinesStudio';
 import LoanStudio from '@/components/react/LoanStudio';
+import MarkdownStudio from '@/components/react/MarkdownStudio';
 import Md5Studio from '@/components/react/Md5Studio';
 import PaletteStudio from '@/components/react/PaletteStudio';
 import PasswordStudio from '@/components/react/PasswordStudio';
+import PdfStudio from '@/components/react/PdfStudio';
 import QrStudio from '@/components/react/QrStudio';
 import QrScanStudio from '@/components/react/QrScanStudio';
 import RadiusStudio from '@/components/react/RadiusStudio';
@@ -47,6 +49,7 @@ import SlugStudio from '@/components/react/SlugStudio';
 import SvgPngStudio from '@/components/react/SvgPngStudio';
 import ThumbnailStudio from '@/components/react/ThumbnailStudio';
 import TimestampStudio from '@/components/react/TimestampStudio';
+import TimezoneStudio from '@/components/react/TimezoneStudio';
 import UnitStudio from '@/components/react/UnitStudio';
 import UrlParseStudio from '@/components/react/UrlParseStudio';
 import UrlStudio from '@/components/react/UrlStudio';
@@ -55,9 +58,9 @@ import WatermarkStudio from '@/components/react/WatermarkStudio';
 import SiteHeader from '@/components/react/SiteHeader';
 import { TOOL_ICONS } from '@/components/tools/toolIcons';
 import ToolInfo from '@/components/tools/ToolInfo.astro';
-import { getMessages, t } from '@/i18n';
+import { t } from '@/i18n';
 import type { LocaleCode } from '@/i18n/config';
-import { getShellMessages } from '@/i18n/subset';
+import { getShellMessages, getToolMessages } from '@/i18n/subset';
 import { absoluteUrl, localizePath } from '@/lib/routes';
 import type { ToolRouteKey, ToolSlug } from '@/lib/routes';
 import { getToolRoute } from '@/lib/routes';
@@ -72,7 +75,7 @@ interface Props {
 
 const { locale, slug } = Astro.props;
 const route = getToolRoute(slug);
-const messages = getMessages(locale);
+const messages = getToolMessages(locale, route);
 const site = Astro.site ?? new URL('https://epixtools.com');
 const title = t(locale, featureKey(route, 'metaTitle'));
 const description = t(locale, featureKey(route, 'metaDescription'));
@@ -196,6 +199,13 @@ const jsonLd = [
         {route === 'svgpng' && <SvgPngStudio client:load locale={locale} messages={messages} />}
         {route === 'datediff' && <DateDiffStudio client:load locale={locale} messages={messages} />}
         {route === 'loan' && <LoanStudio client:load locale={locale} messages={messages} />}
+        {route === 'pdf' && <PdfStudio client:load locale={locale} messages={messages} />}
+        {route === 'markdown' && (
+          <MarkdownStudio client:load locale={locale} messages={messages} />
+        )}
+        {route === 'timezone' && (
+          <TimezoneStudio client:load locale={locale} messages={messages} />
+        )}
       </div>
     </div>
 

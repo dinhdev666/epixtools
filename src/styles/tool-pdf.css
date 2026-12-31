@@ -1,0 +1,166 @@
+/* PDF Toolkit studio. Builds on the shared .kit-* shell in tool-kit.css. */
+
+.pdf-studio .pdf-dropzone {
+  min-block-size: 11.5rem;
+}
+
+.pdf-studio .pdf-files-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.pdf-studio .pdf-files-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  min-inline-size: 0;
+}
+
+.pdf-studio .pdf-files-head .btn {
+  min-block-size: 2.4rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pdf-studio .pdf-files {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+}
+
+.pdf-studio .pdf-file {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-inline-size: 0;
+  padding: 0.62rem 0.68rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: var(--glass);
+}
+
+.pdf-studio .pdf-file .kit-file-badge {
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border-radius: 0.8rem;
+}
+
+.pdf-studio .pdf-file-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.75rem;
+  background: var(--glass-strong);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.pdf-studio .pdf-file-remove:hover:not(:disabled) {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.pdf-studio .pdf-file-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pdf-studio .pdf-no-files,
+.pdf-studio .pdf-file-error,
+.pdf-studio .pdf-action-error {
+  margin: 0;
+}
+
+.pdf-studio .pdf-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+}
+
+.pdf-studio .pdf-selection-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+.pdf-studio .pdf-actions .kit-action {
+  flex: 1 1 12rem;
+  inline-size: auto;
+}
+
+.pdf-studio .pdf-actions .pdf-clear {
+  flex: 0 1 auto;
+  min-block-size: 3.1rem;
+}
+
+.pdf-studio .pdf-result-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1.1rem;
+  background: var(--glass);
+}
+
+.pdf-studio .pdf-result-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3.6rem;
+  block-size: 3.6rem;
+  border-radius: 1rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.pdf-studio .pdf-result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.pdf-studio .pdf-result-name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 620;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.pdf-studio .pdf-download {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-studio .pdf-file-remove,
+  .pdf-studio .btn {
+    transition: none;
+  }
+
+  .pdf-studio .btn:hover {
+    transform: none;
+  }
+}

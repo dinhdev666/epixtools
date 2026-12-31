@@ -13,6 +13,9 @@ export class ImageError extends Error {
 }
 
 export const MAX_RASTER_BYTES = 25 * 1024 * 1024;
+/** Decoded pixel ceiling shared by every raster pipeline (64 megapixels). */
+export const MAX_DECODED_PIXELS = 64_000_000;
+const PIXEL_BUDGET_ERROR = 'This image exceeds the 64 megapixel limit.';
 
 export const ACCEPTED_RASTER_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const ACCEPTED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
@@ -59,12 +62,125 @@ export interface DecodedImage {
   release: () => void;
 }
 
+export interface RasterDimensions {
+  width: number;
+  height: number;
+}
+
+const JPEG_SOF_MARKERS = new Set([
+  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+]);
+
+function fourCc(bytes: Uint8Array, offset: number): string {
+  return String.fromCharCode(bytes[offset]!, bytes[offset + 1]!, bytes[offset + 2]!, bytes[offset + 3]!);
+}
+
+/**
+ * Read intrinsic dimensions from a PNG, JPEG, or WebP header before decoding,
+ * so a decompression bomb can be rejected without allocating its pixels.
+ * Returns null when the header is absent, truncated, or unrecognized.
+ */
+export async function readImageHeaderDimensions(file: Blob): Promise<RasterDimensions | null> {
+  let buffer: ArrayBuffer;
+  try {
+    buffer = await file.slice(0, 256 * 1024).arrayBuffer();
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  const length = bytes.length;
+  if (
+    length >= 24 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    const width = view.getUint32(16, false);
+    const height = view.getUint32(20, false);
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+  if (length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 3 < length) {
+      if (bytes[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      let marker = bytes[offset + 1]!;
+      while (marker === 0xff && offset + 2 < length) {
+        offset += 1;
+        marker = bytes[offset + 1]!;
+      }
+      offset += 2;
+      if (marker === 0xd8 || marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        continue;
+      }
+      if (offset + 1 >= length) break;
+      const segmentLength = view.getUint16(offset, false);
+      if (segmentLength < 2) break;
+      if (JPEG_SOF_MARKERS.has(marker)) {
+        if (offset + 6 >= length) break;
+        const height = view.getUint16(offset + 3, false);
+        const width = view.getUint16(offset + 5, false);
+        return width > 0 && height > 0 ? { width, height } : null;
+      }
+      if (marker === 0xda) break;
+      offset += segmentLength;
+    }
+    return null;
+  }
+  if (length >= 30 && fourCc(bytes, 0) === 'RIFF' && fourCc(bytes, 8) === 'WEBP') {
+    const chunk = fourCc(bytes, 12);
+    if (chunk === 'VP8X') {
+      const width = 1 + (bytes[24]! | (bytes[25]! << 8) | (bytes[26]! << 16));
+      const height = 1 + (bytes[27]! | (bytes[28]! << 8) | (bytes[29]! << 16));
+      return { width, height };
+    }
+    if (chunk === 'VP8 ' && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      const width = (bytes[26]! | (bytes[27]! << 8)) & 0x3fff;
+      const height = (bytes[28]! | (bytes[29]! << 8)) & 0x3fff;
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    if (chunk === 'VP8L' && bytes[20] === 0x2f) {
+      const bits =
+        (bytes[21]! | (bytes[22]! << 8) | (bytes[23]! << 16) | (bytes[24]! << 24)) >>> 0;
+      const width = (bits & 0x3fff) + 1;
+      const height = ((bits >>> 14) & 0x3fff) + 1;
+      return { width, height };
+    }
+  }
+  return null;
+}
+
+function assertPixelBudget(width: number, height: number): void {
+  if (width * height > MAX_DECODED_PIXELS) {
+    throw new ImageError('decode', PIXEL_BUDGET_ERROR);
+  }
+}
+
 /** Decode an image locally with EXIF orientation honored where supported. */
 export async function decodeImageFile(file: File): Promise<DecodedImage> {
+  const header = await readImageHeaderDimensions(file);
+  if (header) assertPixelBudget(header.width, header.height);
   if (typeof createImageBitmap === 'function') {
+    let bitmap: ImageBitmap | null = null;
     try {
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch {
+      // Fall back to the <img> decoder for browsers with limited createImageBitmap options.
+    }
+    if (bitmap) {
       if (bitmap.width > 0 && bitmap.height > 0) {
+        if (bitmap.width * bitmap.height > MAX_DECODED_PIXELS) {
+          bitmap.close();
+          throw new ImageError('decode', PIXEL_BUDGET_ERROR);
+        }
         return {
           source: bitmap,
           width: bitmap.width,
@@ -73,8 +189,6 @@ export async function decodeImageFile(file: File): Promise<DecodedImage> {
         };
       }
       bitmap.close();
-    } catch {
-      // Fall back to the <img> decoder for browsers with limited createImageBitmap options.
     }
   }
   if (typeof document === 'undefined' || typeof Image === 'undefined') {
@@ -92,14 +206,18 @@ export async function decodeImageFile(file: File): Promise<DecodedImage> {
     if (image.naturalWidth <= 0 || image.naturalHeight <= 0) {
       throw new Error('Image has no dimensions');
     }
+    if (image.naturalWidth * image.naturalHeight > MAX_DECODED_PIXELS) {
+      throw new ImageError('decode', PIXEL_BUDGET_ERROR);
+    }
     return {
       source: image,
       width: image.naturalWidth,
       height: image.naturalHeight,
       release: () => URL.revokeObjectURL(url),
     };
-  } catch {
+  } catch (error) {
     URL.revokeObjectURL(url);
+    if (error instanceof ImageError) throw error;
     throw new ImageError('decode', 'This image could not be decoded.');
   }
 }

@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
+import { writeClipboard } from '@/lib/clipboard';
 import { formatBytes } from '@/lib/compress/format';
 import { downloadBlob } from '@/lib/download';
 import { FAVICON_SIZES, faviconFiles } from '@/lib/favicon/favicon';
@@ -51,52 +52,6 @@ const FIT_HINTS: Record<FaviconFit, TranslationKey> = {
   cover: 'favicon.fitCoverHint',
 };
 const COPY_FEEDBACK_MS = 2000;
-
-/** Legacy selection copy used when the async Clipboard API is missing or denied. */
-function legacyCopy(text: string): boolean {
-  if (typeof document === 'undefined' || !document.body) return false;
-  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const proxy = document.createElement('textarea');
-  proxy.value = text;
-  proxy.readOnly = true;
-  proxy.tabIndex = -1;
-  proxy.setAttribute('aria-hidden', 'true');
-  proxy.setAttribute('dir', 'ltr');
-  proxy.className = 'favicon-clipboard-proxy';
-  proxy.style.position = 'fixed';
-  proxy.style.insetBlockStart = '0';
-  proxy.style.insetInlineStart = '-9999px';
-  proxy.style.opacity = '0';
-  proxy.style.pointerEvents = 'none';
-  document.body.append(proxy);
-
-  let copied = false;
-  try {
-    proxy.focus({ preventScroll: true });
-    proxy.select();
-    proxy.setSelectionRange(0, text.length);
-    copied = typeof document.execCommand === 'function' && document.execCommand('copy');
-  } catch {
-    // Keep the failure flag when the legacy command is unavailable or throws.
-  } finally {
-    proxy.remove();
-    if (previous?.isConnected) previous.focus({ preventScroll: true });
-  }
-  return copied;
-}
-
-/** Clipboard API first, temporary-textarea fallback second, final failure flag third. */
-async function writeClipboard(text: string): Promise<boolean> {
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Permission denied, insecure context, or a non-focused document: try the legacy path.
-  }
-  return legacyCopy(text);
-}
 
 function renderErrorKey(error: unknown): TranslationKey {
   if (error instanceof FaviconRenderError) {

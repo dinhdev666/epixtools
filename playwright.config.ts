@@ -43,9 +43,13 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm preview --host 127.0.0.1 --port 4321',
-    url: 'http://127.0.0.1:4321',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    // CI downloads the freshly built dist artifact; local runs build first so a
+    // stale preview from an older build can never be tested by accident.
+    command: process.env.CI
+      ? 'pnpm preview --host 127.0.0.1 --port 4321'
+      : 'pnpm build && pnpm preview --host 127.0.0.1 --port 4321',
+    url: BASE_URL,
+    reuseExistingServer: false,
+    timeout: 240_000,
   },
 });

@@ -23,6 +23,9 @@ import {
   Download,
   Eye,
   FileCode,
+  Files,
+  FileText,
+  Globe,
   FileImage,
   FileJson,
   Fingerprint,
@@ -70,7 +73,8 @@ import {
   localizePath,
 } from '@/lib/routes';
 import type { ToolRouteKey } from '@/lib/routes';
-import { TOOLS, getToolById } from '@/lib/tools/registry';
+import { getToolById } from '@/lib/tools/registry';
+import { getRelatedTools } from '@/lib/tools/related';
 
 interface Props {
   locale: LocaleCode;
@@ -130,6 +134,9 @@ const STEP_ICONS = {
   svgpng: [FileCode, ImagePlus, Download],
   datediff: [CalendarRange, CalendarClock, Copy],
   loan: [Calculator, Landmark, Copy],
+  pdf: [Files, SlidersHorizontal, Download],
+  markdown: [FileText, Eye, Download],
+  timezone: [Globe, Clock, Copy],
 } as const;
 
 const faqCount = TOOL_FAQ_COUNTS[route];
@@ -145,12 +152,7 @@ const faqs = Array.from({ length: faqCount }, (_, index) => ({
   question: t(locale, featureKey(route, `faq${index + 1}Q`)),
   answer: t(locale, featureKey(route, `faq${index + 1}A`)),
 }));
-const currentCategory = getToolById(route).category;
-const otherRoutes = TOOLS
-  .filter((tool) => tool.id !== route)
-  .sort((a, b) => Number(b.category === currentCategory) - Number(a.category === currentCategory))
-  .slice(0, 3)
-  .map((tool) => tool.id);
+const otherRoutes = getRelatedTools(route);
 ---
 
 <section class="tool-info wrap" aria-labelledby="tool-how-title">

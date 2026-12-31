@@ -8,7 +8,6 @@ import yue from '../../src/i18n/locales/yue';
 import { expectNoHorizontalOverflow, waitForIslandHydration } from './support';
 
 const html = (page: Page) => page.locator('html');
-const DONATE_PLACEHOLDER = 'https://www.buymeacoffee.com/';
 
 async function openThemeMenu(page: Page) {
   await waitForIslandHydration(page, '.theme-button');
@@ -83,7 +82,7 @@ test.describe('Home, localization and appearance', () => {
 
     const stats = page.locator('.stats-band .stat');
     await expect(stats).toHaveCount(4);
-    await expect(stats.nth(0)).toContainText('50');
+    await expect(stats.nth(0)).toContainText('53');
     await expect(stats.nth(0)).toContainText('free browser tools');
     await expect(stats.nth(1)).toContainText('30');
     await expect(stats.nth(1)).toContainText('languages supported');
@@ -126,7 +125,7 @@ test.describe('Home, localization and appearance', () => {
       'Save the result',
     ]);
 
-    await expect(page.locator('#languages-title')).toHaveText('Thirty languages. Same simple tools.');
+    await expect(page.locator('#languages-title')).toHaveText('30 languages. Same simple tools.');
 
     const faq = page.locator('.faq-section');
     await expect(faq.getByRole('heading', { name: 'Questions, answered.' })).toBeVisible();
@@ -171,11 +170,8 @@ test.describe('Home, localization and appearance', () => {
     ] as const) {
       await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
-    const donate = footer.locator('.footer-donate-link');
-    await expect(donate).toHaveAttribute('href', DONATE_PLACEHOLDER);
-    await expect(donate).toHaveAttribute('target', '_blank');
-    await expect(donate).toHaveAttribute('rel', /noopener/);
-    await expect(donate).toHaveAttribute('rel', /noreferrer/);
+    await expect(footer.locator('.footer-donate-link')).toHaveCount(0);
+    await expect(footer.locator('a[href="https://www.buymeacoffee.com/"]')).toHaveCount(0);
   });
 
   test('language menu is opaque, focuses search, filters live, and switches to Arabic RTL and Vietnamese', async ({
@@ -391,7 +387,7 @@ test.describe('Home, localization and appearance', () => {
     );
     await expect(desktopNav.getByRole('link', { name: 'Tools', exact: true })).toHaveAttribute('href', '/tools/');
     await expect(desktopNav.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('href', '/about/');
-    await expect(page.locator('.header-donate')).toHaveAttribute('href', DONATE_PLACEHOLDER);
+    await expect(page.locator('.header-donate')).toHaveCount(0);
     await expect(page.locator('.header-search-button')).toBeVisible();
     await desktopNav.getByRole('link', { name: 'Tools', exact: true }).click();
     await page.waitForURL('**/tools/');
@@ -405,7 +401,7 @@ test.describe('Home, localization and appearance', () => {
 test.describe('Mobile navigation', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('frosted sheet holds primary, legal and Donate links, closes with Escape, and returns focus', async ({
+  test('frosted sheet holds primary and legal links, closes with Escape, and returns focus', async ({
     page,
   }) => {
     await page.goto('/');
@@ -416,7 +412,7 @@ test.describe('Mobile navigation', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveAccessibleName('Open navigation menu');
     await expect(page.locator('.desktop-nav')).toBeHidden();
-    await expect(page.locator('.header-donate')).toBeHidden();
+    await expect(page.locator('.header-donate')).toHaveCount(0);
     await expect(page.locator('.header-search-button')).toBeVisible();
     await expect(page.locator('.theme-button')).toBeVisible();
 
@@ -426,7 +422,7 @@ test.describe('Mobile navigation', () => {
     const sheet = page.locator('#mobile-navigation');
     await expect(sheet).toBeVisible();
     const links = sheet.getByRole('link');
-    await expect(links).toHaveCount(7);
+    await expect(links).toHaveCount(6);
     expect(await links.evaluateAll((items) => items.map((item) => item.getAttribute('href')))).toEqual([
       '/',
       '/tools/',
@@ -434,7 +430,6 @@ test.describe('Mobile navigation', () => {
       '/contact/',
       '/privacy/',
       '/terms/',
-      DONATE_PLACEHOLDER,
     ]);
     await expect(sheet.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
 
@@ -457,4 +452,20 @@ test.describe('Mobile navigation', () => {
     await expect(page.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'false');
     await expectNoHorizontalOverflow(page);
   });
+});
+
+test('hero search hands its term to the directory without a GET q request or window global', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.goto('/');
+  await page.locator('.hero-search-input').fill('md5');
+  await page.locator('.hero-search-submit').click();
+  await expect(page.locator('.directory')).toHaveAttribute('data-ready', 'true');
+  await expect(page).toHaveURL(/\/tools\/$/);
+  await expect(page.locator('.directory-search-input')).toHaveValue('md5');
+  await expect(page.locator('.directory-card')).toHaveCount(1);
+  expect(requests.some((url) => /[?&]q=/.test(url))).toBe(false);
+  expect(await page.evaluate(() => '__epixtoolsInitialQuery' in window)).toBe(false);
 });

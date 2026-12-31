@@ -9,16 +9,18 @@ import {
   Type,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, DragEvent, FormEvent } from 'react';
+import type { ChangeEvent, DragEvent, SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
 import { formatBytes } from '@/lib/compress/format';
 import {
   MAX_SHA_FILE_BYTES,
+  SHA_ALGORITHMS,
   ShaError,
   hashFile,
   hashText,
+  shaDigestMatches,
 } from '@/lib/sha/sha';
 import type { ShaAlgorithm } from '@/lib/sha/sha';
 import '@/styles/tool-kit.css';
@@ -31,7 +33,7 @@ interface ShaStudioProps {
 type Mode = 'text' | 'file';
 
 const COPY_RESET_MS = 2000;
-const ALGORITHMS: readonly ShaAlgorithm[] = ['SHA-256', 'SHA-512'];
+const ALGORITHMS: readonly ShaAlgorithm[] = SHA_ALGORITHMS;
 
 export default function ShaStudio({ locale, messages }: ShaStudioProps) {
   const t = useMemo(() => createTranslator(messages), [messages]);
@@ -44,6 +46,7 @@ export default function ShaStudio({ locale, messages }: ShaStudioProps) {
   const [mode, setMode] = useState<Mode>('text');
   const [algorithm, setAlgorithm] = useState<ShaAlgorithm>('SHA-256');
   const [text, setText] = useState('');
+  const [expected, setExpected] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [isWorking, setIsWorking] = useState(false);
   const [result, setResult] = useState<string | null>(null);
@@ -100,6 +103,12 @@ export default function ShaStudio({ locale, messages }: ShaStudioProps) {
     setText(next);
   }
 
+  function handleExpected(next: string) {
+    if (isWorking) return;
+    resetCopyFeedback();
+    setExpected(next);
+  }
+
   function selectFile(next: File) {
     if (isWorking) return;
     clearOutcome();
@@ -147,7 +156,7 @@ export default function ShaStudio({ locale, messages }: ShaStudioProps) {
     return 'sha.errorGeneric';
   }
 
-  async function handleRun(event: FormEvent<HTMLFormElement>) {
+  async function handleRun(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isWorking || (mode === 'file' && !file)) return;
     const runId = requestRef.current + 1;
@@ -227,13 +236,34 @@ export default function ShaStudio({ locale, messages }: ShaStudioProps) {
                   disabled={isWorking}
                   onClick={() => handleAlgorithm(option)}
                 >
-                  {t(option === 'SHA-256' ? 'sha.algorithmSha256' : 'sha.algorithmSha512')}
+                  {t(
+                    option === 'SHA-1'
+                      ? 'sha.algorithmSha1'
+                      : option === 'SHA-256'
+                        ? 'sha.algorithmSha256'
+                        : option === 'SHA-384'
+                          ? 'sha.algorithmSha384'
+                          : 'sha.algorithmSha512',
+                  )}
                 </button>
               ))}
             </div>
             <p className="field-hint kit-hint">
-              {t(algorithm === 'SHA-256' ? 'sha.algorithmHint256' : 'sha.algorithmHint512')}
+              {t(
+                algorithm === 'SHA-1'
+                  ? 'sha.algorithmHint1'
+                  : algorithm === 'SHA-256'
+                    ? 'sha.algorithmHint256'
+                    : algorithm === 'SHA-384'
+                      ? 'sha.algorithmHint384'
+                      : 'sha.algorithmHint512',
+              )}
             </p>
+            {algorithm === 'SHA-1' && (
+              <p className="notice notice-warning kit-hint" role="note">
+                {t('sha.weakWarning')}
+              </p>
+            )}
           </div>
 
           <div className="kit-switch">
@@ -330,6 +360,25 @@ export default function ShaStudio({ locale, messages }: ShaStudioProps) {
             </button>
           )}
 
+          <div className="kit-field">
+            <label className="field-label" htmlFor="sha-expected">
+              {t('sha.expectedLabel')}
+            </label>
+            <input
+              id="sha-expected"
+              className="field-input"
+              type="text"
+              value={expected}
+              placeholder={t('sha.expectedPlaceholder')}
+              dir="ltr"
+              autoComplete="off"
+              spellCheck={false}
+              disabled={isWorking}
+              onChange={(event) => handleExpected(event.currentTarget.value)}
+            />
+            <p className="field-hint kit-hint">{t('sha.expectedHint')}</p>
+          </div>
+
           {error && (
             <div className="notice notice-danger kit-error-box" role="alert">
               <CircleAlert size={17} strokeWidth={2} aria-hidden="true" />
@@ -367,6 +416,16 @@ export default function ShaStudio({ locale, messages }: ShaStudioProps) {
                 spellCheck={false}
                 aria-label={t('sha.resultLabel')}
               />
+              {expected.trim().length > 0 && (
+                <div
+                  className={`notice ${shaDigestMatches(result, expected) ? 'notice-success' : 'notice-danger'} sha-compare`}
+                  role="status"
+                >
+                  {shaDigestMatches(result, expected)
+                    ? t('sha.expectedMatch')
+                    : t('sha.expectedMismatch')}
+                </div>
+              )}
               <div className="kit-copy-row">
                 <button
                   type="button"

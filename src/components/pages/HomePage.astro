@@ -27,7 +27,7 @@ import { LOCALES } from '@/i18n/config';
 import type { LocaleCode } from '@/i18n/config';
 import { t } from '@/i18n';
 import { getShellMessages } from '@/i18n/subset';
-import { localizePath } from '@/lib/routes';
+import { absoluteUrl, localizePath } from '@/lib/routes';
 import { categoryKey, toolMetaKey } from '@/lib/tools/catalog';
 import { TOOL_CATEGORIES, TOOLS } from '@/lib/tools/registry';
 import type { ToolRouteKey } from '@/lib/tools/registry';
@@ -73,12 +73,13 @@ const categoryCards = TOOL_CATEGORIES.map((category) => {
   };
 });
 
+const homeUrl = absoluteUrl(site, localizePath(locale, 'home'));
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'EpixTools',
-    url: site.href,
+    url: homeUrl,
     inLanguage: locale,
     description: t(locale, 'home.metaDescription'),
   },
@@ -86,7 +87,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'EpixTools',
-    url: site.href,
+    url: homeUrl,
   },
 ];
 ---
@@ -460,3 +461,15 @@ const jsonLd = [
   </main>
   <SiteFooter locale={locale} />
 </BaseLayout>
+
+<script>
+  import { openDirectoryWithQuery } from '@/lib/search/handoff';
+
+  const form = document.querySelector<HTMLFormElement>('.hero-search');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = form.querySelector<HTMLInputElement>('input[name="q"]');
+    const target = form.getAttribute('action') ?? '/tools/';
+    openDirectoryWithQuery(target, input?.value ?? '');
+  });
+</script>

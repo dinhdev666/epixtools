@@ -67,6 +67,10 @@ export default function LanguageMenu({ locale, route, messages }: LanguageMenuPr
     };
   }, [open]);
 
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [query]);
+
   const toggle = () => {
     setQuery('');
     setOpen((value) => !value);

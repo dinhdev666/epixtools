@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   ChangeEvent,
   DragEvent,
-  FormEvent,
+  SubmitEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
 import type { Messages } from '@/i18n/en';
@@ -291,7 +291,7 @@ export default function BlurStudio({ locale, messages }: BlurStudioProps) {
     return t('blur.errorGeneric');
   }
 
-  async function handleRun(event: FormEvent<HTMLFormElement>) {
+  async function handleRun(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (controlsLocked || !source || !region) return;
     const runId = jobSeqRef.current + 1;

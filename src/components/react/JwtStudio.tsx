@@ -8,17 +8,27 @@ import {
   KeySquare,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
 import {
+  JWT_HMAC_ALGORITHMS,
   JWT_TIME_CLAIMS,
   JwtError,
+  JwtVerifyError,
   decodeJwt,
   readNumericDate,
+  timeClaimStatus,
+  verifyJwtSignature,
 } from '@/lib/jwt/jwt';
-import type { DecodedJwt, JwtErrorCode, JwtTimeClaim } from '@/lib/jwt/jwt';
+import type {
+  DecodedJwt,
+  JwtErrorCode,
+  JwtHmacAlgorithm,
+  JwtTimeClaim,
+  JwtTimeClaimState,
+} from '@/lib/jwt/jwt';
 import { MAX_DATE_MS, formatZonedDateTime } from '@/lib/timestamp/timestamp';
 import '@/styles/tool-kit.css';
 import '@/styles/tool-data-extra.css';
@@ -42,6 +52,7 @@ type TimeClaimView =
   | { kind: 'value'; seconds: number; milliseconds: number };
 
 const COPY_RESET_MS = 2000;
+const readClock = () => Date.now();
 
 const JWT_ERROR_KEYS: Record<JwtErrorCode, TranslationKey> = {
   empty: 'jwt.errorEmpty',
@@ -52,6 +63,13 @@ const JWT_ERROR_KEYS: Record<JwtErrorCode, TranslationKey> = {
   json: 'jwt.errorJson',
   header: 'jwt.errorHeader',
   payload: 'jwt.errorPayload',
+};
+
+const CLAIM_BADGES: Record<JwtTimeClaimState, StatusBadge> = {
+  expired: { labelKey: 'jwt.statusExpired', tone: 'danger' },
+  valid: { labelKey: 'jwt.statusValid', tone: 'success' },
+  notYetValid: { labelKey: 'jwt.statusNotYetValid', tone: 'warning' },
+  active: { labelKey: 'jwt.statusActive', tone: 'success' },
 };
 
 const TEXT_CLAIMS: ReadonlyArray<{
@@ -101,24 +119,6 @@ function readTimeClaim(
   return { kind: 'value', seconds, milliseconds };
 }
 
-function timeClaimStatus(
-  claim: JwtTimeClaim,
-  seconds: number,
-  now: number,
-): StatusBadge | null {
-  if (claim === 'exp') {
-    return seconds * 1000 <= now
-      ? { labelKey: 'jwt.statusExpired', tone: 'danger' }
-      : { labelKey: 'jwt.statusValid', tone: 'success' };
-  }
-  if (claim === 'nbf') {
-    return seconds * 1000 > now
-      ? { labelKey: 'jwt.statusNotYetValid', tone: 'warning' }
-      : { labelKey: 'jwt.statusActive', tone: 'success' };
-  }
-  return null;
-}
-
 export default function JwtStudio({ messages }: JwtStudioProps) {
   const t = useMemo(() => createTranslator(messages), [messages]);
   const copyTimerRef = useRef<number | null>(null);
@@ -127,9 +127,15 @@ export default function JwtStudio({ messages }: JwtStudioProps) {
   const [token, setToken] = useState('');
   const [result, setResult] = useState<DecodedJwt | null>(null);
   const [error, setError] = useState<TranslationKey | null>(null);
-  const [checkedAt, setCheckedAt] = useState(0);
+  const [now, setNow] = useState(() => readClock());
   const [copiedKey, setCopiedKey] = useState<CopyTarget | null>(null);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [verifySecret, setVerifySecret] = useState('');
+  const [verifyAlgorithm, setVerifyAlgorithm] = useState<JwtHmacAlgorithm>('HS256');
+  const [verifying, setVerifying] = useState(false);
+  const [verifyStatus, setVerifyStatus] = useState<'idle' | 'verified' | 'invalid'>('idle');
+  const [verifyError, setVerifyError] = useState<TranslationKey | null>(null);
+  const verifySeqRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -137,6 +143,27 @@ export default function JwtStudio({ messages }: JwtStudioProps) {
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!result) return;
+    const tick = () => setNow(readClock());
+    const timer = window.setInterval(tick, 30_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [result]);
+
+  function clearVerification() {
+    verifySeqRef.current += 1;
+    setVerifying(false);
+    setVerifyStatus('idle');
+    setVerifyError(null);
+  }
 
   function resetCopyFeedback() {
     copySeqRef.current += 1;
@@ -150,6 +177,7 @@ export default function JwtStudio({ messages }: JwtStudioProps) {
 
   function clearOutcome() {
     resetCopyFeedback();
+    clearVerification();
     setResult(null);
     setError(null);
   }
@@ -161,17 +189,65 @@ export default function JwtStudio({ messages }: JwtStudioProps) {
 
   function handleClear() {
     clearOutcome();
-    setCheckedAt(0);
+    setNow(readClock());
     setToken('');
+    setVerifySecret('');
   }
 
-  function handleDecode(event: FormEvent<HTMLFormElement>) {
+  function handleVerifySecret(next: string) {
+    clearVerification();
+    setVerifySecret(next);
+  }
+
+  function handleVerifyAlgorithm(next: JwtHmacAlgorithm) {
+    if (next === verifyAlgorithm) return;
+    clearVerification();
+    setVerifyAlgorithm(next);
+  }
+
+  async function handleVerify() {
+    if (!result || verifying) return;
+    clearVerification();
+    if (verifySecret.length === 0) {
+      setVerifyError('jwt.verifyErrorSecret');
+      return;
+    }
+    const runId = verifySeqRef.current + 1;
+    verifySeqRef.current = runId;
+    setVerifying(true);
+    try {
+      const outcome = await verifyJwtSignature(token, verifySecret, {
+        algorithm: verifyAlgorithm,
+      });
+      if (runId !== verifySeqRef.current) return;
+      setVerifyStatus(outcome.status);
+    } catch (caught) {
+      if (runId !== verifySeqRef.current) return;
+      if (caught instanceof JwtVerifyError) {
+        const keys: Record<string, TranslationKey> = {
+          'invalid-algorithm': 'jwt.verifyErrorAlgorithm',
+          'algorithm-mismatch': 'jwt.verifyErrorMismatch',
+          'invalid-secret': 'jwt.verifyErrorSecret',
+          crypto: 'jwt.verifyErrorCrypto',
+        };
+        setVerifyError(keys[caught.code] ?? 'jwt.verifyErrorGeneric');
+      } else if (caught instanceof JwtError) {
+        setVerifyError(jwtErrorKey(caught));
+      } else {
+        setVerifyError('jwt.verifyErrorGeneric');
+      }
+    } finally {
+      if (runId === verifySeqRef.current) setVerifying(false);
+    }
+  }
+
+  function handleDecode(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     clearOutcome();
     try {
       const decoded = decodeJwt(token);
       setResult(decoded);
-      setCheckedAt(Date.now());
+      setNow(readClock());
     } catch (caught) {
       setError(jwtErrorKey(caught));
     }
@@ -198,7 +274,6 @@ export default function JwtStudio({ messages }: JwtStudioProps) {
     }
   }
 
-  const now = checkedAt;
   const statusText = copiedKey !== null ? t('common.copied') : '';
 
   return (
@@ -337,6 +412,96 @@ export default function JwtStudio({ messages }: JwtStudioProps) {
                 </code>
               </section>
 
+              <section className="jwt-section" aria-labelledby="jwt-verify-heading">
+                <h3 id="jwt-verify-heading" className="kit-section-title">
+                  {t('jwt.verifyTitle')}
+                </h3>
+                <p className="field-hint kit-hint">{t('jwt.verifyHint')}</p>
+                <div className="kit-switch">
+                  <span id="jwt-verify-alg-label" className="field-label kit-switch-label">
+                    {t('jwt.verifyAlgorithmLabel')}
+                  </span>
+                  <div
+                    className="segmented segmented-fill"
+                    role="group"
+                    aria-labelledby="jwt-verify-alg-label"
+                  >
+                    {JWT_HMAC_ALGORITHMS.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        className="segmented-option"
+                        aria-pressed={verifyAlgorithm === option}
+                        disabled={verifying}
+                        onClick={() => handleVerifyAlgorithm(option)}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="kit-field">
+                  <label className="field-label" htmlFor="jwt-verify-secret">
+                    {t('jwt.verifySecretLabel')}
+                  </label>
+                  <input
+                    id="jwt-verify-secret"
+                    className="field-input"
+                    type="password"
+                    value={verifySecret}
+                    placeholder={t('jwt.verifyPlaceholder')}
+                    autoComplete="off"
+                    dir="ltr"
+                    spellCheck={false}
+                    disabled={verifying}
+                    onChange={(event) => handleVerifySecret(event.currentTarget.value)}
+                  />
+                </div>
+                <div className="kit-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={verifying}
+                    onClick={() => void handleVerify()}
+                  >
+                    <KeySquare size={17} strokeWidth={2} aria-hidden="true" />
+                    {t('jwt.verifyAction')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={verifying || verifySecret.length === 0}
+                    onClick={() => {
+                      clearVerification();
+                      setVerifySecret('');
+                    }}
+                  >
+                    <Eraser size={17} strokeWidth={1.9} aria-hidden="true" />
+                    {t('jwt.verifyClear')}
+                  </button>
+                </div>
+                {verifyStatus !== 'idle' && (
+                  <div
+                    className={`notice ${verifyStatus === 'verified' ? 'notice-success' : 'notice-danger'} jwt-verify-status`}
+                    role="status"
+                  >
+                    <p>
+                      {t(
+                        verifyStatus === 'verified'
+                          ? 'jwt.verifyStatusVerified'
+                          : 'jwt.verifyStatusInvalid',
+                      )}
+                    </p>
+                  </div>
+                )}
+                {verifyError && (
+                  <div className="notice notice-danger kit-error-box" role="alert">
+                    <CircleAlert size={17} strokeWidth={2} aria-hidden="true" />
+                    <p>{t(verifyError)}</p>
+                  </div>
+                )}
+              </section>
+
               <section className="jwt-section" aria-labelledby="jwt-claims-heading">
                 <h3 id="jwt-claims-heading" className="kit-section-title">
                   {t('jwt.claimsTitle')}
@@ -361,10 +526,9 @@ export default function JwtStudio({ messages }: JwtStudioProps) {
                   })}
                   {JWT_TIME_CLAIMS.map((claim) => {
                     const view = readTimeClaim(result.payload, claim);
-                    const status =
-                      view.kind === 'value'
-                        ? timeClaimStatus(claim, view.seconds, now)
-                        : null;
+                    const state =
+                      view.kind === 'value' ? timeClaimStatus(claim, view.seconds, now) : null;
+                    const status = state ? CLAIM_BADGES[state] : null;
                     return (
                       <div key={claim} className="jwt-claim-row">
                         <dt className="jwt-claim-label">{t(TIME_CLAIM_LABELS[claim])}</dt>

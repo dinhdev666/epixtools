@@ -53,6 +53,9 @@ export const TOOL_FAQ_COUNTS: Record<ToolRouteKey, number> = {
   svgpng: 3,
   datediff: 3,
   loan: 3,
+  pdf: 3,
+  markdown: 3,
+  timezone: 3,
 };
 
 export const TOOL_TIP_COUNTS: Record<ToolRouteKey, number> = {
@@ -106,6 +109,9 @@ export const TOOL_TIP_COUNTS: Record<ToolRouteKey, number> = {
   svgpng: 4,
   datediff: 4,
   loan: 4,
+  pdf: 4,
+  markdown: 4,
+  timezone: 4,
 };
 
 export function toolKey(route: ToolRouteKey, suffix: ToolMetaSuffix): TranslationKey {

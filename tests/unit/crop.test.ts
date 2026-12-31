@@ -595,6 +595,34 @@ describe('resizeCropRect minimum-size recovery', () => {
       }
     }
   });
+
+  it('applies the first drag to edges grown to the minimum size', () => {
+    const undersized: CropRect = { x: 50, y: 50, width: 1, height: 1 };
+    expect(resizeCropRect(undersized, 'nw', -5, -5, 100, 100, null, 24)).toEqual({
+      x: 22,
+      y: 22,
+      width: 29,
+      height: 29,
+    });
+    expect(resizeCropRect(undersized, 'nw', 5, 5, 100, 100, null, 24)).toEqual({
+      x: 27,
+      y: 27,
+      width: 24,
+      height: 24,
+    });
+    expect(resizeCropRect(undersized, 'ne', 5, -5, 100, 100, null, 24)).toEqual({
+      x: 50,
+      y: 22,
+      width: 29,
+      height: 29,
+    });
+    expect(resizeCropRect(undersized, 'sw', -5, 5, 100, 100, null, 24)).toEqual({
+      x: 22,
+      y: 50,
+      width: 29,
+      height: 29,
+    });
+  });
 });
 
 describe('cropFilename', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/en';
-import { catalogs } from '@/i18n/index';
+import { catalogs, t } from '@/i18n/index';
 import {
   DEFAULT_LOCALE,
   LOCALE_CODES,
@@ -135,7 +135,72 @@ describe('translator', () => {
 });
 
 describe('locale catalogs', () => {
-  const sourceKeys = Object.keys(en).sort();
+  const sourceKeys = Object.keys(en);
+
+  const PROTECTED_TOKENS = [
+    'EpixTools',
+    'Google Analytics',
+    'Google Tag Manager',
+    'YouTube',
+    'Wi-Fi',
+    'JWT',
+    'UUID',
+    'MD5',
+    'EXIF',
+    'WCAG',
+    'CSV',
+    'ZIP',
+    'ICO',
+    'AES',
+    'PPI',
+    'HD',
+    'GUID',
+    'SSID',
+    'WPA2',
+    'Argon2',
+    'bcrypt',
+    'scrypt',
+    'localStorage',
+    'Math.random',
+    'crypto.getRandomValues',
+    'XMLHttpRequest',
+    'epixtools.com',
+    'epixtools-theme',
+    'epixtools-analytics-notice',
+  ];
+
+  const PROTECTED_LABELS: Record<string, RegExp> = {
+    'tag.png': /PNG/,
+    'tag.svg': /SVG/,
+    'tag.webp': /WebP/i,
+    'tag.jpeg': /JPEG/,
+    'tag.json': /JSON/,
+    'tag.csv': /CSV/,
+    'tag.exif': /EXIF/,
+    'tag.wcag': /WCAG/,
+    'tag.jwt': /JWT/,
+    'tag.uuid': /UUID/,
+    'tag.md5': /MD5/,
+    'tag.base64': /Base64/,
+    'tag.ico': /ICO/,
+    'tag.gps': /GPS/,
+    'tag.hsl': /HSL/,
+    'tag.rgb': /RGB/,
+    'tag.hex': /HEX/,
+    'tag.css': /CSS/,
+    'tag.url': /URL/,
+    'tag.wifi': /Wi-Fi/,
+    'tag.youtube': /YouTube/,
+    'tag.sha256': /SHA-256/,
+    'tag.sha512': /SHA-512/,
+    'sha.algorithmSha256': /SHA-256/,
+    'sha.algorithmSha512': /SHA-512/,
+    'qr.downloadPng': /PNG/,
+    'qr.downloadSvg': /SVG/,
+    'compress.formatPng': /PNG/,
+    'compress.formatJpeg': /JPEG/,
+    'compress.formatWebp': /WebP/i,
+  };
 
   it('provides a catalog for every locale', () => {
     expect(Object.keys(catalogs).sort()).toEqual([...LOCALE_CODES].sort());
@@ -147,7 +212,7 @@ describe('locale catalogs', () => {
       expect(catalog, `missing catalog ${code}`).toBeDefined();
       if (!catalog) return;
 
-      expect(Object.keys(catalog).sort()).toEqual(sourceKeys);
+      expect(Object.keys(catalog)).toEqual(sourceKeys);
       for (const key of sourceKeys) {
         const value = catalog[key];
         expect(typeof value, `${code}:${key}`).toBe('string');
@@ -162,23 +227,42 @@ describe('locale catalogs', () => {
   it('keeps brand and protected technical names intact', () => {
     for (const code of LOCALE_CODES) {
       const catalog = catalogs[code] as Record<string, string>;
-      expect(catalog['home.privacyZeroValue']).toBeTruthy();
-      expect(catalog['qr.downloadPng']).toMatch(/PNG/);
-      expect(catalog['qr.downloadSvg']).toMatch(/SVG/);
-      expect(catalog['compress.formatWebp']).toMatch(/WebP/i);
-      expect(catalog['compress.statusWorking']).toBeTruthy();
+      for (const key of sourceKeys) {
+        const source = en[key as keyof typeof en];
+        for (const token of PROTECTED_TOKENS) {
+          if (source.includes(token)) {
+            expect(catalog[key], `${code}:${key} keeps ${token}`).toContain(token);
+          }
+        }
+      }
+      for (const [key, pattern] of Object.entries(PROTECTED_LABELS)) {
+        expect(catalog[key], `${code}:${key} keeps ${pattern.source}`).toMatch(pattern);
+      }
     }
   });
 
-  it('announces thirty languages in every catalog', () => {
+  it('renders the locale count from LOCALE_CODES.length in every catalog', () => {
+    const count = String(LOCALE_CODES.length);
+    const countKeys = [
+      'home.heroProofLanguages',
+      'home.languagesTitle',
+      'home.statLanguagesValue',
+      'about.principle3Body',
+    ] as const;
     for (const code of LOCALE_CODES) {
       const catalog = catalogs[code] as Record<string, string>;
-      expect(catalog['home.heroProofLanguages'], `${code} proof`).toContain('30');
-      expect(catalog['home.heroProofLanguages'], `${code} proof`).not.toContain('20');
+      for (const key of countKeys) {
+        expect(catalog[key], `${code}:${key} placeholder`).toContain('{count}');
+        const rendered = t(code, key);
+        expect(rendered, `${code}:${key} rendered`).toContain(count);
+        expect(rendered, `${code}:${key} unresolved`).not.toContain('{count}');
+      }
+      expect(t(code, 'home.heroProofLanguages'), `${code} proof`).not.toContain('20');
       if (code === 'en') {
-        expect(catalog['home.languagesTitle']).toBe('Thirty languages. Same simple tools.');
-      } else {
-        expect(catalog['home.languagesTitle'], `${code} title`).toContain('30');
+        expect(t('en', 'home.heroProofLanguages')).toBe(`${count} languages`);
+        expect(t('en', 'home.languagesTitle')).toBe(`${count} languages. Same simple tools.`);
+        expect(t('en', 'home.statLanguagesValue')).toBe(count);
+        expect(t('en', 'about.principle3Body')).toContain(`available in ${count} languages`);
       }
     }
   });
@@ -253,7 +337,7 @@ describe('locale catalogs', () => {
     for (const code of LOCALE_CODES) {
       const catalog = catalogs[code] as Record<string, string>;
       expect(catalog['home.statToolsValue'], `${code}: tool count placeholder`).toBe('{count}');
-      expect(catalog['home.statLanguagesValue'], `${code}: language count`).toContain('30');
+      expect(catalog['home.statLanguagesValue'], `${code}: language count`).toBe('{count}');
       expect(catalog['home.categoryCount'], `${code}: category count`).toContain('{count}');
       expect(catalog['tools.allTags'], `${code}: all tags`).toContain('{count}');
     }

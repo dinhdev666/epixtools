@@ -10,7 +10,7 @@ import {
   RotateCw,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, DragEvent, FormEvent } from 'react';
+import type { ChangeEvent, DragEvent, SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { formatBytes } from '@/lib/compress/format';
@@ -255,7 +255,7 @@ export default function RotateStudio({ locale, messages }: RotateStudioProps) {
     return t('rotate.errorGeneric');
   }
 
-  async function handleRun(event: FormEvent<HTMLFormElement>) {
+  async function handleRun(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (controlsLocked || !source) return;
     const runId = jobSeqRef.current + 1;

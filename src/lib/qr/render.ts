@@ -65,9 +65,14 @@ export interface QrRenderResult extends Omit<QrScene, 'logoDataUrl' | 'cutout' |
 const ERROR_LEVELS: readonly QrErrorCorrectionLevel[] = ['L', 'M', 'Q', 'H'];
 const SHAPES: readonly QrShape[] = ['square', 'rounded', 'dots'];
 const LOGO_DATA_URL = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 export function isValidLogoDataUrl(value: string): boolean {
-  return LOGO_DATA_URL.test(value);
+  if (typeof value !== 'string' || !LOGO_DATA_URL.test(value)) return false;
+  const payload = value.slice(value.indexOf(',') + 1);
+  if (payload.length % 4 !== 0) return false;
+  const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0;
+  return (payload.length / 4) * 3 - padding <= MAX_LOGO_BYTES;
 }
 
 function escapeXml(value: string): string {
@@ -108,7 +113,7 @@ export function createQrScene(options: QrRenderOptions): QrScene {
 
   const logoDataUrl = options.logoDataUrl || null;
   if (logoDataUrl && !isValidLogoDataUrl(logoDataUrl)) {
-    invalid('Logo must be a PNG, JPEG, or WebP data URL.');
+    invalid('Logo must be a PNG, JPEG, or WebP data URL up to 2 MB.');
   }
   const hasLogo = logoDataUrl !== null;
   // A center logo covers modules, so always give scanners the maximum recovery budget.

@@ -111,9 +111,17 @@ test.describe('Always-on analytics notice layout', () => {
   }) => {
     await probeGoogle(page);
     await page.setViewportSize({ width: 320, height: 820 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/de/');
     await expect(analyticsNotice(page)).toBeVisible();
-    await page.waitForTimeout(350);
+    await expect(page.locator('html')).toHaveAttribute('data-analytics-banner', 'open');
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Number.parseFloat(getComputedStyle(document.body).paddingBlockEnd),
+        ),
+      )
+      .toBeGreaterThan(0);
     const spacing = await page.evaluate(() => {
       window.scrollTo({ top: document.documentElement.scrollHeight, left: 0, behavior: 'instant' });
       const notice = document.querySelector<HTMLElement>('[data-analytics-notice]')!;
@@ -147,7 +155,9 @@ test.describe('Always-on analytics notice layout', () => {
     await expect(page.locator('.site-footer a[href="/de/privacy/"]')).toBeVisible();
     await expect(page.locator('.site-footer [data-analytics-preferences]')).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveAttribute('data-analytics-banner', 'open');
-    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBlockEnd)).toBe('0px');
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.body).paddingBlockEnd))
+      .toBe('0px');
   });
 
   test('first-visit notice sits below header popovers and never blocks search or navigation', async ({

@@ -1,6 +1,6 @@
 import { CalendarRange, Check, CircleAlert, Copy, Info } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator, type TranslationVars } from '@/i18n/translate';
 import DateTimePicker from '@/components/ui/DateTimePicker';
@@ -112,7 +112,7 @@ export default function DateDiffStudio({ locale, messages }: DateDiffStudioProps
     }).format(calendarDateToUtcDate(date));
   }
 
-  function handleCalculate(event: FormEvent<HTMLFormElement>) {
+  function handleCalculate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     resetCopyFeedback();
     setOutcome(null);

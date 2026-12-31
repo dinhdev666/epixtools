@@ -17,6 +17,9 @@ import {
   Crop,
   Eye,
   FileCode,
+  Files,
+  FileText,
+  Globe,
   FileImage,
   FileJson,
   Fingerprint,
@@ -101,4 +104,7 @@ export const TOOL_ICONS: Record<ToolIcon, typeof QrCode> = {
   svgpng: FileCode,
   datediff: CalendarRange,
   loan: Landmark,
+  pdf: Files,
+  markdown: FileText,
+  timezone: Globe,
 };

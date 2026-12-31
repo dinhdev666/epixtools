@@ -500,6 +500,14 @@ describe('jsonToCsv', () => {
     expect(result.columnCount).toBe(3);
   });
 
+  it('writes empty cells for rows missing a __proto__ key', () => {
+    const parsed: unknown = JSON.parse('[{"__proto__":"x","a":"1"},{"a":"2"}]');
+    const result = jsonToCsv(JSON.stringify(parsed));
+    expect(result.csv).toBe('__proto__,a\r\nx,1\r\n,2\r\n');
+    expect(result.rowCount).toBe(2);
+    expect(result.columnCount).toBe(2);
+  });
+
   it('converts null, booleans, numbers, and strings', () => {
     const result = jsonToCsv(
       JSON.stringify([

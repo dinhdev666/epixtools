@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { DONATE_URL } from '@/config/site';
 import type { LocaleCode } from '@/i18n/config';
 import { getLocale } from '@/i18n/config';
@@ -22,8 +22,9 @@ import type { RouteKey } from '@/lib/routes';
 import { isToolId } from '@/lib/tools/registry';
 import Brand from '@/components/ui/Brand';
 import LanguageMenu from './LanguageMenu';
-import SearchDialog from './SearchDialog';
 import ThemeControls from './ThemeControls';
+
+const SearchDialog = lazy(() => import('./SearchDialog'));
 
 interface SiteHeaderProps {
   locale: LocaleCode;
@@ -62,6 +63,12 @@ export default function SiteHeader({ locale, messages, route }: SiteHeaderProps)
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && searchOpen) {
+        event.preventDefault();
+        setSearchOpen(false);
+        requestAnimationFrame(() => searchTriggerRef.current?.focus());
+        return;
+      }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (searchOpen) {
@@ -148,16 +155,18 @@ export default function SiteHeader({ locale, messages, route }: SiteHeaderProps)
                 <kbd className="header-search-kbd">Ctrl K</kbd>
               </button>
 
-              <a
-                className="header-donate"
-                href={DONATE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Heart size={15} strokeWidth={2} aria-hidden="true" />
-                <span>{t('nav.donate')}</span>
-                <span className="sr-only"> ({t('common.external')})</span>
-              </a>
+              {DONATE_URL && (
+                <a
+                  className="header-donate"
+                  href={DONATE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Heart size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>{t('nav.donate')}</span>
+                  <span className="sr-only"> ({t('common.external')})</span>
+                </a>
+              )}
 
               <ThemeControls messages={messages} />
               <LanguageMenu locale={locale} route={route} messages={messages} />
@@ -214,24 +223,50 @@ export default function SiteHeader({ locale, messages, route }: SiteHeaderProps)
                     </a>
                   );
                 })}
-                <a
-                  className="mobile-link mobile-donate-link"
-                  href={DONATE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <Heart size={17} strokeWidth={1.9} aria-hidden="true" />
-                  <span>{t('nav.donate')}</span>
-                  <ExternalLink className="mobile-donate-external" size={14} strokeWidth={1.8} aria-hidden="true" />
-                  <span className="sr-only"> ({t('common.external')})</span>
-                </a>
+                {DONATE_URL && (
+                  <a
+                    className="mobile-link mobile-donate-link"
+                    href={DONATE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Heart size={17} strokeWidth={1.9} aria-hidden="true" />
+                    <span>{t('nav.donate')}</span>
+                    <ExternalLink className="mobile-donate-external" size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span className="sr-only"> ({t('common.external')})</span>
+                  </a>
+                )}
               </nav>
             </div>
           )}
 
           {searchOpen && (
-            <SearchDialog locale={locale} messages={messages} onClose={closeSearch} />
+            <Suspense
+              fallback={
+                <div
+                  className="search-overlay"
+                  role="presentation"
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget) closeSearch();
+                  }}
+                >
+                  <div
+                    className="search-dialog"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={t('search.dialogLabel')}
+                    aria-busy="true"
+                  >
+                    <p className="search-dialog-status" role="status">
+                      {t('search.loading')}
+                    </p>
+                  </div>
+                </div>
+              }
+            >
+              <SearchDialog locale={locale} messages={messages} onClose={closeSearch} />
+            </Suspense>
           )}
         </div>
       </div>

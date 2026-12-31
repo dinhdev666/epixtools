@@ -1,6 +1,6 @@
 import { CalendarClock, Check, CircleAlert, Clock, Copy, Info } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages } from '@/i18n/en';
 import { createTranslator } from '@/i18n/translate';
 import { writeClipboard } from '@/lib/clipboard';
@@ -127,7 +127,7 @@ export default function TimestampStudio({ locale, messages }: TimestampStudioPro
     return t('timestamp.errorGeneric');
   }
 
-  function handleConvert(event: FormEvent<HTMLFormElement>) {
+  function handleConvert(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     resetCopyFeedback();
     try {

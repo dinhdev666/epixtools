@@ -105,7 +105,42 @@ function pick(maxExclusive: number, randomInt: RandomInt): number {
   return value;
 }
 
-/** Generate a uniformly random password containing every enabled character class. */
+const MAX_REJECTION_ATTEMPTS = 1024;
+
+function coversAllClasses(chars: readonly string[], sets: readonly string[]): boolean {
+  const covered = new Set<number>();
+  for (const char of chars) {
+    for (let index = 0; index < sets.length; index += 1) {
+      if (sets[index]!.includes(char)) covered.add(index);
+    }
+  }
+  return covered.size === sets.length;
+}
+
+/** Count length-long pool strings that contain at least one character from every class. */
+function coveredPasswordCount(sets: readonly string[], length: number): number {
+  const poolSize = sets.reduce((total, set) => total + set.length, 0);
+  let count = Math.pow(poolSize, length);
+  for (let mask = 1; mask < 1 << sets.length; mask += 1) {
+    let removed = 0;
+    let bits = 0;
+    for (let index = 0; index < sets.length; index += 1) {
+      if (mask & (1 << index)) {
+        removed += sets[index]!.length;
+        bits += 1;
+      }
+    }
+    const term = Math.pow(poolSize - removed, length);
+    count += bits % 2 === 0 ? term : -term;
+  }
+  return count;
+}
+
+/**
+ * Generate a uniformly random password containing every enabled character class.
+ * Every character is drawn from the full pool and whole candidates are rejected
+ * until all classes appear, so every valid password is equally likely.
+ */
 export function generatePassword(
   options: PasswordOptions,
   randomInt: RandomInt = secureRandomInt,
@@ -118,6 +153,15 @@ export function generatePassword(
   if (options.length < sets.length) throw new PasswordError('too-short');
 
   const pool = sets.join('');
+  for (let attempt = 0; attempt < MAX_REJECTION_ATTEMPTS; attempt += 1) {
+    const candidate: string[] = [];
+    for (let index = 0; index < options.length; index += 1) {
+      candidate.push(pool[pick(pool.length, randomInt)]!);
+    }
+    if (coversAllClasses(candidate, sets)) return candidate.join('');
+  }
+  // ponytail: a pathological random source never covered every class; fall back
+  // to the guaranteed-class builder. Under a uniform CSPRNG this is ~1e-300.
   const chars: string[] = [];
   for (const set of sets) chars.push(set[pick(set.length, randomInt)]!);
   while (chars.length < options.length) chars.push(pool[pick(pool.length, randomInt)]!);
@@ -147,11 +191,16 @@ export function generatePassphrase(
   return words.join(options.separator);
 }
 
-/** Entropy of an independently uniform random password chosen from the active pool. */
+/**
+ * Entropy of the generator's distribution: uniformly chosen pool strings that
+ * cover every enabled class, counted by inclusion-exclusion.
+ */
 export function estimatePasswordEntropy(options: PasswordOptions): number {
   if (!Number.isFinite(options.length) || options.length <= 0) return 0;
-  const poolSize = characterSets(options).reduce((total, set) => total + [...set].length, 0);
-  return poolSize > 0 ? options.length * Math.log2(poolSize) : 0;
+  const sets = characterSets(options);
+  if (sets.length === 0) return 0;
+  const validCount = coveredPasswordCount(sets, options.length);
+  return validCount > 1 ? Math.log2(validCount) : 0;
 }
 
 /** Entropy from word selection; capitalization and separators are deterministic transforms. */

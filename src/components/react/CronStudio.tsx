@@ -132,6 +132,7 @@ export default function CronStudio({ locale, messages }: CronStudioProps) {
   const [expression, setExpression] = useState('*/15 9-17 * * 1-5');
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const hydrated = useSyncExternalStore(subscribeNoop, getClientHydration, getServerHydration);
 
   useEffect(() => {
@@ -141,19 +142,41 @@ export default function CronStudio({ locale, messages }: CronStudioProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    let timer: number | null = null;
+    const schedule = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setNow(Date.now());
+        schedule();
+      }, 60_000 - (Date.now() % 60_000) + 50);
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      setNow(Date.now());
+      schedule();
+    };
+    schedule();
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [hydrated]);
 
   const outcome = useMemo<CronOutcome>(() => {
     try {
       const schedule = parseCron(expression);
       return {
         schedule,
-        runs: hydrated ? nextRuns(schedule, { from: new Date(), count: RUN_COUNT }) : [],
+        runs: hydrated ? nextRuns(schedule, { from: new Date(now), count: RUN_COUNT }) : [],
         error: null,
       };
     } catch (caught) {
       return { schedule: null, runs: [], error: cronErrorKey(caught) };
     }
-  }, [expression, hydrated]);
+  }, [expression, hydrated, now]);
 
   function resetCopyFeedback() {
     copySeqRef.current += 1;
@@ -167,6 +190,7 @@ export default function CronStudio({ locale, messages }: CronStudioProps) {
 
   function handleExpression(next: string) {
     resetCopyFeedback();
+    setNow(Date.now());
     setExpression(next);
   }
 

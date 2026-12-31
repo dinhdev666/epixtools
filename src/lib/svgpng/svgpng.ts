@@ -53,6 +53,47 @@ const URL_ATTRIBUTES = new Set([
   'href', 'xlink:href', 'src', 'action', 'formaction', 'poster', 'data', 'background',
 ]);
 
+/** Inert SVG attributes kept after sanitization; anything else is dropped. */
+const ALLOWED_ATTRIBUTES = new Set([
+  'id', 'class', 'style', 'lang', 'tabindex', 'role', 'focusable', 'version',
+  'xmlns', 'xml:lang', 'xml:space', 'href', 'xlink:href',
+  'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height',
+  'd', 'points', 'pathlength', 'viewbox', 'preserveaspectratio', 'transform',
+  'transform-origin', 'rotate', 'textlength', 'lengthadjust', 'dx', 'dy', 'startoffset',
+  'method', 'spacing', 'side',
+  'alignment-baseline', 'baseline-shift', 'clip', 'clip-path', 'clip-rule', 'color',
+  'color-interpolation', 'color-interpolation-filters', 'color-rendering', 'cursor',
+  'direction', 'display', 'dominant-baseline', 'fill', 'fill-opacity', 'fill-rule',
+  'filter', 'flood-color', 'flood-opacity', 'font-family', 'font-size', 'font-size-adjust',
+  'font-stretch', 'font-style', 'font-variant', 'font-weight', 'image-rendering',
+  'isolation', 'letter-spacing', 'lighting-color', 'marker-end', 'marker-mid',
+  'marker-start', 'mask', 'mask-type', 'mix-blend-mode', 'opacity', 'overflow',
+  'paint-order', 'pointer-events', 'shape-rendering', 'stop-color', 'stop-opacity',
+  'stroke', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin',
+  'stroke-miterlimit', 'stroke-opacity', 'stroke-width', 'text-anchor', 'text-decoration',
+  'text-rendering', 'unicode-bidi', 'vector-effect', 'visibility', 'word-spacing',
+  'writing-mode',
+  'fx', 'fy', 'fr', 'offset', 'gradientunits', 'gradienttransform', 'spreadmethod',
+  'patternunits', 'patterncontentunits', 'patterntransform', 'clippathunits', 'maskunits',
+  'maskcontentunits', 'markerwidth', 'markerheight', 'markerunits', 'refx', 'refy', 'orient',
+  'filterunits', 'primitiveunits', 'xchannelselector', 'ychannelselector', 'stddeviation',
+  'in', 'in2', 'result', 'mode', 'type', 'values', 'tablevalues', 'slope', 'intercept',
+  'amplitude', 'exponent', 'targetx', 'targety', 'edgemode', 'kernelmatrix',
+  'kernelunitlength', 'order', 'divisor', 'bias', 'scale', 'seed', 'numoctaves',
+  'stitchtiles', 'basefrequency', 'radius', 'k1', 'k2', 'k3', 'k4', 'surfacescale',
+  'diffuseconstant', 'specularconstant', 'specularexponent', 'limitingconeangle',
+  'pointsatx', 'pointsaty', 'pointsatz', 'z', 'azimuth', 'elevation',
+]);
+
+function isAllowedAttribute(lower: string): boolean {
+  return (
+    ALLOWED_ATTRIBUTES.has(lower) ||
+    lower.startsWith('aria-') ||
+    lower.startsWith('data-') ||
+    lower.startsWith('xmlns:')
+  );
+}
+
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -63,7 +104,7 @@ function escapeXml(value: string): string {
 }
 
 function decodeXmlEntities(value: string): string {
-  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, body: string) => {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_match, body: string) => {
     const lower = body.toLowerCase();
     if (lower === 'amp') return '&';
     if (lower === 'lt') return '<';
@@ -98,7 +139,7 @@ function sanitizeCss(input: string): string {
       /^#[^\s"')]+$/.test(target.trim()) ? match : 'none',
   );
   if (
-    /javascript\s*:|vbscript\s*:|@import|expression\s*\(|behavior\s*:|-moz-binding|image-set\s*\(/i.test(css)
+    /javascript\s*:|vbscript\s*:|@import|expression\s*\(|behavior\s*:|-moz-binding|image-set\s*\(|image\s*\(|cross-fade\s*\(/i.test(css)
   ) {
     return '';
   }
@@ -124,13 +165,21 @@ function parseAttributes(text: string): RawAttribute[] {
 }
 
 function isSafeAttributeValue(decoded: string): boolean {
+  // CSS escapes (e.g. u\72l(...)) are decoded by the browser; reject them outright.
+  if (decoded.includes('\\')) return false;
   const compact = Array.from(decoded)
     .filter((char) => char.charCodeAt(0) > 0x20)
     .join('')
     .toLowerCase();
   if (compact.includes('javascript:') || compact.includes('vbscript:')) return false;
   if (/data\s*:\s*text\/html/i.test(decoded)) return false;
-  if (/@import|expression\s*\(|-moz-binding|behavior\s*:/i.test(decoded)) return false;
+  if (
+    /@import|expression\s*\(|-moz-binding|behavior\s*:|image-set\s*\(|image\s*\(|cross-fade\s*\(/i.test(
+      decoded,
+    )
+  ) {
+    return false;
+  }
   if (/url\s*\(/i.test(decoded)) {
     // Every url(...) reference must stay inside this document.
     const withoutLocal = decoded.replace(/url\s*\(\s*(['"]?)#[^)]*\)/gi, '');
@@ -148,6 +197,10 @@ function sanitizeAttributes(
   for (const attribute of attributes) {
     const lower = attribute.name.toLowerCase();
     if (lower.startsWith('on') || lower === 'xml:base' || lower === 'srcdoc') {
+      removed += 1;
+      continue;
+    }
+    if (!isAllowedAttribute(lower)) {
       removed += 1;
       continue;
     }

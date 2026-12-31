@@ -45,7 +45,7 @@ describe('Code 128', () => {
     expect(normalizeCode128('Hello, World! 123')).toBe('Hello, World! 123');
     expect(normalizeCode128(' ')).toBe(' ');
     expect(normalizeCode128('~')).toBe('~');
-    expect(() => normalizeCode128('')).toThrowError(BarcodeError);
+    expect(() => normalizeCode128('')).toThrow(BarcodeError);
     try {
       normalizeCode128('caf\u00e9');
     } catch (error) {
@@ -136,14 +136,14 @@ describe('EAN-13', () => {
       checkDigit: 1,
       corrected: false,
     });
-    expect(() => normalizeEan13('4006381333932')).toThrowError(BarcodeError);
+    expect(() => normalizeEan13('4006381333932')).toThrow(BarcodeError);
     try {
       normalizeEan13('4006381333932');
     } catch (error) {
       expect((error as BarcodeError).code).toBe('checksum');
     }
     for (const bad of ['', '12345', '400638133393a', '12345678901234']) {
-      expect(() => normalizeEan13(bad)).toThrowError(BarcodeError);
+      expect(() => normalizeEan13(bad)).toThrow(BarcodeError);
     }
     try {
       normalizeEan13('12345');
@@ -247,17 +247,17 @@ describe('barcode scene and SVG', () => {
     });
     expect(low.lowContrast).toBe(true);
     expect(low.contrastRatio).toBeLessThan(BARCODE_MIN_CONTRAST);
-    expect(() => createBarcodeScene({ type: 'code128', data: 'X', foreground: 'red' })).toThrowError(
+    expect(() => createBarcodeScene({ type: 'code128', data: 'X', foreground: 'red' })).toThrow(
       BarcodeError,
     );
     expect(() =>
       createBarcodeScene({ type: 'code128', data: 'X', background: 'url(javascript:1)' }),
-    ).toThrowError(BarcodeError);
+    ).toThrow(BarcodeError);
     for (const bad of [
       { scale: 0 }, { scale: 17 }, { scale: 2.5 },
       { barHeight: 10 }, { barHeight: 401 }, { quietZone: 40 },
     ]) {
-      expect(() => createBarcodeScene({ type: 'code128', data: 'X', ...bad })).toThrowError(
+      expect(() => createBarcodeScene({ type: 'code128', data: 'X', ...bad })).toThrow(
         BarcodeError,
       );
     }
@@ -266,7 +266,7 @@ describe('barcode scene and SVG', () => {
   it('rejects scenes wider than the export ceiling', () => {
     expect(() =>
       createBarcodeScene({ type: 'code128', data: 'A'.repeat(64), scale: 16, quietZone: 32 }),
-    ).toThrowError(BarcodeError);
+    ).toThrow(BarcodeError);
     const width = (11 * (64 + 2) + 13 + 2 * 10) * 16;
     expect(width).toBeGreaterThan(BARCODE_MAX_PIXELS);
   });

@@ -19,3 +19,9 @@ minimumReleaseAgeExclude:
   - globals@17.15.1
   - lucide-react@1.95.0
   - typescript-eslint@8.77.0
+  - dompurify@3.5.3
+overrides:
+  css-what: ">=8.1.0"
+  domutils: ">=4.1.0"
+  minimatch: ">=11.0.25"
+  "@isaacs/nonrecursive-glob-match": ">=1.1.11"

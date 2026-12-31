@@ -1,6 +1,6 @@
 import { Calculator, CircleAlert, Info, Landmark } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import type { Messages, TranslationKey } from '@/i18n/en';
 import { createTranslator, type TranslationVars } from '@/i18n/translate';
 import SelectControl from '@/components/ui/SelectControl';
@@ -131,7 +131,7 @@ export default function LoanStudio({ locale, messages }: LoanStudioProps) {
     return 'loan.errorGeneric';
   }
 
-  function handleCalculate(event: FormEvent<HTMLFormElement>) {
+  function handleCalculate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setOutcome(null);
     setError(null);
